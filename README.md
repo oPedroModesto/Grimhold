@@ -1,0 +1,9 @@
+# ⚔️ Grimhold: Crônicas da Cinza
+
+RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no cliente (HTML5, CSS3 e Vanilla JS) com autenticação e persistência na nuvem via **Supabase (Auth + PostgreSQL com RLS)**.
+
+## Principais Recursos
+- **Arena 2.5D 60 FPS:** Sprites de corpo inteiro com poses de ataque e defesa, câmera dinâmica, hit-stop, partículas e Web Audio sintetizado.
+- **Conta na Nuvem Multi-Personagens:** Até 6 heróis por conta salvos automaticamente no PostgreSQL, com login obrigatório e sincronização entre dispositivos.
+- **7 Zonas + Torre Infinita + 3 Dificuldades:** Normal, Pesadelo e Inferno, defesa percentual, Chefes com Fase 2 (Fúria <40% HP) e Auto-Farm desbloqueado por zona após derrotar o Chefe.
+- **Progressão Endgame:** 6 slots de equipamentos, Conjuntos (Sets), Gemas e fusão, Forja (+25), Reforja, Bestiário, Contratos Diários, Constelações, Renascimento e Ranking Global PvP.
