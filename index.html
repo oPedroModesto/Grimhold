@@ -1705,6 +1705,21 @@
           item_helm:    'assets/item_helm.jpg',
           item_boots:   'assets/item_boots.jpg',
           item_amulet:  'assets/item_amulet.jpg',
+          sub_sword:    'assets/item_weapon.jpg',
+          sub_axe:      'assets/items/axe.jpg',
+          sub_staff:    'assets/items/staff.jpg',
+          sub_dagger:   'assets/items/dagger.jpg',
+          sub_scythe:   'assets/items/scythe.jpg',
+          sub_plate:    'assets/item_armor.jpg',
+          sub_robe:     'assets/items/robe.jpg',
+          sub_leather:  'assets/items/leather.jpg',
+          sub_helm:     'assets/item_helm.jpg',
+          sub_crown:    'assets/items/crown.jpg',
+          sub_hood:     'assets/items/hood.jpg',
+          sub_greaves:  'assets/item_boots.jpg',
+          sub_treads:   'assets/items/treads.jpg',
+          sub_signet:   'assets/items/signet.jpg',
+          sub_pendant:  'assets/item_amulet.jpg',
           boss_fenrir:  'assets/boss_fenrir.jpg',
           boss_vespera: 'assets/boss_vespera.jpg',
           boss_cryos:   'assets/boss_cryos.jpg',
@@ -1806,20 +1821,16 @@
         },
 
         getItemVisual(item) {
-          const fileKey = 'item_' + item.slot;
+          const sub = item.subtype || (GameData.slots[item.slot] && GameData.slots[item.slot].subtypes[0]);
+          const subKey = sub ? ('sub_' + sub) : null;
+          const fileKey = (subKey && this.files[subKey]) ? subKey : ('item_' + item.slot);
           const fallback = ArtForge.getItemImage(item);
           if (!this.files[fileKey]) return { src: fallback, fallback, filter: 'none', isReal: false };
 
-          // Color-grading sutil por raridade e subtipo para variedade visual realista
-          const subHue = {
-            sword: 0, axe: -18, staff: 210, dagger: 145, scythe: 270,
-            plate: 0, robe: 235, leather: 32,
-            helm: 0, crown: 36, hood: 220,
-            greaves: 0, treads: 185, signet: 0, pendant: 0
-          }[item.subtype] || 0;
-          const rarSat = { common: 0.72, uncommon: 1.0, rare: 1.15, epic: 1.28, legendary: 1.35, mythic: 1.55 }[item.rarity] || 1;
-          const rarBri = { common: 0.88, uncommon: 0.98, rare: 1.04, epic: 1.08, legendary: 1.14, mythic: 1.18 }[item.rarity] || 1;
-          const filter = `hue-rotate(${subHue}deg) saturate(${rarSat}) brightness(${rarBri}) contrast(1.06)`;
+          // Cada subtipo agora usa sua própria arte HD; raridade aplica apenas brilho/saturação sutil
+          const rarSat = { common: 0.78, uncommon: 0.96, rare: 1.08, epic: 1.18, legendary: 1.26, mythic: 1.38 }[item.rarity] || 1;
+          const rarBri = { common: 0.90, uncommon: 0.98, rare: 1.03, epic: 1.06, legendary: 1.12, mythic: 1.16 }[item.rarity] || 1;
+          const filter = `saturate(${rarSat}) brightness(${rarBri}) contrast(1.05)`;
           return { src: this.files[fileKey], fallback, filter, isReal: true };
         },
 
