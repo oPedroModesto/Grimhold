@@ -1042,8 +1042,11 @@
           <input type="email" id="auth-email" placeholder="seu@email.com" autocomplete="email" />
         </div>
 
-        <div class="auth-field">
-          <label for="auth-password">Senha</label>
+        <div class="auth-field" id="auth-pass-field">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label for="auth-password">Senha</label>
+            <button type="button" id="btn-auth-forgot" style="background:none; border:none; padding:0; font-size:0.75rem; color:var(--gold); font-weight:600;">Esqueci minha senha</button>
+          </div>
           <div class="auth-pass-wrap">
             <input type="password" id="auth-password" placeholder="Mínimo 6 caracteres" autocomplete="current-password" />
             <button type="button" class="auth-eye-btn" id="btn-toggle-pass" title="Mostrar/ocultar senha">👁️</button>
@@ -2030,6 +2033,23 @@
             this.updateAuthUI();
             return null;
           }
+          // Detecta redirecionamento de recuperação de senha ou erro de link expirado na URL
+          this.pendingUrlNotice = null;
+          if (location.hash && location.hash.includes('error_description=')) {
+            const params = new URLSearchParams(location.hash.slice(1));
+            const desc = params.get('error_description') || '';
+            if (desc.toLowerCase().includes('expired') || desc.toLowerCase().includes('invalid')) {
+              this.pendingUrlNotice = 'O link de e-mail expirou ou já foi usado. Faça login ou clique em "Esqueci minha senha".';
+            }
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+          this.client.auth.onAuthStateChange((event) => {
+            if (event === 'PASSWORD_RECOVERY') {
+              this.setAuthMode('reset');
+              this.openModal(false, true);
+              this.setFeedback('Digite sua nova senha abaixo para atualizar sua conta.', true);
+            }
+          });
           try {
             const { data, error } = await this.client.auth.getSession();
             if (error) throw error;
@@ -2229,25 +2249,39 @@
           el.classList.toggle('ok', Boolean(isOk));
         },
 
-        setAuthMode(mode) {
+        setAuthMode(mode, keepFeedback = false) {
           this.authMode = mode;
           document.getElementById('btn-auth-mode-login').classList.toggle('active', mode === 'login');
           document.getElementById('btn-auth-mode-signup').classList.toggle('active', mode === 'signup');
           document.getElementById('auth-name-field').style.display = mode === 'signup' ? 'flex' : 'none';
-          document.getElementById('auth-password').setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
+          document.getElementById('auth-email').parentElement.style.display = mode === 'reset' ? 'none' : 'flex';
+          document.getElementById('auth-pass-field').style.display = mode === 'forgot' ? 'none' : 'flex';
+          document.getElementById('btn-auth-forgot').style.display = mode === 'login' ? 'inline-block' : 'none';
+          document.getElementById('auth-password').setAttribute('autocomplete', (mode === 'signup' || mode === 'reset') ? 'new-password' : 'current-password');
           document.getElementById('btn-auth-submit').textContent = mode === 'signup'
             ? 'Criar Conta e Começar'
+            : mode === 'forgot'
+            ? 'Enviar Link de Recuperação'
+            : mode === 'reset'
+            ? 'Salvar Nova Senha'
             : 'Entrar em Grimhold';
-          this.setFeedback('');
+          if (!keepFeedback) this.setFeedback('');
         },
 
-        openModal(allowClose = true) {
+        openModal(allowClose = true, keepFeedback = false) {
           const canClose = Boolean(allowClose && this.isLoggedIn() && playerState);
           const modal = document.getElementById('modal-auth');
-          modal.classList.toggle('auth-gate', !this.isLoggedIn());
+          modal.classList.toggle('auth-gate', !this.isLoggedIn() || this.authMode === 'reset');
           document.getElementById('btn-close-auth').style.display = canClose ? 'inline-block' : 'none';
           this.updateAuthUI();
-          this.setFeedback('');
+          if (!keepFeedback) {
+            if (this.pendingUrlNotice) {
+              this.setFeedback(this.pendingUrlNotice, false);
+              this.pendingUrlNotice = null;
+            } else {
+              this.setFeedback('');
+            }
+          }
           modal.classList.add('open');
         },
 
@@ -2273,8 +2307,8 @@
             }
           }
 
-          if (loggedPanel) loggedPanel.style.display = loggedIn ? 'block' : 'none';
-          if (formsPanel) formsPanel.style.display = loggedIn ? 'none' : 'block';
+          if (loggedPanel) loggedPanel.style.display = (loggedIn && this.authMode !== 'reset') ? 'block' : 'none';
+          if (formsPanel) formsPanel.style.display = (loggedIn && this.authMode !== 'reset') ? 'none' : 'block';
 
           if (summary && loggedIn) {
             summary.innerHTML = `
@@ -2312,14 +2346,32 @@
           const password = document.getElementById('auth-password').value;
           const displayName = (document.getElementById('auth-display-name').value || email.split('@')[0] || 'Aventureiro').trim();
 
-          if (!email || !email.includes('@')) { this.setFeedback('Digite um e-mail válido.'); return; }
-          if (!password || password.length < 6) { this.setFeedback('A senha precisa ter pelo menos 6 caracteres.'); return; }
+          if (this.authMode !== 'reset' && (!email || !email.includes('@'))) { this.setFeedback('Digite um e-mail válido.'); return; }
+          if (this.authMode !== 'forgot' && (!password || password.length < 6)) { this.setFeedback('A senha precisa ter pelo menos 6 caracteres.'); return; }
 
           const btn = document.getElementById('btn-auth-submit');
           btn.disabled = true;
-          this.setFeedback(this.authMode === 'signup' ? 'Criando sua conta...' : 'Entrando em Grimhold...', true);
+          const statusMsg = this.authMode === 'signup' ? 'Criando sua conta...'
+            : this.authMode === 'forgot' ? 'Enviando e-mail de recuperação...'
+            : this.authMode === 'reset' ? 'Atualizando sua senha...'
+            : 'Entrando em Grimhold...';
+          this.setFeedback(statusMsg, true);
           try {
-            if (this.authMode === 'signup') {
+            if (this.authMode === 'forgot') {
+              const opts = location.protocol.startsWith('http') ? { redirectTo: location.origin + location.pathname } : {};
+              const { error } = await this.client.auth.resetPasswordForEmail(email, opts);
+              if (error) throw error;
+              this.setAuthMode('login', true);
+              this.setFeedback('✅ Link de redefinição enviado! Verifique sua caixa de entrada (e spam) para escolher uma nova senha.', true);
+              return;
+            }
+            if (this.authMode === 'reset') {
+              const { data, error } = await this.client.auth.updateUser({ password });
+              if (error) throw error;
+              this.user = data.user;
+              this.authMode = 'login';
+              UIRenderer.toast('✅ Senha atualizada com sucesso!');
+            } else if (this.authMode === 'signup') {
               const signUpOpts = { data: { display_name: displayName } };
               if (location.protocol.startsWith('http')) {
                 signUpOpts.emailRedirectTo = location.origin + location.pathname;
@@ -2328,9 +2380,15 @@
                 email, password, options: signUpOpts
               });
               if (error) throw error;
+              // Detecta conta já existente (Supabase retorna identities: [] sem session por segurança)
+              if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                this.setAuthMode('login', true);
+                this.setFeedback('⚠️ Este e-mail já possui uma conta cadastrada! Digite sua senha na aba Entrar ou clique em "Esqueci minha senha".', false);
+                return;
+              }
               if (!data.session) {
+                this.setAuthMode('login', true);
                 this.setFeedback('✅ Conta criada! Confirme o link enviado no seu e-mail e depois clique em Entrar.', true);
-                this.setAuthMode('login');
                 return;
               }
               this.user = data.user;
@@ -4985,6 +5043,7 @@
         });
         document.getElementById('btn-auth-mode-login').addEventListener('click', () => CloudService.setAuthMode('login'));
         document.getElementById('btn-auth-mode-signup').addEventListener('click', () => CloudService.setAuthMode('signup'));
+        document.getElementById('btn-auth-forgot').addEventListener('click', () => CloudService.setAuthMode('forgot'));
         document.getElementById('btn-toggle-pass').addEventListener('click', () => {
           const inp = document.getElementById('auth-password');
           const show = inp.type === 'password';
