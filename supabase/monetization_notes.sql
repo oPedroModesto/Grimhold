@@ -1,0 +1,4 @@
+-- Migração aplicada no Supabase: add_grimhold_monetization_pass_promos_and_anticheat
+-- Tabelas: account_entitlements, store_products, payment_orders, promo_codes, promo_redemptions, season_pass_claims
+-- RPCs: get_my_monetization_state, spend_grimshards, equip_aura, consume_entitlement_item, add_season_xp, claim_season_reward, redeem_promo_code, fulfill_asaas_payment, get_global_leaderboard
+-- Consulte o dashboard do Supabase -> Database -> Migrations para o DDL completo aplicado.

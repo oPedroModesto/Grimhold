@@ -693,6 +693,78 @@
       gap: 4px;
     }
 
+    /* LOJA PREMIUM, PASSE DE TEMPORADA & CHECKOUT ASAAS */
+    .crystal-display { color: #38bdf8; font-weight: 800; font-size: 0.94rem; }
+    .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 11px; }
+    .store-card {
+      position: relative;
+      background: linear-gradient(180deg, #171d30, #101422);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .store-card:hover { transform: translateY(-2px); border-color: var(--border-gold); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+    .store-card.featured {
+      border-color: var(--gold);
+      background: radial-gradient(circle at top right, rgba(240, 194, 84, 0.16), transparent 60%), linear-gradient(180deg, #1d1a14, #11131d);
+      box-shadow: 0 0 24px rgba(240, 194, 84, 0.14);
+    }
+    .store-card.vip-card {
+      border-color: #a855f7;
+      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.18), transparent 60%), linear-gradient(180deg, #1a1428, #10131d);
+    }
+    .store-badge {
+      position: absolute;
+      top: -9px;
+      right: 12px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b5882b, #f0c254);
+      color: #161106;
+      text-transform: uppercase;
+    }
+    .store-price { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+    .vip-pill-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .bp-track { display: grid; gap: 8px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+    .bp-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .bp-row.unlocked { border-color: rgba(240, 194, 84, 0.45); }
+    .bp-tier-badge {
+      width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 800; font-size: 0.92rem; background: #0b0e17; border: 1px solid var(--border-gold); color: var(--gold);
+    }
+    .bp-cell {
+      background: #0d111d; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .bp-cell.premium { border-color: rgba(168, 85, 247, 0.45); background: rgba(124, 58, 237, 0.08); }
+    .pix-qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: #0a0d16; border: 1px solid rgba(34, 197, 94, 0.45); border-radius: 12px; padding: 16px;
+    }
+    .pix-qr-box img { width: 210px; height: 210px; border-radius: 10px; background: #fff; padding: 8px; }
+    .rank-row.top-1 { border-color: #fbbf24; background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(22, 27, 41, 0.95)); box-shadow: 0 0 18px rgba(251, 191, 36, 0.18); }
+    .rank-row.top-2 { border-color: #cbd5e1; background: linear-gradient(90deg, rgba(203, 213, 225, 0.10), rgba(22, 27, 41, 0.95)); }
+    .rank-row.top-3 { border-color: #d97706; background: linear-gradient(90deg, rgba(217, 119, 6, 0.11), rgba(22, 27, 41, 0.95)); }
+    .nav-tab.tab-premium { border-color: rgba(240, 194, 84, 0.55); color: #fde68a; background: linear-gradient(180deg, #2b2110, #17130d); }
+    .nav-tab.tab-premium.active { background: linear-gradient(180deg, #b5882b, #6f4e0e); color: #fffaf0; }
+    @media (max-width: 720px) { .bp-row { grid-template-columns: 1fr; } }
+
     .toast-container { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 1200; pointer-events: none; }
     .toast { background: #161c2d; border: 1px solid var(--border-gold); color: var(--text-main); padding: 9px 14px; border-radius: 8px; box-shadow: var(--shadow); font-size: 0.84rem; animation: fadeIn 0.2s ease; }
 
@@ -720,8 +792,10 @@
           <span class="badge badge-purple" id="hud-rebirth" style="display:none;">Renascimento 0</span>
         </h1>
         <div class="hud-sub" id="hud-class-info">Classe: —</div>
-        <div class="hud-sub" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:3px;">
+        <div class="hud-sub" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:3px; align-items:center;">
           <span id="hud-league-badge" class="badge badge-gold">🥉 Bronze</span>
+          <span id="hud-vip-badge" class="badge badge-purple" style="display:none;">👑 VIP</span>
+          <span id="hud-founder-badge" class="badge badge-gold" style="display:none;">★ FUNDADOR</span>
           <span id="hud-streak-info" style="color:var(--gold);"></span>
         </div>
       </div>
@@ -742,8 +816,11 @@
       </div>
 
       <div class="hud-resources">
-        <div class="gold-display">🪙 <span id="hud-gold">0</span> Ouro</div>
-        <div class="shard-display">🌌 <span id="hud-shards">0</span> Frag. Astrais</div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+          <div class="gold-display">🪙 <span id="hud-gold">0</span> Ouro</div>
+          <div class="crystal-display" title="Cristais de Cinza (Moeda Premium)">💠 <span id="hud-crystals">0</span> Cristais</div>
+        </div>
+        <div class="shard-display">🌌 <span id="hud-shards">0</span> Frag. Astrais <span id="hud-boosts-mini" style="font-size:0.74rem; color:#86efac;"></span></div>
         <div class="hud-sub">⚔️ Poder: <strong id="hud-power">0</strong> • 🗼 Torre: <strong id="hud-tower-best">0</strong></div>
         <div class="hud-top-actions">
           <button class="btn-sm btn-arcane" id="btn-cloud-auth">☁️ Entrar / Conta</button>
@@ -759,7 +836,8 @@
       <button class="nav-tab active" data-tab="combat">⚔️ Batalha & Caças</button>
       <button class="nav-tab" data-tab="inventory">🎒 Itens, Sets & Gemas</button>
       <button class="nav-tab" data-tab="shop">⚒️ Loja, Forja & Joalheria</button>
-      <button class="nav-tab" data-tab="ranking">🏅 Ranking & Arena PvP</button>
+      <button class="nav-tab tab-premium" data-tab="premium">💎 Loja VIP & Passe<span class="tab-dot" id="dot-premium" style="display:none;"></span></button>
+      <button class="nav-tab" data-tab="ranking">🏅 Ranking Online</button>
       <button class="nav-tab" data-tab="skills">📜 Habilidades</button>
       <button class="nav-tab" data-tab="contracts">📋 Guilda<span class="tab-dot" id="dot-contracts" style="display:none;"></span></button>
       <button class="nav-tab" data-tab="achievements">🌌 Prestígio</button>
@@ -855,7 +933,7 @@
 
         <div class="panel">
           <div class="panel-title">
-            <span>🎒 Mochila (<span id="inv-count">0</span>/60)</span>
+            <span>🎒 Mochila (<span id="inv-count">0</span>/<span id="inv-max">60</span>)</span>
             <button class="btn-sm btn-danger" id="btn-sell-commons">💰 Vender Comuns/Incomuns</button>
           </div>
           <div class="materials-bar" id="materials-bar"></div>
@@ -886,6 +964,77 @@
       </div>
     </section>
 
+    <!-- ABA PREMIUM: LOJA VIP, PIX ASAAS, PASSE DE TEMPORADA & CUPONS -->
+    <section class="tab-panel" id="tab-premium">
+      <div class="league-banner" id="premium-status-banner" style="border-color:rgba(56,189,248,0.45); background:linear-gradient(135deg, rgba(168,85,247,0.16), rgba(56,189,248,0.08));"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn-gold" data-prem-view="brl">💳 Recarga PIX / Cartão (R$)</button>
+        <button class="btn-arcane" data-prem-view="crystals">💠 Loja de Cristais & Auras 2.5D</button>
+        <button class="btn-sm" data-prem-view="pass">🎫 Passe de Temporada (T1)</button>
+        <button class="btn-sm" data-prem-view="promo">🎁 Resgatar Cupom</button>
+        <button class="btn-sm btn-success" id="btn-open-pending-chest" style="display:none; margin-left:auto;">🎁 Abrir Baú Mítico (<span id="pending-chest-count">0</span>)</button>
+      </div>
+
+      <div id="prem-view-brl">
+        <div class="panel">
+          <div class="panel-title">
+            <span>💳 Loja Oficial de Grimhold — PIX Instantâneo & Cartão (Asaas)</span>
+            <span class="badge badge-gold" id="first-bonus-badge">🔥 2x Cristais na 1ª Recarga!</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+            Todos os bônus e compras são <strong>validados no servidor</strong> e vinculados à sua conta (valem para todos os seus personagens!).
+          </p>
+          <div class="store-grid" id="brl-products-grid"></div>
+        </div>
+      </div>
+
+      <div id="prem-view-crystals" style="display:none;">
+        <div class="panel" style="margin-bottom:12px;">
+          <div class="panel-title">
+            <span>✨ Auras Visuais 2.5D (Exibidas na Arena e no Ranking Online)</span>
+            <span class="badge badge-purple" id="equipped-aura-badge">Aura: Nenhuma</span>
+          </div>
+          <div class="store-grid" id="auras-shop-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>⚡ Boosts Temporários, Qualidade de Vida & Relíquias</span></div>
+          <div class="store-grid" id="crystal-items-grid"></div>
+        </div>
+      </div>
+
+      <div id="prem-view-pass" style="display:none;">
+        <div class="panel">
+          <div class="panel-title">
+            <span>🎫 Temporada 1: Cinzas Eternas — Passe de Batalha (20 Níveis)</span>
+            <span class="badge badge-gold" id="bp-level-badge">Nível 1/20</span>
+          </div>
+          <div id="bp-header-box" style="margin-bottom:12px;"></div>
+          <div class="bp-track" id="bp-track-list"></div>
+        </div>
+      </div>
+
+      <div id="prem-view-promo" style="display:none;">
+        <div class="grid-2-eq">
+          <div class="panel">
+            <div class="panel-title"><span>🎁 Resgatar Código Promocional</span></div>
+            <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:10px;">
+              Ganhou um cupom no TikTok, YouTube ou Discord? Digite abaixo para resgatar Cristais, Ouro ou dias de VIP direto na sua conta!
+            </p>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input type="text" id="input-promo-code" placeholder="Ex: GRIMHOLD2026" style="text-transform:uppercase; font-weight:700; letter-spacing:1px;" />
+              <button class="btn-gold" id="btn-redeem-promo" style="white-space:nowrap;">🎁 Resgatar</button>
+            </div>
+            <div id="promo-feedback" class="auth-alert"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>🧾 Histórico de Pedidos (Asaas)</span></div>
+            <div class="list-stack" id="orders-history-list" style="max-height:240px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ABA 4: SISTEMA DE RANKING, LIGAS & ARENA PVP -->
     <section class="tab-panel" id="tab-ranking">
       <div class="league-banner" id="league-banner"></div>
@@ -894,12 +1043,16 @@
           <div class="panel-title">
             <span>🏅 Ranking Global de Grimhold</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-sm btn-arcane" id="btn-refresh-cloud-rank">🌐 Atualizar Nuvem</button>
-              <button class="btn-sm btn-gold" data-rank-sort="elo">⚔️ Liga & ELO</button>
-              <button class="btn-sm" data-rank-sort="power">⚡ Poder</button>
-              <button class="btn-sm" data-rank-sort="tower">🗼 Torre</button>
-              <button class="btn-sm" data-rank-sort="rebirths">🌌 Prestígio</button>
+              <button class="btn-sm btn-gold" id="btn-rank-mode-online">🌐 Somente Online</button>
+              <button class="btn-sm" id="btn-rank-mode-all">🤖 Liga + NPCs</button>
+              <button class="btn-sm btn-arcane" id="btn-refresh-cloud-rank">🔄 Atualizar</button>
             </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn-sm btn-gold" data-rank-sort="elo">⚔️ Liga & ELO</button>
+            <button class="btn-sm" data-rank-sort="power">⚡ Poder</button>
+            <button class="btn-sm" data-rank-sort="tower">🗼 Torre</button>
+            <button class="btn-sm" data-rank-sort="rebirths">🌌 Prestígio</button>
           </div>
           <div class="rank-table" id="ranking-table"></div>
         </div>
@@ -1065,7 +1218,7 @@
   <div class="modal-backdrop" id="modal-chars">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="color:var(--gold); font-size:1.15rem;">👥 Personagens da Conta (<span id="char-slot-count">1</span>/6)</h2>
+        <h2 style="color:var(--gold); font-size:1.15rem;">👥 Personagens da Conta (<span id="char-slot-count">1</span>/<span id="char-slot-max">6</span>)</h2>
         <button class="btn-sm" id="btn-close-chars">✕ Fechar</button>
       </div>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
@@ -1101,6 +1254,64 @@
         <button class="btn-sm" id="btn-close-socket">✕ Fechar</button>
       </div>
       <div id="socket-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHECKOUT ASAAS (PIX QR CODE + CARTÃO) -->
+  <div class="modal-backdrop" id="modal-checkout">
+    <div class="modal-box auth-card" style="max-width:480px;">
+      <button class="btn-sm auth-close-btn" id="btn-close-checkout">✕ Fechar</button>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:1.5px; color:#86efac; font-weight:700;">🔒 Pagamento Seguro Asaas</div>
+        <h2 id="chk-prod-title" style="color:var(--gold); font-size:1.2rem; margin-top:2px;">Produto</h2>
+        <div id="chk-prod-desc" style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;"></div>
+        <div id="chk-prod-price" class="store-price" style="margin-top:6px;">R$ 0,00</div>
+      </div>
+
+      <div id="chk-step-form">
+        <div class="auth-tabs" style="margin-bottom:14px;">
+          <button type="button" class="auth-tab-btn active" id="btn-pay-pix">⚡ PIX Instantâneo</button>
+          <button type="button" class="auth-tab-btn" id="btn-pay-card">💳 Cartão de Crédito</button>
+        </div>
+
+        <div id="chk-customer-fields">
+          <div class="auth-field">
+            <label for="chk-name">Nome Completo (exigido pelo Banco Central / Asaas)</label>
+            <input type="text" id="chk-name" placeholder="Seu nome completo" />
+          </div>
+          <div class="auth-field">
+            <label for="chk-cpf">CPF (salvo com segurança só no Asaas na 1ª compra)</label>
+            <input type="text" id="chk-cpf" maxlength="18" placeholder="000.000.000-00" />
+          </div>
+        </div>
+
+        <div class="auth-alert" id="chk-feedback"></div>
+        <button type="button" class="btn-gold auth-submit-btn" id="btn-chk-confirm">⚡ Gerar PIX Agora</button>
+      </div>
+
+      <div id="chk-step-pix" style="display:none;">
+        <div class="pix-qr-box">
+          <div style="font-size:0.84rem; font-weight:700; color:#86efac;">Escaneie o QR Code no app do seu banco</div>
+          <img id="chk-pix-img" alt="QR Code PIX" />
+          <textarea id="chk-pix-code" readonly style="min-height:66px; font-size:0.72rem;"></textarea>
+          <div style="display:flex; gap:8px; width:100%; flex-wrap:wrap;">
+            <button type="button" class="btn-gold" id="btn-copy-pix" style="flex:1;">📋 Copiar PIX Copia e Cola</button>
+            <button type="button" class="btn-success" id="btn-check-pix" style="flex:1;">🔄 Já Paguei (Verificar)</button>
+          </div>
+          <div id="chk-poll-status" style="font-size:0.76rem; color:var(--text-muted);">Aguardando confirmação instantânea do PIX...</div>
+        </div>
+      </div>
+
+      <div id="chk-step-card" style="display:none;">
+        <div class="pix-qr-box" style="border-color:rgba(240,194,84,0.5);">
+          <div style="font-size:0.86rem; font-weight:700; color:var(--gold);">Cobrança gerada com sucesso!</div>
+          <p style="font-size:0.8rem; color:var(--text-muted); text-align:center;">
+            Clique no botão abaixo para finalizar o pagamento no ambiente criptografado do <strong>Asaas</strong>. Assim que aprovado, seus itens entram automaticamente na conta!
+          </p>
+          <a id="chk-card-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold" style="text-decoration:none; padding:11px 18px; border-radius:8px; font-weight:700; width:100%; text-align:center;">💳 Abrir Página Segura de Pagamento</a>
+          <button type="button" class="btn-success" id="btn-check-card" style="width:100%;">🔄 Já Finalizei (Verificar Crédito)</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2056,6 +2267,7 @@
             if (data && data.session && data.session.user) {
               this.user = data.session.user;
               const loaded = await this.pullAccountFromCloud();
+              await MonetizationSystem.loadAll();
               this.fetchLeaderboard();
               this.updateAuthUI();
               return loaded;
@@ -2213,7 +2425,7 @@
         async fetchLeaderboard(showToast = false) {
           if (!this.client) return [];
           try {
-            const { data, error } = await this.client.rpc('get_global_leaderboard', { p_limit: 50 });
+            const { data, error } = await this.client.rpc('get_global_leaderboard_v2', { p_limit: 50 });
             if (error) throw error;
             this.leaderboardCache = (data || []).map(r => ({
               id: r.id,
@@ -2221,7 +2433,7 @@
               slotId: r.slot_id,
               isCloud: true,
               name: r.name,
-              guild: r.guild || 'Nuvem',
+              guild: r.guild || 'Grimhold',
               classId: GameData.classes[r.class_id] ? r.class_id : 'warrior',
               lv: r.lv || 1,
               elo: r.elo || 150,
@@ -2229,14 +2441,17 @@
               tower: r.tower || 0,
               rebirths: r.rebirths || 0,
               rar: r.rar || 'common',
-              armRar: r.arm_rar || 'common'
+              armRar: r.arm_rar || 'common',
+              isFounder: Boolean(r.is_founder),
+              isVip: Boolean(r.is_vip),
+              equippedAura: r.equipped_aura || null
             }));
             if (showToast) UIRenderer.toast(`🌐 Ranking Global atualizado (${this.leaderboardCache.length} heróis online)!`);
             if (playerState) UIRenderer.renderRanking();
             return this.leaderboardCache;
           } catch (err) {
             console.warn('Leaderboard fetch:', err.message || err);
-            if (showToast) UIRenderer.toast('⚠️ Execute supabase/schema.sql no SQL Editor para ativar o Ranking Global.');
+            if (showToast) UIRenderer.toast('⚠️ Não foi possível atualizar o Ranking Global.');
             return [];
           }
         },
@@ -2401,6 +2616,7 @@
             }
 
             const loaded = await this.pullAccountFromCloud();
+            await MonetizationSystem.loadAll();
             await this.fetchLeaderboard();
             document.getElementById('modal-auth').classList.remove('open');
             CombatEngine.stopAutoBattle();
@@ -2449,6 +2665,333 @@
           this.updateAuthUI();
           UIRenderer.toast('🚪 Você saiu da conta.');
           this.openModal(false);
+        }
+      };
+
+      const MonetizationSystem = {
+        entitlements: {
+          grimshards: 0, is_founder: false, first_shard_bonus_used: false,
+          vip_until: null, season_id: 's1_cinzas', season_pass_premium: false, season_xp: 0,
+          owned_auras: [], equipped_aura: null, extra_bag_slots: 0, extra_char_slots: 0,
+          boost_xp_until: null, boost_luck_until: null, forge_protectors: 0, pending_chests: 0
+        },
+        seasonClaims: [],
+        products: [],
+        orders: [],
+        currentView: 'brl',
+        rankMode: 'online',
+        pendingSeasonXp: 0,
+        seasonXpTimer: null,
+        checkout: { product: null, billingType: 'PIX', orderId: null, pollTimer: null },
+
+        AURAS: {
+          aura_founder: { id: 'aura_founder', name: 'Cinza Dourada do Fundador', color: '#fbbf24', glow: '#f59e0b', desc: 'Aura exclusiva do Pacote Fundador com chamas douradas na Arena 2.5D.', exclusive: true, cost: 0 },
+          aura_crimson: { id: 'aura_crimson', name: 'Chama Carmesim', color: '#f43f5e', glow: '#e11d48', desc: 'Vórtice de brasas rubras pulsando ao redor do seu herói.', cost: 200 },
+          aura_astral:  { id: 'aura_astral',  name: 'Nebulosa Astral', color: '#a855f7', glow: '#7c3aed', desc: 'Runas violetas e névoa cósmica em órbita na Arena 2.5D.', cost: 300 },
+          aura_solar:   { id: 'aura_solar',   name: 'Halo de Solarius', color: '#fde047', glow: '#fb923c', desc: 'Anel divino radiante dos conquistadores do Trono das Cinzas.', cost: 450 }
+        },
+
+        CRYSTAL_ITEMS: [
+          { id: 'boost_xp_2h', icon: '⚗️', name: 'Elixir da Sabedoria (2h)', desc: '+50% XP e +50% Ouro em todos os combates por 2 horas.', cost: 60 },
+          { id: 'boost_luck_2h', icon: '🍀', name: 'Amuleto da Fortuna (2h)', desc: '+60 Sorte e 2x chance de drops Lendários/Míticos por 2 horas.', cost: 80 },
+          { id: 'item_mythic_chest', icon: '🎁', name: 'Baú das Relíquias Míticas', desc: 'Abre imediatamente 1 equipamento Épico até MÍTICO do seu nível (com Set!).', cost: 150 },
+          { id: 'item_forge_shield', icon: '🛡️', name: 'Martelo Protetor +25', desc: 'Reduz em 50% o custo de ouro e dobra bônus do próximo aprimoramento.', cost: 90 },
+          { id: 'qol_bag_20', icon: '🎒', name: 'Expansão de Mochila (+20)', desc: 'Aumenta permanentemente a capacidade da mochila em +20 slots (até +60).', cost: 120 },
+          { id: 'qol_char_slot', icon: '👥', name: 'Slot Extra de Herói (+1)', desc: 'Libera +1 vaga permanente de personagem na sua conta (até +4).', cost: 180 }
+        ],
+
+        isVip() { return Boolean(this.entitlements.vip_until && new Date(this.entitlements.vip_until).getTime() > Date.now()); },
+        isFounder() { return Boolean(this.entitlements.is_founder); },
+        hasXpBoost() { return Boolean(this.entitlements.boost_xp_until && new Date(this.entitlements.boost_xp_until).getTime() > Date.now()); },
+        hasLuckBoost() { return Boolean(this.entitlements.boost_luck_until && new Date(this.entitlements.boost_luck_until).getTime() > Date.now()); },
+        getMaxInventory() { return MAX_INVENTORY + (this.entitlements.extra_bag_slots || 0) + (this.isVip() ? 30 : 0); },
+        getMaxChars() { return MAX_CHARS + (this.entitlements.extra_char_slots || 0) + (this.isVip() ? 2 : 0); },
+        getSeasonLevel() { return Math.min(20, 1 + Math.floor((this.entitlements.season_xp || 0) / 500)); },
+        getEquippedAuraObj() { return this.entitlements.equipped_aura ? this.AURAS[this.entitlements.equipped_aura] || null : null; },
+
+        formatRemaining(iso) {
+          if (!iso) return '';
+          const diff = new Date(iso).getTime() - Date.now();
+          if (diff <= 0) return '';
+          const hrs = Math.floor(diff / 3600000);
+          const mins = Math.floor((diff % 3600000) / 60000);
+          if (hrs >= 24) return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
+          return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+        },
+
+        async loadAll() {
+          if (!CloudService.isLoggedIn()) return;
+          try {
+            const [stateRes, prodRes, ordRes] = await Promise.all([
+              CloudService.client.rpc('get_my_monetization_state'),
+              CloudService.client.from('store_products').select('*').eq('active', true).order('sort_order', { ascending: true }),
+              CloudService.client.from('payment_orders').select('*').order('created_at', { ascending: false }).limit(15)
+            ]);
+            if (stateRes.data && stateRes.data.entitlements) {
+              this.entitlements = stateRes.data.entitlements;
+              this.seasonClaims = stateRes.data.season_claims || [];
+            }
+            if (prodRes.data) this.products = prodRes.data;
+            if (ordRes.data) this.orders = ordRes.data;
+            if (playerState) UIRenderer.renderAll();
+          } catch (err) {
+            console.warn('Monetization load warning:', err.message || err);
+          }
+        },
+
+        grantSeasonXp(amount) {
+          if (!CloudService.isLoggedIn() || amount <= 0) return;
+          this.pendingSeasonXp += amount;
+          clearTimeout(this.seasonXpTimer);
+          this.seasonXpTimer = setTimeout(async () => {
+            const delta = Math.min(350, this.pendingSeasonXp);
+            this.pendingSeasonXp = 0;
+            if (delta <= 0) return;
+            try {
+              const { data } = await CloudService.client.rpc('add_season_xp', { p_delta: delta });
+              if (data) {
+                const prevLv = this.getSeasonLevel();
+                this.entitlements = data;
+                if (this.getSeasonLevel() > prevLv) {
+                  UIRenderer.toast(`🎫 Passe de Temporada subiu para o Nível ${this.getSeasonLevel()}!`);
+                }
+                UIRenderer.renderPremiumTab();
+                UIRenderer.renderHUD();
+              }
+            } catch {}
+          }, 2200);
+        },
+
+        setView(view) {
+          this.currentView = view;
+          ['brl', 'crystals', 'pass', 'promo'].forEach(v => {
+            const el = document.getElementById('prem-view-' + v);
+            if (el) el.style.display = v === view ? 'block' : 'none';
+          });
+          document.querySelectorAll('[data-prem-view]').forEach(b => {
+            b.classList.toggle('btn-gold', b.dataset.premView === view);
+          });
+          UIRenderer.renderPremiumTab();
+        },
+
+        openCheckout(productId) {
+          const prod = this.products.find(p => p.id === productId);
+          if (!prod) return;
+          this.checkout.product = prod;
+          this.checkout.billingType = 'PIX';
+          this.checkout.orderId = null;
+          clearInterval(this.checkout.pollTimer);
+
+          document.getElementById('chk-prod-title').textContent = prod.title;
+          document.getElementById('chk-prod-desc').textContent = prod.description;
+          document.getElementById('chk-prod-price').textContent = `R$ ${Number(prod.price_brl).toFixed(2).replace('.', ',')}`;
+          document.getElementById('chk-step-form').style.display = 'block';
+          document.getElementById('chk-step-pix').style.display = 'none';
+          document.getElementById('chk-step-card').style.display = 'none';
+          const hasAsaasCust = Boolean(CloudService.profile && CloudService.profile.asaas_customer_id);
+          document.getElementById('chk-customer-fields').style.display = hasAsaasCust ? 'none' : 'block';
+          this.setCheckoutFeedback('');
+          this.setBillingType('PIX');
+          document.getElementById('modal-checkout').classList.add('open');
+        },
+
+        setBillingType(type) {
+          this.checkout.billingType = type;
+          document.getElementById('btn-pay-pix').classList.toggle('active', type === 'PIX');
+          document.getElementById('btn-pay-card').classList.toggle('active', type === 'CREDIT_CARD');
+          document.getElementById('btn-chk-confirm').textContent = type === 'PIX'
+            ? '⚡ Gerar QR Code PIX'
+            : '💳 Gerar Link de Cartão (Asaas)';
+        },
+
+        setCheckoutFeedback(msg, isOk = false) {
+          const el = document.getElementById('chk-feedback');
+          if (!el) return;
+          el.textContent = msg || '';
+          el.classList.toggle('show', Boolean(msg));
+          el.classList.toggle('ok', Boolean(isOk));
+        },
+
+        async submitCheckout() {
+          if (!this.checkout.product || !CloudService.isLoggedIn()) return;
+          const btn = document.getElementById('btn-chk-confirm');
+          btn.disabled = true;
+          this.setCheckoutFeedback('Gerando cobrança segura no Asaas...', true);
+          try {
+            const { data: sess } = await CloudService.client.auth.getSession();
+            const token = sess?.session?.access_token;
+            if (!token) throw new Error('Sessão expirada. Entre novamente.');
+
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/asaas-checkout`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({
+                productId: this.checkout.product.id,
+                billingType: this.checkout.billingType,
+                customerName: document.getElementById('chk-name').value.trim(),
+                cpfCnpj: document.getElementById('chk-cpf').value.trim()
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              if (data.code === 'NEED_CUSTOMER_INFO') {
+                document.getElementById('chk-customer-fields').style.display = 'block';
+              }
+              throw new Error(data.error || 'Erro ao gerar cobrança.');
+            }
+
+            this.checkout.orderId = data.orderId;
+            if (CloudService.profile) CloudService.profile.asaas_customer_id = 'saved';
+            document.getElementById('chk-step-form').style.display = 'none';
+
+            if (data.billingType === 'PIX' && data.pixPayload) {
+              document.getElementById('chk-step-pix').style.display = 'block';
+              document.getElementById('chk-pix-img').src = data.pixQrBase64 ? `data:image/png;base64,${data.pixQrBase64}` : '';
+              document.getElementById('chk-pix-code').value = data.pixPayload;
+              document.getElementById('chk-poll-status').textContent = 'Aguardando confirmação instantânea do PIX...';
+              this.startOrderPolling();
+            } else if (data.invoiceUrl) {
+              document.getElementById('chk-step-card').style.display = 'block';
+              document.getElementById('chk-card-link').href = data.invoiceUrl;
+              this.startOrderPolling();
+            }
+            this.loadAll();
+          } catch (err) {
+            this.setCheckoutFeedback(err.message || 'Falha no checkout.');
+          } finally {
+            btn.disabled = false;
+          }
+        },
+
+        startOrderPolling() {
+          clearInterval(this.checkout.pollTimer);
+          this.checkout.pollTimer = setInterval(() => this.checkOrderStatus(false), 4500);
+        },
+
+        async checkOrderStatus(manual = false) {
+          if (!this.checkout.orderId || !CloudService.isLoggedIn()) return;
+          try {
+            const { data: sess } = await CloudService.client.auth.getSession();
+            const token = sess?.session?.access_token;
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/asaas-checkout`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ action: 'check_status', orderId: this.checkout.orderId })
+            });
+            const data = await res.json();
+            if (data.paid) {
+              clearInterval(this.checkout.pollTimer);
+              SoundEngine.play('mythic');
+              await this.loadAll();
+              this.closeCheckout();
+              UIRenderer.toast('🎉 Pagamento confirmado! Benefícios creditados na sua conta!');
+              CloudService.fetchLeaderboard();
+            } else if (manual) {
+              UIRenderer.toast('⏳ Ainda aguardando confirmação do banco (tente novamente em alguns segundos).');
+            }
+          } catch {}
+        },
+
+        closeCheckout() {
+          clearInterval(this.checkout.pollTimer);
+          document.getElementById('modal-checkout').classList.remove('open');
+        },
+
+        async buyCrystalItem(itemId) {
+          if (!CloudService.isLoggedIn()) return;
+          try {
+            const { data, error } = await CloudService.client.rpc('spend_grimshards', { p_item_id: itemId });
+            if (error) throw error;
+            this.entitlements = data.entitlements;
+            SoundEngine.play('mythic');
+            if (data.grant_chest) {
+              const drop = InventorySystem.generateItem(playerState.level + 2, null, 'epic', true);
+              InventorySystem.addItem(drop);
+              UIRenderer.toast(`🎁 Baú Mítico aberto: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`);
+              SaveManager.save('Baú Mítico', true);
+            } else {
+              UIRenderer.toast('💠 Compra efetuada com sucesso!');
+            }
+            UIRenderer.renderAll();
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Erro ao comprar item.'}`);
+          }
+        },
+
+        async equipAura(auraId) {
+          if (!CloudService.isLoggedIn()) return;
+          try {
+            const { data, error } = await CloudService.client.rpc('equip_aura', { p_aura_id: auraId });
+            if (error) throw error;
+            this.entitlements = data;
+            SoundEngine.play('magic');
+            UIRenderer.toast(auraId ? `✨ Aura "${this.AURAS[auraId].name}" equipada!` : 'Aura removida.');
+            UIRenderer.renderAll();
+            CloudService.fetchLeaderboard();
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message}`);
+          }
+        },
+
+        async openPendingChest() {
+          if (!CloudService.isLoggedIn() || (this.entitlements.pending_chests || 0) <= 0) return;
+          try {
+            const { data, error } = await CloudService.client.rpc('consume_entitlement_item', { p_kind: 'pending_chest' });
+            if (error) throw error;
+            this.entitlements = data;
+            const drop = InventorySystem.generateItem(playerState.level + 2, null, 'epic', true);
+            InventorySystem.addItem(drop);
+            SoundEngine.play('mythic');
+            SaveManager.save('Baú Premium', true);
+            UIRenderer.toast(`🎁 Você ganhou: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`);
+            UIRenderer.renderAll();
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message}`);
+          }
+        },
+
+        async claimSeasonReward(tier, track) {
+          if (!CloudService.isLoggedIn()) return;
+          try {
+            const { data, error } = await CloudService.client.rpc('claim_season_reward', { p_tier: tier, p_track: track });
+            if (error) throw error;
+            this.entitlements = data.entitlements;
+            this.seasonClaims.push({ tier, track });
+            if (data.gold > 0) { playerState.gold += data.gold; playerState.stats.goldEarned += data.gold; }
+            if (data.astral_shards > 0) playerState.prestige.astralShards += data.astral_shards;
+            if (data.grant_chest) {
+              const drop = InventorySystem.generateItem(playerState.level + 2, null, 'epic', true);
+              InventorySystem.addItem(drop);
+            }
+            SoundEngine.play('mythic');
+            SaveManager.save('Passe de Temporada', true);
+            UIRenderer.toast(`🎫 Recompensa Nv.${tier} (${track === 'premium' ? 'Premium' : 'Grátis'}) resgatada!`);
+            UIRenderer.renderAll();
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message}`);
+          }
+        },
+
+        async redeemPromoCode() {
+          const inp = document.getElementById('input-promo-code');
+          const fb = document.getElementById('promo-feedback');
+          const code = (inp.value || '').trim();
+          if (!code) return;
+          try {
+            const { data, error } = await CloudService.client.rpc('redeem_promo_code', { p_code: code });
+            if (error) throw error;
+            this.entitlements = data.entitlements;
+            if (data.gold > 0) { playerState.gold += data.gold; playerState.stats.goldEarned += data.gold; }
+            SoundEngine.play('mythic');
+            SaveManager.save('Cupom', true);
+            inp.value = '';
+            fb.textContent = `🎉 Cupom resgatado! ${data.description}`;
+            fb.className = 'auth-alert show ok';
+            UIRenderer.renderAll();
+          } catch (err) {
+            fb.textContent = `❌ ${err.message || 'Cupom inválido.'}`;
+            fb.className = 'auth-alert show';
+          }
         }
       };
 
@@ -2535,8 +3078,10 @@
 
         openModal() {
           const ids = Object.keys(accountData.characters);
+          const maxChars = MonetizationSystem.getMaxChars();
           document.getElementById('char-slot-count').textContent = ids.length;
-          document.getElementById('btn-new-char').disabled = ids.length >= MAX_CHARS;
+          document.getElementById('char-slot-max').textContent = maxChars;
+          document.getElementById('btn-new-char').disabled = ids.length >= maxChars;
           document.getElementById('chars-list').innerHTML = ids.map(id => {
             const ch = accountData.characters[id];
             const active = id === accountData.activeSlotId;
@@ -2709,7 +3254,7 @@
           if (elapsedSec < 60) return;
 
           const chronosLv = playerState.prestige.constellations.chronos || 0;
-          const maxHours = 24 + chronosLv;
+          const maxHours = (MonetizationSystem.isVip() ? 36 : 24) + chronosLv;
           const cappedSec = Math.min(elapsedSec, maxHours * 3600);
           const hours = cappedSec / 3600;
           const zone = GameData.zones[playerState.world.unlockedZone] || GameData.zones[0];
@@ -2773,13 +3318,17 @@
           const c = playerState.prestige.constellations || {};
           const lg = this.getCurrentLeague();
           const passives = this.getActivePassives();
+          const vipMult = MonetizationSystem.isVip() ? 1.30 : 1.0;
+          const xpElixir = MonetizationSystem.hasXpBoost() ? 1.50 : 1.0;
+          const vipLuck = MonetizationSystem.isVip() ? 20 : 0;
+          const boostLuck = MonetizationSystem.hasLuckBoost() ? 60 : 0;
           return {
             atk:  (1 + r * 0.20) * (1 + (c.blade || 0) * 0.12) * (1 + lg.atkPct / 100),
             defHp:(1 + r * 0.20) * (1 + (c.bastion || 0) * 0.12) * (1 + lg.atkPct / 120),
             base: (1 + r * 0.20),
-            xp:   (1 + r * 0.30) * (1 + (c.wisdom || 0) * 0.15),
-            gold: (1 + r * 0.30) * (1 + (c.fortune || 0) * 0.15) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1),
-            luckBonus: (c.fortune || 0) * 6,
+            xp:   (1 + r * 0.30) * (1 + (c.wisdom || 0) * 0.15) * vipMult * xpElixir,
+            gold: (1 + r * 0.30) * (1 + (c.fortune || 0) * 0.15) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * vipMult * xpElixir,
+            luckBonus: (c.fortune || 0) * 6 + vipLuck + boostLuck,
             upgradeCostMult: Math.max(0.35, 1 - (c.forge || 0) * 0.04),
             upgradePowerStep: 0.14 + (c.forge || 0) * 0.02
           };
@@ -2979,7 +3528,7 @@
           const minIdx = minRarity ? order.indexOf(minRarity) : 0;
           const diff = GameData.difficulties[(playerState && playerState.world && playerState.world.difficulty) || 'normal'] || GameData.difficulties.normal;
           const totalLuck = luck + (diff.luckBonus || 0);
-          const mythicBoost = diff.id === 'inferno' ? 2.1 : diff.id === 'nightmare' ? 1.45 : 1.0;
+          const mythicBoost = (diff.id === 'inferno' ? 2.1 : diff.id === 'nightmare' ? 1.45 : 1.0) * (MonetizationSystem.hasLuckBoost() ? 2.0 : 1.0);
           const pool = order.slice(minIdx).map(id => {
             const r = GameData.rarities[id];
             const tier = order.indexOf(id);
@@ -3090,7 +3639,7 @@
         },
 
         addItem(item) {
-          if (playerState.inventory.length >= MAX_INVENTORY) {
+          if (playerState.inventory.length >= MonetizationSystem.getMaxInventory()) {
             playerState.gold += item.sellValue;
             CombatEngine.log(`🎒 Mochila cheia! ${item.name} convertido em ${item.sellValue} Ouro.`, 'loot');
             return false;
@@ -3223,7 +3772,7 @@
         unequip(slot) {
           const item = playerState.equipment[slot];
           if (!item) return;
-          if (playerState.inventory.length >= MAX_INVENTORY) { UIRenderer.toast('Mochila cheia!'); return; }
+          if (playerState.inventory.length >= MonetizationSystem.getMaxInventory()) { UIRenderer.toast('Mochila cheia!'); return; }
           playerState.inventory.push(item);
           playerState.equipment[slot] = null;
           SoundEngine.play('ui');
@@ -3241,18 +3790,30 @@
           };
         },
 
-        upgradeItem(uid, isEquipped = false) {
+        async upgradeItem(uid, isEquipped = false) {
           const item = isEquipped
             ? Object.values(playerState.equipment).find(i => i && i.uid === uid)
             : playerState.inventory.find(i => i.uid === uid);
           if (!item) return;
           if (item.upgrade >= MAX_UPGRADE) { UIRenderer.toast(`Item no nível máximo (+${MAX_UPGRADE})!`); return; }
           const cost = this.getUpgradeCost(item);
-          if (playerState.gold < cost.gold || (playerState.materials[cost.mat] || 0) < cost.matQty) {
+          let useProtector = false;
+          let finalGold = cost.gold;
+          if ((MonetizationSystem.entitlements.forge_protectors || 0) > 0 && item.upgrade >= 8) {
+            finalGold = Math.floor(cost.gold * 0.5);
+            useProtector = true;
+          }
+          if (playerState.gold < finalGold || (playerState.materials[cost.mat] || 0) < cost.matQty) {
             UIRenderer.toast('Ouro ou materiais insuficientes!');
             return;
           }
-          playerState.gold -= cost.gold;
+          if (useProtector && CloudService.isLoggedIn()) {
+            try {
+              const { data } = await CloudService.client.rpc('consume_entitlement_item', { p_kind: 'forge_protector' });
+              if (data) MonetizationSystem.entitlements = data;
+            } catch {}
+          }
+          playerState.gold -= finalGold;
           playerState.materials[cost.mat] -= cost.matQty;
           item.upgrade++;
           if (item.upgrade > playerState.stats.maxUpgradeReached) playerState.stats.maxUpgradeReached = item.upgrade;
@@ -3260,7 +3821,7 @@
           ProgressionSystem.checkAchievements();
           SoundEngine.play('ui');
           SaveManager.save('Aprimoramento');
-          UIRenderer.toast(`⚒️ ${item.name} aprimorado para +${item.upgrade}!`);
+          UIRenderer.toast(`⚒️ ${item.name} aprimorado para +${item.upgrade}!${useProtector ? ' (🛡️ Martelo Protetor: -50% Ouro!)' : ''}`);
           UIRenderer.renderAll();
         },
 
@@ -3327,9 +3888,9 @@
         getLeaderboard(sortBy = currentRankSort) {
           const st = ProgressionSystem.computeStats();
           const me = {
-            id: 'ME', isMe: true,
+            id: 'ME', isMe: true, isCloud: true,
             name: playerState.name,
-            guild: ProgressionSystem.getCurrentLeague().name,
+            guild: (CloudService.profile && CloudService.profile.display_name) || ProgressionSystem.getCurrentLeague().name,
             classId: playerState.classId,
             lv: playerState.level,
             elo: playerState.ranking.elo,
@@ -3337,7 +3898,10 @@
             tower: playerState.world.maxTowerFloor,
             rebirths: playerState.prestige.rebirths,
             rar: playerState.equipment.weapon ? playerState.equipment.weapon.rarity : 'common',
-            armRar: playerState.equipment.armor ? playerState.equipment.armor.rarity : 'common'
+            armRar: playerState.equipment.armor ? playerState.equipment.armor.rarity : 'common',
+            isFounder: MonetizationSystem.isFounder(),
+            isVip: MonetizationSystem.isVip(),
+            equippedAura: MonetizationSystem.entitlements.equipped_aura || null
           };
 
           // Inclui também seus outros personagens da mesma conta no Ranking para duelos PvP!
@@ -3348,18 +3912,22 @@
               name: ch.name, guild: 'Sua Conta',
               classId: ch.classId, lv: ch.level,
               elo: ch.ranking?.elo || 150,
-              power: Math.floor(150 + ch.level * 95),
+              power: CloudService.computeCharacterPower(ch),
               tower: ch.world?.maxTowerFloor || 0,
               rebirths: ch.prestige?.rebirths || 0,
               rar: ch.equipment?.weapon?.rarity || 'common',
-              armRar: ch.equipment?.armor?.rarity || 'common'
+              armRar: ch.equipment?.armor?.rarity || 'common',
+              isFounder: MonetizationSystem.isFounder(),
+              isVip: MonetizationSystem.isVip()
             })) : [];
 
           // Jogadores reais salvos no banco Supabase (exclui duplicatas dos próprios slots da conta)
           const myUid = CloudService.user ? CloudService.user.id : null;
           const cloudPlayers = (CloudService.leaderboardCache || []).filter(c => !(myUid && c.userId === myUid));
 
-          const all = [...GameData.rivals, ...playerState.ranking.friends, ...myAlts, ...cloudPlayers, me];
+          const all = MonetizationSystem.rankMode === 'online'
+            ? [...cloudPlayers, ...myAlts, me]
+            : [...GameData.rivals, ...playerState.ranking.friends, ...myAlts, ...cloudPlayers, me];
           all.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
           return all;
         },
@@ -3758,6 +4326,33 @@
           ctx.save();
           ctx.fillStyle = 'rgba(0,0,0,0.55)';
           ctx.beginPath(); ctx.ellipse(x, groundY + 4, drawW * 0.30, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Aura Visual 2.5D Premium do Herói (Chama do Fundador, Carmesim, Astral ou Halo Solar)
+          if (isHero) {
+            const aura = MonetizationSystem.getEquippedAuraObj();
+            if (aura) {
+              const pulse = 0.55 + 0.35 * Math.sin(this.time * 4.2);
+              const grad = ctx.createRadialGradient(x, groundY - drawH * 0.42, 12, x, groundY - drawH * 0.42, drawW * 0.68);
+              grad.addColorStop(0, aura.color + '44');
+              grad.addColorStop(0.65, aura.glow + '1e');
+              grad.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath(); ctx.ellipse(x, groundY - drawH * 0.42, drawW * 0.65, drawH * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = aura.color;
+              ctx.lineWidth = 2.6;
+              ctx.globalAlpha = pulse;
+              ctx.beginPath(); ctx.ellipse(x, groundY + 4, drawW * 0.42, 15, 0, 0, Math.PI * 2); ctx.stroke();
+              for (let k = 0; k < 5; k++) {
+                const ang = this.time * 2.1 + (k * Math.PI * 2 / 5);
+                const ox = x + Math.cos(ang) * drawW * 0.36;
+                const oy = groundY - drawH * (0.25 + 0.45 * ((k + this.time * 0.35) % 1));
+                ctx.fillStyle = aura.color;
+                ctx.globalAlpha = 0.72;
+                ctx.beginPath(); ctx.arc(ox, oy, 2.8, 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+            }
+          }
 
           // Aura pulsante de Boss no chão (e aviso dourado quando Ultimate é no próximo turno!)
           if (isBoss) {
@@ -4363,6 +4958,10 @@
             }
           }
 
+          // XP do Passe de Temporada (server-side!)
+          const bpXp = e.isPvP ? 90 : e.isBoss ? 120 : 35;
+          MonetizationSystem.grantSeasonXp(bpXp);
+
           this.enemy = null;
           ProgressionSystem.gainXp(xpGain);
           ProgressionSystem.checkAchievements();
@@ -4439,7 +5038,8 @@
         },
 
         toggleSpeed() {
-          playerState.settings.battleSpeed = playerState.settings.battleSpeed === 1 ? 2 : 1;
+          const maxSpd = MonetizationSystem.isVip() ? 3 : 2;
+          playerState.settings.battleSpeed = playerState.settings.battleSpeed >= maxSpd ? 1 : playerState.settings.battleSpeed + 1;
           if (playerState.settings.autoBattle) this.startAutoBattle();
           SaveManager.save('Velocidade');
           UIRenderer.renderCombat();
@@ -4473,7 +5073,7 @@
             const cls = GameData.classes[playerState.classId];
             const usable = cls.skills.find(sk => playerState.level >= sk.unlockLv && (this.cooldowns[sk.id] || 0) === 0 && playerState.currentMp >= sk.mp && sk.type !== 'heal');
             if (usable) this.playerAction('skill', usable.id); else this.playerAction('attack');
-          }, playerState.settings.battleSpeed === 2 ? 500 : 920);
+          }, playerState.settings.battleSpeed === 3 ? 330 : playerState.settings.battleSpeed === 2 ? 500 : 920);
         },
 
         stopAutoBattle() {
@@ -4502,6 +5102,7 @@
           this.renderWorldTowerBestiary();
           this.renderInventory();
           this.renderShopForgeGems();
+          this.renderPremiumTab();
           this.renderRanking();
           this.renderSkills();
           this.renderContracts();
@@ -4540,13 +5141,27 @@
           document.getElementById('hud-xp-bar').style.width = playerState.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (playerState.xp / xpReq) * 100)}%`;
 
           document.getElementById('hud-gold').textContent = playerState.gold.toLocaleString('pt-BR');
+          document.getElementById('hud-crystals').textContent = (MonetizationSystem.entitlements.grimshards || 0).toLocaleString('pt-BR');
           document.getElementById('hud-shards').textContent = playerState.prestige.astralShards.toLocaleString('pt-BR');
+          document.getElementById('hud-vip-badge').style.display = MonetizationSystem.isVip() ? 'inline-block' : 'none';
+          document.getElementById('hud-founder-badge').style.display = MonetizationSystem.isFounder() ? 'inline-block' : 'none';
+          const boostTags = [];
+          if (MonetizationSystem.hasXpBoost()) boostTags.push(`⚗️XP ${MonetizationSystem.formatRemaining(MonetizationSystem.entitlements.boost_xp_until)}`);
+          if (MonetizationSystem.hasLuckBoost()) boostTags.push(`🍀Sorte ${MonetizationSystem.formatRemaining(MonetizationSystem.entitlements.boost_luck_until)}`);
+          document.getElementById('hud-boosts-mini').textContent = boostTags.length ? `• ${boostTags.join(' • ')}` : '';
           document.getElementById('hud-power').textContent = st.power.toLocaleString('pt-BR');
           document.getElementById('hud-tower-best').textContent = `Andar ${playerState.world.maxTowerFloor}`;
           document.getElementById('btn-sound').textContent = SoundEngine.enabled ? '🔊 Som: ON' : '🔇 Mudo';
 
           const hasDaily = playerState.daily.lastClaimDate !== getTodayKey() || playerState.daily.contracts.tasks.some(t => !t.claimed && t.progress >= t.target);
           document.getElementById('dot-contracts').style.display = hasDaily ? 'inline-block' : 'none';
+          const bpLv = MonetizationSystem.getSeasonLevel();
+          const hasPremReward = (MonetizationSystem.entitlements.pending_chests || 0) > 0 ||
+            Array.from({ length: bpLv }, (_, i) => i + 1).some(t =>
+              !MonetizationSystem.seasonClaims.some(c => c.tier === t && c.track === 'free') ||
+              (MonetizationSystem.entitlements.season_pass_premium && !MonetizationSystem.seasonClaims.some(c => c.tier === t && c.track === 'premium'))
+            );
+          document.getElementById('dot-premium').style.display = hasPremReward ? 'inline-block' : 'none';
         },
 
         renderCombat() {
@@ -4810,6 +5425,7 @@
           document.getElementById('forge-materials-bar').innerHTML = matsHtml;
 
           document.getElementById('inv-count').textContent = playerState.inventory.length;
+          document.getElementById('inv-max').textContent = MonetizationSystem.getMaxInventory();
           const list = document.getElementById('inventory-list');
           list.innerHTML = playerState.inventory.length === 0
             ? `<div style="color:var(--text-muted); font-size:0.85rem; padding:10px;">Mochila vazia. Caçe monstros, desafie Chefes ou forje equipamentos!</div>`
@@ -4866,15 +5482,143 @@
               }).join('');
         },
 
+        renderPremiumTab() {
+          const ent = MonetizationSystem.entitlements;
+          const isVip = MonetizationSystem.isVip();
+          const bpLv = MonetizationSystem.getSeasonLevel();
+          const bpProgress = (ent.season_xp || 0) % 500;
+
+          document.getElementById('premium-status-banner').innerHTML = `
+            <div>
+              <div style="font-size:1.1rem; font-weight:800; color:#38bdf8;">💠 ${(ent.grimshards || 0).toLocaleString('pt-BR')} Cristais de Cinza ${MonetizationSystem.isFounder() ? '<span class="badge badge-gold">★ FUNDADOR</span>' : ''} ${isVip ? `<span class="badge badge-purple">👑 VIP (${MonetizationSystem.formatRemaining(ent.vip_until)})</span>` : ''}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">
+                Mochila Máx: <strong>${MonetizationSystem.getMaxInventory()}</strong> • Heróis Máx: <strong>${MonetizationSystem.getMaxChars()}</strong> • 🛡️ Martelos Protetores: <strong>${ent.forge_protectors || 0}</strong> • 🎫 Passe T1: <strong>Nv.${bpLv}/20 ${ent.season_pass_premium ? '(PREMIUM)' : '(Grátis)'}</strong>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:0.78rem; color:#86efac;">
+              ${isVip ? '✅ +30% XP/Ouro • +20% Sorte • 3x Speed • 36h Offline' : 'Ative o Passe VIP para +30% XP/Ouro, 3x Speed e +30 Slots!'}
+            </div>`;
+
+          const chestBtn = document.getElementById('btn-open-pending-chest');
+          chestBtn.style.display = (ent.pending_chests || 0) > 0 ? 'inline-block' : 'none';
+          document.getElementById('pending-chest-count').textContent = ent.pending_chests || 0;
+          document.getElementById('first-bonus-badge').style.display = ent.first_shard_bonus_used ? 'none' : 'inline-block';
+
+          // 1. Produtos em R$ (Asaas PIX / Cartão)
+          const brlGrid = document.getElementById('brl-products-grid');
+          if (MonetizationSystem.products.length === 0) {
+            brlGrid.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem;">Carregando catálogo oficial do servidor...</div>`;
+          } else {
+            brlGrid.innerHTML = MonetizationSystem.products.map(p => {
+              const owned = (p.grants_founder && ent.is_founder) || (p.grants_season_pass && ent.season_pass_premium);
+              const cls = p.category === 'bundle' ? 'featured' : (p.category === 'vip' || p.category === 'pass') ? 'vip-card' : '';
+              const doubleTag = (p.category === 'shards' && !ent.first_shard_bonus_used) ? `<div style="font-size:0.75rem; color:#86efac; font-weight:700;">🔥 1ª COMPRA: RECEBA ${(p.shards_amount * 2).toLocaleString('pt-BR')} 💠!</div>` : '';
+              return `
+                <div class="store-card ${cls}">
+                  ${p.badge ? `<span class="store-badge">${p.badge}</span>` : ''}
+                  <div style="font-weight:800; font-size:0.96rem; color:var(--text-main);">${p.title}</div>
+                  <div style="font-size:0.78rem; color:var(--text-muted); flex:1;">${p.description}</div>
+                  ${doubleTag}
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                    <span class="store-price">R$ ${Number(p.price_brl).toFixed(2).replace('.', ',')}</span>
+                    <button class="btn-sm ${owned ? '' : 'btn-gold'}" data-buy-brl="${p.id}" ${owned ? 'disabled' : ''}>
+                      ${owned ? '✅ Adquirido' : '⚡ Comprar PIX / Cartão'}
+                    </button>
+                  </div>
+                </div>`;
+            }).join('');
+          }
+
+          // 2. Auras 2.5D
+          const eqAura = MonetizationSystem.getEquippedAuraObj();
+          document.getElementById('equipped-aura-badge').textContent = eqAura ? `Equipada: ${eqAura.name}` : 'Aura: Nenhuma';
+          document.getElementById('auras-shop-grid').innerHTML = Object.values(MonetizationSystem.AURAS).map(a => {
+            const owned = (ent.owned_auras || []).includes(a.id);
+            const equipped = ent.equipped_aura === a.id;
+            return `
+              <div class="store-card" style="border-color:${equipped ? a.color : 'var(--border)'};">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="width:16px; height:16px; border-radius:50%; background:${a.color}; box-shadow:0 0 12px ${a.glow}; display:inline-block;"></span>
+                  <strong style="font-size:0.9rem;">${a.name}</strong>
+                </div>
+                <div style="font-size:0.77rem; color:var(--text-muted); flex:1;">${a.desc}</div>
+                ${owned
+                  ? `<button class="btn-sm ${equipped ? 'btn-danger' : 'btn-success'}" data-equip-aura="${equipped ? '' : a.id}">${equipped ? 'Remover Aura' : '✨ Equipar na Arena 2.5D'}</button>`
+                  : a.exclusive
+                  ? `<button class="btn-sm btn-gold" data-buy-brl="founder_pack">🔥 Exclusivo Pacote Fundador (R$ 9,90)</button>`
+                  : `<button class="btn-sm btn-arcane" data-buy-crystal="${a.id}" ${(ent.grimshards || 0) < a.cost ? 'disabled' : ''}>💠 ${a.cost} Cristais</button>`}
+              </div>`;
+          }).join('');
+
+          // 3. Itens de Cristais (Boosts, QoL, Baú Mítico, Martelo Protetor)
+          document.getElementById('crystal-items-grid').innerHTML = MonetizationSystem.CRYSTAL_ITEMS.map(it => `
+            <div class="store-card">
+              <div style="font-weight:700; font-size:0.92rem;">${it.icon} ${it.name}</div>
+              <div style="font-size:0.77rem; color:var(--text-muted); flex:1;">${it.desc}</div>
+              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost ? 'disabled' : ''}>💠 Comprar (${it.cost} Cristais)</button>
+            </div>`).join('');
+
+          // 4. Passe de Temporada (20 níveis)
+          document.getElementById('bp-level-badge').textContent = `Nível ${bpLv}/20 (${bpProgress}/500 XP)`;
+          document.getElementById('bp-header-box').innerHTML = `
+            <div class="bar-wrap bar-xp" style="margin-bottom:8px;">
+              <div class="bar-label"><span>Progresso do Passe (Ganhe XP derrotando monstros, Chefes e PvP!)</span><span>${bpLv >= 20 ? 'NÍVEL MÁXIMO' : `${bpProgress} / 500 XP`}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${bpLv >= 20 ? 100 : (bpProgress / 500) * 100}%;"></div></div>
+            </div>
+            ${ent.season_pass_premium
+              ? `<span class="badge badge-gold">✅ Trilha Premium ATIVA na Temporada 1!</span>`
+              : `<button class="btn-gold btn-sm" data-buy-brl="season_pass_s1">👑 Ativar Trilha Premium (R$ 19,90 — libera todas as 20 recompensas!)</button>`}`;
+
+          document.getElementById('bp-track-list').innerHTML = Array.from({ length: 20 }, (_, i) => {
+            const tier = i + 1;
+            const unlocked = bpLv >= tier;
+            const freeClaimed = MonetizationSystem.seasonClaims.some(c => c.tier === tier && c.track === 'free');
+            const premClaimed = MonetizationSystem.seasonClaims.some(c => c.tier === tier && c.track === 'premium');
+            const freeDesc = tier % 5 === 0 ? '💠 25 Cristais + 3🌌' : `🪙 ${250 * tier} Ouro${tier % 2 === 0 ? ' + 1🌌' : ''}`;
+            const premDesc = tier === 20 ? '✨ Aura Solarius + 💠 120 + 🎁 Baú Mítico'
+              : tier === 10 ? '✨ Aura Astral + 💠 80 + 🎁 Baú Mítico'
+              : tier % 4 === 0 ? '💠 45 Cristais + 🎁 Baú Mítico'
+              : `💠 30 Cristais + 🪙 ${450 * tier} + 2🌌`;
+            return `
+              <div class="bp-row ${unlocked ? 'unlocked' : ''}">
+                <div class="bp-tier-badge">Nv.${tier}</div>
+                <div class="bp-cell">
+                  <div><div style="font-size:0.68rem; color:var(--text-muted);">GRÁTIS</div><div style="font-size:0.8rem; font-weight:700;">${freeDesc}</div></div>
+                  <button class="btn-sm ${unlocked && !freeClaimed ? 'btn-success' : ''}" data-bp-claim="${tier}:free" ${(!unlocked || freeClaimed) ? 'disabled' : ''}>${freeClaimed ? '✅' : unlocked ? 'Resgatar' : '🔒'}</button>
+                </div>
+                <div class="bp-cell premium">
+                  <div><div style="font-size:0.68rem; color:#d8b4fe;">👑 PREMIUM</div><div style="font-size:0.8rem; font-weight:700;">${premDesc}</div></div>
+                  <button class="btn-sm ${unlocked && ent.season_pass_premium && !premClaimed ? 'btn-gold' : ''}" data-bp-claim="${tier}:premium" ${(!unlocked || !ent.season_pass_premium || premClaimed) ? 'disabled' : ''}>${premClaimed ? '✅' : (!ent.season_pass_premium ? '👑' : unlocked ? 'Resgatar' : '🔒')}</button>
+                </div>
+              </div>`;
+          }).join('');
+
+          // 5. Histórico de Pedidos Asaas
+          const ordBox = document.getElementById('orders-history-list');
+          ordBox.innerHTML = MonetizationSystem.orders.length === 0
+            ? `<div style="font-size:0.8rem; color:var(--text-muted);">Nenhum pedido registrado ainda.</div>`
+            : MonetizationSystem.orders.map(o => `
+                <div class="ach-card ${o.status === 'PAID' ? 'unlocked' : ''}" style="padding:8px 10px;">
+                  <div>
+                    <div style="font-weight:700; font-size:0.82rem;">${o.product_id} • R$ ${Number(o.amount_brl).toFixed(2).replace('.', ',')}</div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">${o.billing_type} • ${new Date(o.created_at).toLocaleString('pt-BR')}</div>
+                  </div>
+                  <span class="badge ${o.status === 'PAID' ? 'badge-gold' : ''}">${o.status === 'PAID' ? '✅ PAGO' : o.status}</span>
+                </div>`).join('');
+        },
+
         renderRanking() {
           const lg = ProgressionSystem.getCurrentLeague();
           const nextLg = GameData.leagues[GameData.leagues.indexOf(lg) + 1];
           const board = RankingSystem.getLeaderboard(currentRankSort);
           const myPos = board.findIndex(x => x.isMe) + 1;
 
+          document.getElementById('btn-rank-mode-online').classList.toggle('btn-gold', MonetizationSystem.rankMode === 'online');
+          document.getElementById('btn-rank-mode-all').classList.toggle('btn-gold', MonetizationSystem.rankMode === 'all');
+
           document.getElementById('league-banner').innerHTML = `
             <div>
-              <div style="font-size:1.15rem; font-weight:800; color:var(--gold);">${lg.icon} Liga ${lg.name} — Posição #${myPos}</div>
+              <div style="font-size:1.15rem; font-weight:800; color:var(--gold);">${lg.icon} Liga ${lg.name} — Posição #${myPos} (${MonetizationSystem.rankMode === 'online' ? '🌐 Online' : '🤖 Geral'})</div>
               <div style="font-size:0.82rem; color:var(--text-muted);">
                 ELO: <strong>${playerState.ranking.elo}</strong> • Vitórias PvP: <strong>${playerState.ranking.wins}</strong> • Bônus de Liga: <strong style="color:#86efac;">+${lg.atkPct}% ATK / +${lg.goldPct}% Ouro</strong>
               </div>
@@ -4895,12 +5639,20 @@
               : currentRankSort === 'power' ? `⚡ ${r.power.toLocaleString('pt-BR')}`
               : currentRankSort === 'tower' ? `🗼 Andar ${r.tower}`
               : `🌌 ${r.rebirths} Renasc.`;
+            const posLabel = idx === 0 ? '👑 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`;
+            const podiumCls = idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : idx === 2 ? 'top-3' : '';
+            const auraObj = r.equippedAura ? MonetizationSystem.AURAS[r.equippedAura] : null;
             return `
-              <div class="rank-row ${r.isMe ? 'is-me' : r.isFriend ? 'is-friend' : ''}">
-                <div class="rank-pos">#${idx + 1}</div>
-                <img class="rank-avatar" src="${avatar}" onerror="this.onerror=null;this.src='${fallbackAv}';" alt="${r.name}" />
+              <div class="rank-row ${podiumCls} ${r.isMe ? 'is-me' : r.isFriend ? 'is-friend' : ''}">
+                <div class="rank-pos">${posLabel}</div>
+                <img class="rank-avatar" src="${avatar}" style="${auraObj ? `border-color:${auraObj.color}; box-shadow:0 0 12px ${auraObj.glow};` : ''}" onerror="this.onerror=null;this.src='${fallbackAv}';" alt="${r.name}" />
                 <div>
-                  <div style="font-weight:700; font-size:0.88rem;">${r.name} ${r.isMe ? '<span class="badge badge-gold">VOCÊ</span>' : r.isCloud ? '<span class="badge" style="border-color:#22c55e;color:#86efac;">🌐 ONLINE</span>' : r.isFriend ? '<span class="badge" style="border-color:#38bdf8;color:#7dd3fc;">AMIGO</span>' : ''}</div>
+                  <div style="font-weight:700; font-size:0.88rem; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    <span>${r.name}</span>
+                    ${r.isFounder ? '<span class="badge badge-gold">★ FUNDADOR</span>' : ''}
+                    ${r.isVip ? '<span class="badge badge-purple">👑 VIP</span>' : ''}
+                    ${r.isMe ? '<span class="badge badge-gold">VOCÊ</span>' : r.isCloud ? '<span class="badge" style="border-color:#22c55e;color:#86efac;">🌐 ONLINE</span>' : r.isFriend ? '<span class="badge" style="border-color:#38bdf8;color:#7dd3fc;">AMIGO</span>' : ''}
+                  </div>
                   <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${GameData.classes[r.classId].name} Nv.${r.lv} • ${r.guild}</div>
                 </div>
                 <div class="rank-metric" style="font-weight:700; font-size:0.83rem; color:var(--gold); text-align:right;">${metric}</div>
@@ -5072,6 +5824,46 @@
           }
         });
         document.getElementById('btn-refresh-cloud-rank').addEventListener('click', () => CloudService.fetchLeaderboard(true));
+        document.getElementById('btn-rank-mode-online').addEventListener('click', () => { MonetizationSystem.rankMode = 'online'; UIRenderer.renderRanking(); });
+        document.getElementById('btn-rank-mode-all').addEventListener('click', () => { MonetizationSystem.rankMode = 'all'; UIRenderer.renderRanking(); });
+
+        // Eventos da Loja Premium, Passe, Cupons e Checkout Asaas
+        document.querySelectorAll('[data-prem-view]').forEach(btn => {
+          btn.addEventListener('click', () => MonetizationSystem.setView(btn.dataset.premView));
+        });
+        document.getElementById('tab-premium').addEventListener('click', e => {
+          const buyBrl = e.target.closest('[data-buy-brl]');
+          const buyCrys = e.target.closest('[data-buy-crystal]');
+          const eqAura = e.target.closest('[data-equip-aura]');
+          const bpClaim = e.target.closest('[data-bp-claim]');
+          if (buyBrl && !buyBrl.disabled) MonetizationSystem.openCheckout(buyBrl.dataset.buyBrl);
+          else if (buyCrys && !buyCrys.disabled) MonetizationSystem.buyCrystalItem(buyCrys.dataset.buyCrystal);
+          else if (eqAura) MonetizationSystem.equipAura(eqAura.dataset.equipAura || null);
+          else if (bpClaim && !bpClaim.disabled) {
+            const [tier, track] = bpClaim.dataset.bpClaim.split(':');
+            MonetizationSystem.claimSeasonReward(Number(tier), track);
+          }
+        });
+        document.getElementById('btn-open-pending-chest').addEventListener('click', () => MonetizationSystem.openPendingChest());
+        document.getElementById('btn-redeem-promo').addEventListener('click', () => MonetizationSystem.redeemPromoCode());
+        document.getElementById('input-promo-code').addEventListener('keydown', e => { if (e.key === 'Enter') MonetizationSystem.redeemPromoCode(); });
+        document.getElementById('btn-close-checkout').addEventListener('click', () => MonetizationSystem.closeCheckout());
+        document.getElementById('btn-pay-pix').addEventListener('click', () => MonetizationSystem.setBillingType('PIX'));
+        document.getElementById('btn-pay-card').addEventListener('click', () => MonetizationSystem.setBillingType('CREDIT_CARD'));
+        document.getElementById('btn-chk-confirm').addEventListener('click', () => MonetizationSystem.submitCheckout());
+        document.getElementById('btn-copy-pix').addEventListener('click', () => {
+          const ta = document.getElementById('chk-pix-code');
+          ta.select();
+          navigator.clipboard?.writeText(ta.value).catch(() => {});
+          UIRenderer.toast('📋 Código PIX Copia e Cola copiado!');
+        });
+        document.getElementById('btn-check-pix').addEventListener('click', () => MonetizationSystem.checkOrderStatus(true));
+        document.getElementById('btn-check-card').addEventListener('click', () => MonetizationSystem.checkOrderStatus(true));
+        document.getElementById('chk-cpf').addEventListener('input', e => {
+          let v = e.target.value.replace(/\D/g, '').slice(0, 14);
+          if (v.length <= 11) v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+          e.target.value = v;
+        });
 
         document.getElementById('btn-chars').addEventListener('click', () => AccountManager.openModal());
         document.getElementById('btn-close-chars').addEventListener('click', () => document.getElementById('modal-chars').classList.remove('open'));
