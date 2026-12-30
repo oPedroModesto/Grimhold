@@ -37,8 +37,18 @@ Deno.serve(async (req: Request) => {
     }
 
     if (event === "PAYMENT_REFUNDED") {
-      await supabase.from("payment_orders").update({ status: "REFUNDED" }).eq("asaas_payment_id", paymentId);
-    } else if (event === "PAYMENT_DELETED" || event === "PAYMENT_OVERDUE") {
+      // Retira os benefícios na mesma transação. Em caso de erro, responde 500 para o Asaas reenviar.
+      const { data, error } = await supabase.rpc("refund_asaas_payment", {
+        p_asaas_payment_id: paymentId,
+      });
+      if (error) throw error;
+      return new Response(JSON.stringify({ received: true, result: data }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (event === "PAYMENT_DELETED" || event === "PAYMENT_OVERDUE") {
       await supabase.from("payment_orders").update({ status: "CANCELLED" }).eq("asaas_payment_id", paymentId).eq("status", "PENDING");
     }
 
