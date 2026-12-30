@@ -1503,6 +1503,9 @@
         SKILL_MAX_RANK: 15,
         SKILL_RANK_STEP: 0.08,      // dano e escudo por rank
         SKILL_HEAL_STEP: 0.04,      // cura por rank
+        // Ritmo da progressão: diminuir LEVEL_PACE ou aumentar LEVEL_PACE_EXP deixa os níveis altos mais demorados.
+        LEVEL_PACE: 6.5,
+        LEVEL_PACE_EXP: 1.6,
         XP_OVER_DECAY: 0.65,        // XP por nível acima da faixa da zona (35% a menos por nível)
         XP_UNDER_GRACE: 3,          // níveis abaixo do recomendado ainda sem perda de XP
         XP_UNDER_DECAY: 0.85,
@@ -1526,6 +1529,7 @@
         classes: {
           warrior: {
             id: 'warrior', name: 'Guerreiro', title: 'Guardião de Ferro', icon: '🛡️',
+            role: '🛡️ Tanque', roleDesc: 'Mata devagar, mas é quem mais aguenta. O mais seguro contra Chefes.',
             passiveDesc: '+20% HP Máx e +15% Defesa',
             baseStats: { maxHp: 150, maxMp: 45, atk: 17, def: 13, spd: 9, crit: 8, luck: 6 },
             growth: { maxHp: 28, maxMp: 5.5, atk: 3.9, def: 3.1, spd: 1.0, crit: 0.3, luck: 0.45 },
@@ -1538,6 +1542,7 @@
           },
           mage: {
             id: 'mage', name: 'Mago', title: 'Arcanista das Cinzas', icon: '🔮',
+            role: '💥 Dano explosivo', roleDesc: 'Sobe de nível e limpa zonas mais rápido. Aguenta pouco: um erro no Chefe custa a luta.',
             passiveDesc: '+25% MP Máx e +22% Dano de Habilidades',
             baseStats: { maxHp: 105, maxMp: 95, atk: 19, def: 7, spd: 11, crit: 10, luck: 8 },
             growth: { maxHp: 21, maxMp: 16, atk: 4.5, def: 1.8, spd: 1.2, crit: 0.4, luck: 0.55 },
@@ -1550,7 +1555,8 @@
           },
           rogue: {
             id: 'rogue', name: 'Ladino', title: 'Sombra da Lâmina', icon: '🗡️',
-            passiveDesc: '+12% Crítico e +20% Sorte/Velocidade',
+            role: '💰 Caçador de tesouros', roleDesc: 'Encontra mais itens e esquiva muito. Evolui pelo equipamento.', lootMult: 1.3,
+            passiveDesc: '+12% Crítico, +20% Sorte/Velocidade e +30% chance de itens',
             baseStats: { maxHp: 120, maxMp: 64, atk: 18, def: 9, spd: 16, crit: 16, luck: 12 },
             growth: { maxHp: 25, maxMp: 9, atk: 4.2, def: 2.4, spd: 2.0, crit: 0.65, luck: 1.0 },
             skills: [
@@ -1768,10 +1774,10 @@
         recipes: [
           { id: 'craft_hp_pot', name: 'Poção de Vida Maior (x3)', desc: 'Restaura 45% HP em combate.', type: 'potion', potion: 'hp', qty: 3, gold: 70, mats: { iron_ore: 2 } },
           { id: 'craft_mp_pot', name: 'Elixir de Mana (x3)', desc: 'Restaura 45% MP em combate.', type: 'potion', potion: 'mp', qty: 3, gold: 70, mats: { shadow_essence: 1 } },
-          { id: 'craft_rare_weapon', name: 'Forjar Arma Rara+', desc: 'Arma com socket (Rara ou superior).', type: 'gear', slot: 'weapon', minRarity: 'rare', gold: 520, mats: { iron_ore: 10, shadow_essence: 5 } },
-          { id: 'craft_epic_set', name: 'Forjar Peça de Conjunto Épica+', desc: 'Cria equipamento Épico+ com bônus de Set garantido!', type: 'gear', slot: 'random', minRarity: 'epic', forceSet: true, gold: 2400, mats: { shadow_essence: 14, arcane_crystal: 8 } },
-          { id: 'craft_leg_relic', name: 'Relíquia Lendária (2 Sockets)', desc: 'Equipamento Lendário+ com Passiva Única e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'legendary', forceSet: true, gold: 12000, mats: { arcane_crystal: 22, abyss_heart: 12 } },
-          { id: 'craft_mythic_relic', name: 'Artefato Mítico Primordial', desc: 'Forja um item MÍTICO garantido com Set, Passiva e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'mythic', forceSet: true, gold: 48000, mats: { abyss_heart: 25, void_prism: 18 } }
+          { id: 'craft_rare_weapon', name: 'Forjar Arma Rara+', desc: 'Arma com socket (Rara ou superior).', type: 'gear', slot: 'weapon', minRarity: 'rare', gold: 2500, mats: { iron_ore: 40, shadow_essence: 25 } },
+          { id: 'craft_epic_set', name: 'Forjar Peça de Conjunto Épica+', desc: 'Cria equipamento Épico+ com bônus de Set garantido!', type: 'gear', slot: 'random', minRarity: 'epic', forceSet: true, gold: 60000, mats: { shadow_essence: 150, arcane_crystal: 80 } },
+          { id: 'craft_leg_relic', name: 'Relíquia Lendária (2 Sockets)', desc: 'Equipamento Lendário+ com Passiva Única e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'legendary', forceSet: true, gold: 900000, mats: { arcane_crystal: 500, abyss_heart: 250 } },
+          { id: 'craft_mythic_relic', name: 'Artefato Mítico Primordial', desc: 'Forja um item MÍTICO garantido com Set, Passiva e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'mythic', forceSet: true, gold: 9000000, mats: { abyss_heart: 1500, void_prism: 1200 } }
         ],
 
         achievements: [
@@ -3426,7 +3432,7 @@
          5. PROGRESSION, LIGAS, CONSTELAÇÕES & CONJUNTOS
          ======================================================================= */
       const ProgressionSystem = {
-        xpForLevel(level) { return Math.floor(120 * Math.pow(level, 1.85) * (1 + Math.pow(level / 30, 2))); },
+        xpForLevel(level) { return Math.floor(120 * Math.pow(level, 1.85) * (1 + Math.pow(level / 30, 2)) * (1 + Math.pow(level / BALANCE.LEVEL_PACE, BALANCE.LEVEL_PACE_EXP))); },
 
         // Faixa de níveis de cada zona: do nível recomendado até o da zona seguinte.
         zoneBand(zoneId) {
@@ -3725,8 +3731,8 @@
           return entries[entries.length - 1][0];
         },
 
-        zoneItemChance(isBoss, luck) { return isBoss ? 100 : 10 + Math.min(12, luck * 0.1); },
-        zoneMaterialChance(isBoss, luck) { return isBoss ? 100 : Math.min(100, 38 + luck * 0.5); },
+        zoneItemChance(isBoss, luck) { return isBoss ? 100 : (4 + Math.min(5, luck * 0.04)) * this.classLootMult(); },
+        zoneMaterialChance(isBoss, luck) { return isBoss ? 100 : Math.min(45, 20 + luck * 0.1); },
         zoneMinRarity(isBoss, zoneId) { return isBoss ? (zoneId >= 5 ? 'epic' : 'rare') : null; },
         zoneForceSet(isBoss, zoneId) { return isBoss && zoneId >= 3; },
         // Monstros largam itens de qualquer nível da faixa da zona; o Chefe sempre larga do topo dela.
@@ -3738,10 +3744,18 @@
         shopItemLevel() {
           return Math.min(playerState.level, GameData.zones[playerState.world.unlockedZone].recLv + 4);
         },
-        towerItemChance(isBoss) { return isBoss ? 100 : 14; },
+        // Preços acompanham o ouro que se ganha em cada nível, para a loja não substituir os drops.
+        shopPrice(id, level = playerState.level) {
+          const base = Math.pow(level, 2.7);
+          if (id === 'buy_chest') return Math.floor(300 + 5 * base);
+          if (id === 'buy_epic_chest') return Math.floor(1800 + 28 * base);
+          return Math.floor(300 + 1.5 * base); // buy_gem_box
+        },
+        towerItemChance(isBoss) { return isBoss ? 100 : 6 * this.classLootMult(); },
+        classLootMult() { return GameData.classes[playerState.classId].lootMult || 1; },
         towerMinRarity(isBoss, floor) { return isBoss ? (floor >= 35 ? 'epic' : 'rare') : null; },
         towerForceSet(isBoss, floor) { return isBoss && floor >= 15; },
-        gemChance(isBoss, diff) { return Math.min(95, (isBoss ? 65 : 12) * diff.gemMult); },
+        gemChance(isBoss, diff) { return Math.min(95, (isBoss ? 65 : 4) * diff.gemMult); },
         gemTiers(isBoss, diff, level) {
           const base = (isBoss || diff.id !== 'normal') && level >= 25 ? 2 : 1;
           return diff.id === 'inferno' ? { [base]: 55, 3: 45 } : { [base]: 100 };
@@ -4036,8 +4050,8 @@
           const costMult = ProgressionSystem.getMultipliers().upgradeCostMult;
           const mat = up < 4 ? 'iron_ore' : up < 9 ? 'shadow_essence' : up < 15 ? 'arcane_crystal' : up < 20 ? 'abyss_heart' : 'void_prism';
           return {
-            gold: Math.max(25, Math.floor(50 * Math.pow(1.38, up) * (1 + item.level * 0.12) * costMult)),
-            mat, matQty: 1 + Math.floor(up / 3)
+            gold: Math.max(25, Math.floor(50 * Math.pow(1.55, up) * (1 + item.level * 0.12) * costMult)),
+            mat, matQty: 1 + Math.floor(up * up / 8)
           };
         },
 
@@ -5200,6 +5214,7 @@
                 playerState.stats.bossesKilled++;
                 const firstTimeAuto = !playerState.world.bossesDefeated[zone.id];
                 playerState.world.bossesDefeated[zone.id] = true;
+                playerState.world.zoneKills[zone.id] = 0; // cada nova luta contra o Chefe exige outra caçada
                 if (firstTimeAuto) {
                   this.log(`🤖 AUTO-FARM DESBLOQUEADO para ${zone.name}!`, 'mythic');
                   UIRenderer.toast(`🤖 Auto-Farm desbloqueado em ${zone.name}!`);
@@ -5712,9 +5727,9 @@
           const shopItems = [
             { id: 'buy_hp', name: '🧪 Poção de Vida', desc: 'Restaura 45% do HP em combate.', price: 40 },
             { id: 'buy_mp', name: '🔷 Elixir de Mana', desc: 'Restaura 45% do MP em combate.', price: 40 },
-            { id: 'buy_chest', name: '🎁 Baú do Mercador', desc: `Item de nível ${LootTables.shopItemLevel()} (Incomum+). Avance de zona para melhorar.`, price: Math.floor(300 + 12 * Math.pow(playerState.level, 1.9)) },
-            { id: 'buy_epic_chest', name: '💎 Baú Relíquia', desc: `Item de nível ${LootTables.shopItemLevel()}, Raro até MÍTICO, com chance de Set!`, price: Math.floor(1800 + 50 * Math.pow(playerState.level, 1.9)) },
-            { id: 'buy_gem_box', name: '💠 Caixa de Gema', desc: 'Gema aleatória (Tier I ou II) para encaixes.', price: Math.floor(240 + playerState.level * 30) },
+            { id: 'buy_chest', name: '🎁 Baú do Mercador', desc: `Item de nível ${LootTables.shopItemLevel()} (Incomum+). Avance de zona para melhorar.`, price: LootTables.shopPrice('buy_chest') },
+            { id: 'buy_epic_chest', name: '💎 Baú Relíquia', desc: `Item de nível ${LootTables.shopItemLevel()}, Raro até MÍTICO, com chance de Set!`, price: LootTables.shopPrice('buy_epic_chest') },
+            { id: 'buy_gem_box', name: '💠 Caixa de Gema', desc: 'Gema aleatória (Tier I ou II) para encaixes.', price: LootTables.shopPrice('buy_gem_box') },
             { id: 'buy_iron', name: '⛏️ Minério de Ferro (x4)', desc: 'Material de aprimoramento.', price: 110 }
           ];
           document.getElementById('shop-list').innerHTML = shopItems.map(s => `
@@ -6760,7 +6775,9 @@
             return `<div class="class-option ${selectedClass === c.id ? 'selected' : ''}" data-cls="${c.id}">
               <img src="${AssetManager.getHeroSrc(c.id)}" onerror="this.onerror=null;this.src='${fb}';" alt="${c.name}" />
               <div style="font-weight:700; color:var(--gold);">${c.name}</div>
-              <div style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">${c.passiveDesc}</div>
+              <div style="font-weight:700; font-size:0.8rem; margin-top:4px;">${c.role}</div>
+              <div style="font-size:0.76rem; margin-top:3px;">${c.roleDesc}</div>
+              <div style="font-size:0.73rem; color:var(--text-muted); margin-top:5px;">${c.passiveDesc}</div>
             </div>`;
           }).join('');
         };
