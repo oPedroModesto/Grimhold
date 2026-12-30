@@ -917,10 +917,10 @@
               desc: 'Último passo operacional para o dinheiro começar a cair na sua conta Asaas automaticamente. Inclui teste em Sandbox ($aact_hmlg_) ou PIX real de R$ 5,90 validando geração do QR Code, recebimento do webhook PAYMENT_RECEIVED e crédito instantâneo na tela do jogador.',
               why: 'Sem ativar as chaves e testar um pagamento real, a loja não converte tráfego em receita.',
               checklist: [
-                { done: false, text: 'Salvar ASAAS_API_KEY e ASAAS_WEBHOOK_TOKEN nos Secrets do Supabase' },
-                { done: false, text: 'Cadastrar webhook https://vnnldzmeoajwwslvsupw.supabase.co/functions/v1/asaas-webhook no Asaas' },
-                { done: false, text: 'Executar 1 teste completo de PIX (QR Code -> Pagamento -> Crédito automático)' },
-                { done: false, text: 'Verificar pedido marcado como PAID em public.payment_orders' }
+                { done: true, text: 'Salvar ASAAS_API_KEY e testar geração de PIX real (R$ 9,90 confirmado!)' },
+                { done: false, text: 'Igualar ASAAS_WEBHOOK_TOKEN no Supabase Secrets e no painel Asaas (webhook retornando 401)' },
+                { done: true, text: 'Executar 1 teste completo de PIX (QR Code -> Pagamento -> Crédito automático)' },
+                { done: true, text: 'Verificar pedido marcado como PAID em public.payment_orders' }
               ],
               tech: ['Supabase Secrets', 'Asaas Dashboard', 'asaas-checkout', 'asaas-webhook']
             },
