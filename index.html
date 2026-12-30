@@ -846,6 +846,60 @@
     .legal-body ul { margin: 0 0 8px 18px; }
     .legal-missing { background: rgba(251, 146, 60, 0.2); color: #fdba74; border-radius: 4px; padding: 0 4px; font-weight: 700; }
 
+    /* GUIA DE DROPS (#guia) */
+    .guide { position: fixed; inset: 0; z-index: 1050; display: none; overflow-y: auto; overscroll-behavior: contain; background: radial-gradient(ellipse at 50% -10%, #2a1720, transparent 55%), var(--bg-deep); }
+    .guide.open { display: block; }
+    .guide-in { max-width: 1180px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    .guide-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .guide h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--gold); line-height: 1.1; }
+    .guide h2 { font-size: 1.2rem; color: var(--gold); margin: 34px 0 4px; }
+    .guide h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .guide p { font-size: 0.9rem; line-height: 1.5; color: #b9c1d6; max-width: 72ch; }
+    .guide button { min-height: 44px; }
+    .guide-sim { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 16px; padding: 16px; background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: var(--radius); }
+    .guide-sim .full { grid-column: 1 / -1; }
+    .guide-name { display: block; font-size: 0.82rem; color: #b9c1d6; margin-bottom: 6px; }
+    .guide-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .guide-range { display: flex; align-items: center; gap: 12px; }
+    .guide-range input[type="range"] { flex: 1; min-width: 0; height: 44px; accent-color: var(--gold); }
+    .guide-range input[type="number"] { width: 84px; min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid #2b3550; background: #080b13; color: var(--text-main); font: inherit; font-size: 1rem; text-align: center; }
+    .guide-hint { font-size: 0.78rem; color: var(--text-muted); }
+    .guide-live { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.8rem; line-height: 1.3; color: #b9c1d6; }
+    .guide-live strong { display: block; font-size: clamp(1.25rem, 3vw, 1.7rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .guide-hero { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 28px; padding: 14px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: radial-gradient(circle at 110px 60%, color-mix(in srgb, var(--glow) 32%, transparent), transparent 260px), var(--bg-panel); }
+    .guide-hero img { width: 100%; height: 170px; object-fit: contain; filter: drop-shadow(0 10px 14px #000a); }
+    .guide-hero h2 { margin: 0 0 6px; font-size: 1.5rem; }
+    .guide-worlds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .guide-world { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; font-size: 0.8rem; line-height: 1.2; text-align: center; }
+    .guide-world img { width: 100%; height: 74px; object-fit: contain; }
+    .guide-world small { margin-top: auto; font-weight: 400; color: #b9c1d6; }
+    .guide-world .mine { color: #86efac; }
+    .guide-world[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(180deg, #4a3413, #1d1609); }
+    .guide-scroll { overflow-x: auto; margin-top: 10px; }
+    .guide table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .guide th, .guide td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    .guide th { font-weight: 600; font-size: 0.82rem; color: #b9c1d6; }
+    .guide th:first-child, .guide td:first-child { text-align: left; }
+    .guide td small { display: block; font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+    .guide tr.now { background: rgba(240, 194, 84, 0.12); }
+    .guide-item { display: flex; align-items: center; gap: 10px; }
+    .guide-item img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; }
+    .guide-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 12px; }
+    .guide ul { margin: 8px 0 0 18px; font-size: 0.9rem; line-height: 1.6; color: #b9c1d6; max-width: 76ch; }
+    @media (min-width: 721px) { .guide table { table-layout: fixed; } .guide th:first-child { width: 30%; } }
+    @media (max-width: 900px) { .guide-worlds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 720px) {
+      .guide-sim, .guide-pair { grid-template-columns: minmax(0, 1fr); }
+      .guide th, .guide td { padding: 8px 5px; }
+      .guide table { font-size: 0.86rem; }
+      .guide td small { font-size: 0.72rem; }
+      .guide-live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-hero { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 12px; background: var(--bg-panel); }
+      .guide-hero img { height: 104px; }
+      .guide-shop th, .guide-shop td { padding: 8px 3px; font-size: 0.76rem; }
+      .guide-shop td small { font-size: 0.66rem; }
+    }
+
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     @media (max-width: 940px) {
@@ -1282,7 +1336,7 @@
       </div>
     </section>
 
-    <footer class="legal-links" aria-label="Páginas legais"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></footer>
+    <footer class="legal-links" aria-label="Páginas legais"><a href="#guia">Guia de drops</a><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></footer>
   </div>
 
   <!-- MODAL: CONTA & LOGIN (OBRIGATÓRIO) -->
@@ -1337,7 +1391,7 @@
         <button type="button" class="btn-gold auth-submit-btn" id="btn-auth-submit">Entrar em Grimhold</button>
         <div class="auth-footer-note">Sua conta guarda até 6 heróis na nuvem e libera o Ranking Global PvP.</div>
       </div>
-      <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
+      <div class="legal-links"><a href="#guia">Guia de drops</a><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
     </div>
   </div>
 
@@ -1440,7 +1494,7 @@
           <button type="button" class="btn-success" id="btn-check-card" style="width:100%;">🔄 Já Finalizei (Verificar Crédito)</button>
         </div>
       </div>
-      <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
+      <div class="legal-links"><a href="#guia">Guia de drops</a><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
     </div>
   </div>
 
@@ -1480,6 +1534,43 @@
       <span class="odds-label">Simular outra situação (não muda o seu jogo)</span>
       <div class="odds-sim" id="odds-sim"></div>
       <div id="odds-results"></div>
+    </div>
+  </div>
+
+  <!-- GUIA DE DROPS (abre por #guia, com ou sem login) -->
+  <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="guide-in">
+      <div class="guide-top">
+        <h1 id="guide-title">Guia de drops</h1>
+        <button id="btn-close-guide">✕ Fechar</button>
+      </div>
+      <p style="margin-top:6px;">Monte a situação do seu herói e veja a chance de cada item em cada mundo. Mexer aqui não muda o seu jogo.</p>
+
+      <div class="guide-sim">
+        <div>
+          <span class="guide-name">Classe</span>
+          <div class="guide-seg" id="guide-class"></div>
+        </div>
+        <div>
+          <span class="guide-name">Dificuldade</span>
+          <div class="guide-seg" id="guide-diff"></div>
+        </div>
+        <div>
+          <label class="guide-name" for="guide-level">Nível do herói</label>
+          <div class="guide-range"><input type="range" id="guide-level-range" min="1" step="1" aria-label="Nível do herói" /><input type="number" id="guide-level" min="1" step="1" inputmode="numeric" /></div>
+        </div>
+        <div>
+          <label class="guide-name" for="guide-luck">Sorte total (a que aparece nos seus atributos)</label>
+          <div class="guide-range"><input type="range" id="guide-luck-range" min="0" max="800" step="1" aria-label="Sorte total" /><input type="number" id="guide-luck" min="0" max="9999" step="1" inputmode="numeric" /></div>
+          <span class="guide-hint" id="guide-luck-hint"></span>
+        </div>
+        <div class="guide-seg full" id="guide-extra"></div>
+        <div class="guide-live full" id="guide-live" aria-live="polite"></div>
+      </div>
+
+      <h2>Escolha o mundo</h2>
+      <div class="guide-worlds" id="guide-worlds"></div>
+      <div id="guide-results"></div>
     </div>
   </div>
 
@@ -3973,6 +4064,14 @@
         }
       };
 
+      // Nome de cada tipo de item: usado no sorteio e no Guia de drops.
+      const SUBTYPE_NAMES = {
+        sword: 'Espada', axe: 'Machado', staff: 'Cajado', dagger: 'Adaga', scythe: 'Foice',
+        plate: 'Couraça', robe: 'Manto', leather: 'Armadura',
+        helm: 'Elmo', crown: 'Coroa', hood: 'Capuz',
+        greaves: 'Grevas', treads: 'Botas', signet: 'Anel', pendant: 'Amuleto'
+      };
+
       const InventorySystem = {
         uid() { return 'it_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); },
 
@@ -4029,12 +4128,6 @@
           const subtypes = GameData.slots[slotId].subtypes;
           const subtype = subtypes[Math.floor(Math.random() * subtypes.length)];
 
-          const subtypeNames = {
-            sword: 'Espada', axe: 'Machado', staff: 'Cajado', dagger: 'Adaga', scythe: 'Foice',
-            plate: 'Couraça', robe: 'Manto', leather: 'Armadura',
-            helm: 'Elmo', crown: 'Coroa', hood: 'Capuz',
-            greaves: 'Grevas', treads: 'Botas', signet: 'Anel', pendant: 'Amuleto'
-          };
           const prefixes = {
             common: ['Gasto', 'Simples', 'Enferrujado'],
             uncommon: ['Reforçado', 'Temperado', 'Sombrio'],
@@ -4044,7 +4137,7 @@
             mythic: ['dos Deuses Caídos', 'do Vazio Absoluto', 'Transcendente']
           };
 
-          const name = `${subtypeNames[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
+          const name = `${SUBTYPE_NAMES[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
           const mainStat = GameData.slots[slotId].mainStat;
           const baseScale = mainStat === 'maxHp' ? 14.5 : mainStat === 'maxMp' ? 8.0 : mainStat === 'crit' ? 0.8 : mainStat === 'spd' ? 1.25 : 2.55;
           const mainVal = Math.max(2, Math.floor((baseScale * (1 + level * 0.46)) * rarity.mult));
@@ -6057,6 +6150,7 @@
               <p style="margin:2px 0;">${cur.desc}</p>
               <div>💀 <strong>${cur.boss.name}:</strong> <em>${cur.boss.mechanic.name}</em></div>
               <button class="btn-sm" style="margin-top:6px;" data-odds="zone:${cur.id}">ℹ️ Ver Chances desta Zona</button>
+              <button class="btn-sm" style="margin-top:6px;" data-guide="${cur.id}">📖 Guia de drops</button>
             </div>`;
 
           // Torre Infinita
@@ -6075,7 +6169,8 @@
               <strong style="color:var(--gold);">Andar ${fl} ${fl % 5 === 0 ? '(💀 Guardião)' : ''}</strong>
               <button class="btn-sm" id="btn-tower-next" ${fl >= maxSelectable ? 'disabled' : ''}>Próximo ▶</button>
             </div>
-            <button class="btn-sm" data-odds="tower">ℹ️ Ver Chances da Torre</button>`;
+            <button class="btn-sm" data-odds="tower">ℹ️ Ver Chances da Torre</button>
+            <button class="btn-sm" data-guide="tower">📖 Guia de drops</button>`;
 
           // Bestiário
           const allMonsters = [];
@@ -6645,8 +6740,7 @@
         },
 
         // Lista de sorteios da fonte escolhida, na situação vigente (real ou simulada)
-        compute(source = this.source) {
-          const ctx = this.context();
+        compute(source = this.source, ctx = this.context()) {
           let sections = [];
           if (LootTables.CHESTS[source]) {
             const c = LootTables.CHESTS[source];
@@ -6775,6 +6869,266 @@
             e.stopPropagation(); // não aciona os atalhos de combate
             if (e.key === 'Escape') this.close();
           });
+        }
+      };
+
+      /* =======================================================================
+         11B2. GUIA DE DROPS — página #guia
+         Não guarda nenhuma chance: tudo sai de GameData, LootTables e do sorteio real,
+         então mudar o balanceamento já atualiza o guia.
+         ======================================================================= */
+      const DropGuide = {
+        sim: { classId: 'warrior', level: 1, extra: 0, difficulty: 'normal', amulet: false },
+        world: '0', // id da zona ou 'tower'
+        rarity: 'legendary',
+        lastFocus: null,
+
+        isOpen() { return document.getElementById('guide').classList.contains('open'); },
+
+        // Roda fn com um herói de mentira, para usar as contas do próprio jogo, e devolve o real em seguida.
+        withHero(sim, fn) {
+          const saved = { hero: playerState, ent: MonetizationSystem.entitlements };
+          try {
+            playerState = {
+              classId: sim.classId, level: sim.level, equipment: {}, ranking: { elo: 0 },
+              prestige: { rebirths: 0, constellations: {} }, world: { difficulty: sim.difficulty, unlockedZone: 0 }
+            };
+            MonetizationSystem.entitlements = { boost_luck_until: sim.amulet ? new Date(Date.now() + 3600000).toISOString() : null };
+            return fn();
+          } finally {
+            playerState = saved.hero;
+            MonetizationSystem.entitlements = saved.ent;
+          }
+        },
+
+        // Sorte só de classe, nível e Amuleto. O resto (itens, gemas, constelação, VIP) fica em sim.extra.
+        baseLuck(sim = this.sim) { return this.withHero(sim, () => ProgressionSystem.computeStats().luck); },
+        luck(sim = this.sim) { return this.baseLuck(sim) + sim.extra; },
+
+        odds(source, sim = this.sim) {
+          const luck = this.luck(sim);
+          return this.withHero(sim, () => OddsModal.compute(source, {
+            luck, diff: GameData.difficulties[sim.difficulty], amulet: sim.amulet, level: sim.level
+          }).sections);
+        },
+
+        useHero() {
+          if (!playerState) return;
+          const sim = { classId: playerState.classId, level: playerState.level, extra: 0, difficulty: playerState.world.difficulty || 'normal', amulet: MonetizationSystem.hasLuckBoost() };
+          sim.extra = Math.max(0, ProgressionSystem.computeStats().luck - this.baseLuck(sim));
+          this.sim = sim;
+        },
+
+        // Chance de uma raridade em uma vitória, já contando a chance de cair um item
+        perWin(section, rarityId) {
+          const r = section.rarities.find(x => x.id === rarityId);
+          return r ? r.pct * section.dropPct / 100 : 0;
+        },
+        // Pelo menos uma vez na caçada inteira: os monstros que liberam o Chefe e o próprio Chefe
+        perHunt(pMob, pBoss, kills) { return 100 * (1 - Math.pow(1 - pMob / 100, kills) * (1 - pBoss / 100)); },
+
+        cell(pct) {
+          if (!pct) return '<td>–</td>';
+          const n = 100 / pct;
+          const every = pct < 50 ? `<small>1 em ${n.toLocaleString('pt-BR', { maximumFractionDigits: n < 10 ? 1 : 0 })}</small>` : '';
+          return `<td>${OddsModal.fmt(pct)}${every}</td>`;
+        },
+        table(head, rows) {
+          return `<div class="guide-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+        },
+        rarityName(id) { return `<strong style="color:var(--${id});">${GameData.rarities[id].name}</strong>`; },
+
+        // Colunas do mundo escolhido. value(f) aplica f a cada sorteio e devolve as células da linha.
+        columns() {
+          const tower = this.world === 'tower';
+          const sections = this.odds(tower ? 'tower' : `zone:${this.world}`);
+          if (tower) return { sections, head: sections.map(s => s.title.replace(/^\S+ /, '')), value: f => sections.map(s => this.cell(f(s))).join('') };
+          const kills = GameData.zones[this.world].killsToBoss;
+          return {
+            sections, head: ['Monstro comum', 'Chefe', `Caçada completa (${kills} + Chefe)`],
+            value: f => { const [a, b] = sections.map(f); return this.cell(a) + this.cell(b) + this.cell(this.perHunt(a, b, kills)); }
+          };
+        },
+
+        worldHtml(cols) {
+          const row = (name, f) => `<tr><td>${name}</td>${cols.value(f)}</tr>`;
+          const rows = [
+            row('<strong>Qualquer item</strong>', s => s.dropPct),
+            ...Object.keys(GameData.rarities).reverse().map(id => row(this.rarityName(id), s => this.perWin(s, id))),
+            row('Peça de Conjunto', s => s.setPct * s.dropPct / 100),
+            ...[...new Set(cols.sections.flatMap(s => Object.keys(s.gem.tiers)))].map(t => row(`Gema Tier ${t}`, s => s.gem.pct * (s.gem.tiers[t] || 0) / 100))
+          ];
+          let title = 'Torre Infinita', intro = 'A Torre não tem caçada: cada andar é uma luta, e a cada 5 andares há um Guardião. O nível do item acompanha o andar.';
+          if (this.world !== 'tower') {
+            const z = GameData.zones[this.world], band = ProgressionSystem.zoneBand(z.id), lv = this.sim.level;
+            const mat = cols.sections[0].material;
+            rows.push(row(mat.name, s => s.material.pct));
+            title = z.name;
+            intro = `Os monstros largam itens de nível ${band.min} a ${band.max - 1}. ${z.boss.name} sempre larga um item de nível ${band.max}, ${GameData.rarities[LootTables.zoneMinRarity(true, z.id)].name} ou melhor${LootTables.zoneForceSet(true, z.id) ? ', e sempre de Conjunto' : ''}.`;
+            if (lv < band.min) intro += ` Com nível ${lv} você ainda está abaixo deste mundo (nível ${band.min} a ${band.max}).`;
+            else if (lv > band.max) intro += ` Com nível ${lv} você já passou deste mundo: a chance de item não cai, mas o XP sim.`;
+          }
+          const boss = this.world === 'tower' ? { id: 'astr_gua', color: '#a855f7' } : { id: GameData.zones[this.world].boss.id, color: GameData.zones[this.world].boss.eye };
+          return `<div class="guide-hero" style="--glow:${boss.color};"><img src="assets/sprites25d/monsters/${boss.id}.png" alt="" /><div><h2>${title}</h2><p>${intro}</p></div></div>${this.table(['Por vitória', ...cols.head], rows)}`;
+        },
+
+        // Resumo do mundo escolhido junto dos controles, para ver o efeito enquanto se mexe neles
+        liveHtml(cols) {
+          const tower = this.world === 'tower', mob = cols.sections[0], boss = cols.sections[cols.sections.length - 1];
+          const where = tower ? 'no Guardião do andar 35+' : 'no Chefe deste mundo';
+          const big = (pct, label, id) => `<div><strong style="color:var(--${id});">${OddsModal.fmt(pct)}</strong>${label}</div>`;
+          return big(mob.dropPct, tower ? 'Item em andar comum' : 'Item por monstro comum', 'text-main') +
+            big(this.perWin(mob, 'legendary'), tower ? 'Lendário em andar comum' : 'Lendário por monstro comum', 'legendary') +
+            big(this.perWin(boss, 'legendary'), `Lendário ${where}`, 'legendary') +
+            big(this.perWin(boss, 'mythic'), `Mítico ${where}`, 'mythic');
+        },
+
+        itemsHtml(cols) {
+          const slots = Object.values(GameData.slots);
+          const rows = slots.flatMap(slot => slot.subtypes.map(sub => {
+            const v = AssetManager.getItemVisual({ slot: slot.id, subtype: sub, rarity: this.rarity, upgrade: 0, sockets: [] });
+            const share = 1 / slots.length / slot.subtypes.length;
+            return `<tr><td><span class="guide-item"><img src="${v.src}" style="filter:${v.filter};" alt="" loading="lazy" /><span>${SUBTYPE_NAMES[sub] || sub}${SUBTYPE_NAMES[sub] === slot.name ? '' : `<small>${slot.name}</small>`}</span></span></td>${cols.value(s => this.perWin(s, this.rarity) * share)}</tr>`;
+          }));
+          return `<h2>Chance de cada item</h2>
+            <p>Primeiro o jogo sorteia a parte do corpo, com a mesma chance para todas, e depois o tipo. Por isso anel e amuleto, que só têm um tipo, saem mais que cada arma. Escolha a raridade:</p>
+            <div class="guide-seg" style="margin-top:10px;">${Object.values(GameData.rarities).map(r => `<button class="${r.id === this.rarity ? 'btn-gold' : ''}" data-guide-set="rarity:${r.id}" aria-pressed="${r.id === this.rarity}">${r.name}</button>`).join('')}</div>
+            ${this.table([GameData.rarities[this.rarity].name, ...cols.head], rows)}`;
+        },
+
+        worldsHtml() {
+          const rows = GameData.zones.map(z => {
+            const [mob, boss] = this.odds(`zone:${z.id}`), band = ProgressionSystem.zoneBand(z.id);
+            const hunt = id => this.cell(this.perHunt(this.perWin(mob, id), this.perWin(boss, id), z.killsToBoss));
+            return `<tr class="${String(z.id) === this.world ? 'now' : ''}"><td>${z.name}<small>Nível ${band.min} a ${band.max}</small></td>${this.cell(this.perWin(boss, 'legendary'))}${this.cell(this.perWin(boss, 'mythic'))}${hunt('legendary')}${hunt('mythic')}</tr>`;
+          });
+          return `<h2>Todos os mundos lado a lado</h2>
+            <p>Nos monstros comuns a chance é a mesma em todos os mundos. O que muda de um mundo para outro é o nível dos itens, o material, o tamanho da caçada e o Chefe.</p>
+            ${this.table(['Mundo', 'Lendário no Chefe', 'Mítico no Chefe', 'Lendário na caçada', 'Mítico na caçada'], rows)}`;
+        },
+
+        growthHtml() {
+          const source = this.world === 'tower' ? 'tower' : `zone:${this.world}`;
+          const line = (label, sim, now) => {
+            const mob = this.odds(source, sim)[0];
+            return `<tr class="${now ? 'now' : ''}"><td>${label}</td>${this.cell(mob.dropPct)}${this.cell(this.perWin(mob, 'legendary'))}${this.cell(this.perWin(mob, 'mythic'))}</tr>`;
+          };
+          const withNow = (list, now) => [...new Set([...list, now])].sort((a, b) => a - b);
+          const levels = withNow([1, 25, 50, 75, MAX_LEVEL], this.sim.level).map(level => {
+            const sim = { ...this.sim, level };
+            return line(`Nível ${level}<small>Sorte ${this.luck(sim)}</small>`, sim, level === this.sim.level);
+          });
+          const current = this.luck(), base = this.baseLuck();
+          const lucks = withNow([0, 50, 100, 200, 400, 800], current).map(l => line(`Sorte ${l}`, { ...this.sim, extra: l - base }, l === current));
+          const head = ['Qualquer item', 'Lendário', 'Mítico'];
+          return `<h2>Quanto o nível e a Sorte ajudam</h2>
+            <p>O nível não entra direto no sorteio. Ele aumenta a sua Sorte, e a Sorte aumenta a chance. Valores por monstro comum${this.world === 'tower' ? ' da Torre, onde a chance de cair um item é fixa e a Sorte só melhora a raridade' : ''}; a linha dourada é a sua situação.</p>
+            <div class="guide-pair"><div><h3>Subindo de nível</h3>${this.table(['Nível', ...head], levels)}</div><div><h3>Juntando Sorte</h3>${this.table(['Sorte', ...head], lucks)}</div></div>`;
+        },
+
+        shopHtml() {
+          const sources = [['buy_chest', 'Baú do Mercador'], ['buy_epic_chest', 'Baú Relíquia'], ...GameData.recipes.filter(r => r.type === 'gear').map(r => [r.id, r.name])];
+          const ids = Object.keys(GameData.rarities).slice(1);
+          const rows = sources.map(([id, name]) => {
+            const [s] = this.odds(id);
+            return `<tr><td>${name}</td>${ids.map(r => this.cell(this.perWin(s, r))).join('')}</tr>`;
+          });
+          return `<h2>Mercador e Forja</h2><p>Aqui o item é garantido, e a Sorte decide a raridade.</p><div class="guide-shop">${this.table(['Origem', ...ids.map(id => GameData.rarities[id].name)], rows)}</div>`;
+        },
+
+        render() {
+          const { sim } = this;
+          const focused = document.activeElement && document.activeElement.dataset.guideSet;
+          const btn = (key, label, on) => `<button class="${on ? 'btn-gold' : ''}" data-guide-set="${key}" aria-pressed="${on}">${label}</button>`;
+          document.getElementById('guide-class').innerHTML = Object.values(GameData.classes).map(c => btn(`classId:${c.id}`, `${c.icon} ${c.name}`, c.id === sim.classId)).join('');
+          document.getElementById('guide-diff').innerHTML = Object.values(GameData.difficulties).map(d => btn(`difficulty:${d.id}`, `${d.icon} ${d.name}`, d.id === sim.difficulty)).join('');
+          document.getElementById('guide-extra').innerHTML = btn('amulet:', `🍀 Amuleto da Fortuna: ${sim.amulet ? 'ligado' : 'desligado'}`, sim.amulet) +
+            (playerState ? '<button data-guide-set="hero:">↺ Usar meu herói</button>' : '');
+
+          const luck = this.luck(), base = this.baseLuck();
+          const put = (id, value) => { const el = document.getElementById(id); if (el !== document.activeElement || el.type === 'range') el.value = value; };
+          document.getElementById('guide-level').max = document.getElementById('guide-level-range').max = MAX_LEVEL;
+          put('guide-level', sim.level); put('guide-level-range', sim.level);
+          put('guide-luck', luck); put('guide-luck-range', luck);
+          document.getElementById('guide-luck-hint').textContent = `${base} vêm da classe e do nível${sim.amulet ? ' e do Amuleto' : ''}, ${sim.extra} de itens, gemas e bônus.`;
+
+          document.getElementById('guide-worlds').innerHTML = [...GameData.zones.map(z => {
+            const band = ProgressionSystem.zoneBand(z.id);
+            const mine = sim.level >= band.min && (sim.level < band.max || band.max === MAX_LEVEL);
+            return { id: String(z.id), name: z.name, img: z.boss.id, note: mine ? '<small class="mine">Seu nível</small>' : `<small>Nível ${band.min} a ${band.max}</small>` };
+          }), { id: 'tower', name: 'Torre Infinita', img: 'astr_gua', note: '<small>Sem limite</small>' }].map(w =>
+            `<button class="guide-world" data-guide-set="world:${w.id}" aria-pressed="${w.id === this.world}"><img src="assets/sprites25d/monsters/${w.img}.png" alt="" />${w.name}${w.note}</button>`).join('');
+
+          const cols = this.columns();
+          document.getElementById('guide-live').innerHTML = this.liveHtml(cols);
+          document.getElementById('guide-results').innerHTML = this.worldHtml(cols) + this.itemsHtml(cols) + this.worldsHtml() + this.growthHtml() + this.shopHtml() + `
+            <h2>Bom saber</h2>
+            <ul>
+              <li>“1 em 200” é a média de muitas lutas. Cada sorteio é independente: 200 vitórias não garantem o item.</li>
+              <li>A Sorte vem do nível, dos atributos dos itens, das gemas de ${GameData.gems.onyx.name}, da constelação ${GameData.constellations.find(c => c.id === 'fortune').name}, do Amuleto da Fortuna e do VIP.</li>
+              <li>A dificuldade soma Sorte ao sorteio de raridade e dá peso extra a Épicos, Lendários e Míticos. Ela não muda a chance de cair um item.</li>
+              <li>Com o jogo fechado o herói junta Ouro, XP e material, mas não itens.</li>
+              <li>Com a mochila cheia, o item que cair vira Ouro.</li>
+            </ul>`;
+          if (focused) { const el = document.querySelector(`[data-guide-set="${focused}"]`); if (el) el.focus({ preventScroll: true }); }
+        },
+
+        set(key, value) {
+          if (key === 'hero') this.useHero();
+          else if (key === 'amulet') this.sim.amulet = !this.sim.amulet;
+          else if (key === 'world' || key === 'rarity') this[key] = value;
+          else this.sim[key] = value;
+          this.render();
+        },
+
+        // O endereço manda, como nas páginas legais: #guia abre, outro endereço fecha.
+        sync() {
+          const view = document.getElementById('guide');
+          const open = location.hash === '#guia';
+          if (open === this.isOpen()) return;
+          view.classList.toggle('open', open);
+          document.body.style.overflow = open ? 'hidden' : '';
+          if (!open) {
+            if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus();
+            return;
+          }
+          this.lastFocus = document.activeElement;
+          this.useHero();
+          this.render();
+          view.scrollTop = 0;
+          document.getElementById('btn-close-guide').focus();
+        },
+
+        close() {
+          history.replaceState(null, '', location.pathname + location.search);
+          this.sync();
+        },
+
+        bind() {
+          window.addEventListener('hashchange', () => this.sync());
+          document.addEventListener('click', e => {
+            const btn = e.target.closest('[data-guide]');
+            if (btn) { this.world = btn.dataset.guide; location.hash = 'guia'; }
+          });
+          document.getElementById('btn-close-guide').addEventListener('click', () => this.close());
+          const view = document.getElementById('guide');
+          view.addEventListener('click', e => {
+            const btn = e.target.closest('[data-guide-set]');
+            if (btn) this.set(...btn.dataset.guideSet.split(':'));
+          });
+          view.addEventListener('keydown', e => {
+            e.stopPropagation(); // não aciona os atalhos de combate
+            if (e.key === 'Escape') this.close();
+          });
+          const number = (id, apply) => ['', '-range'].forEach(suffix => {
+            const el = document.getElementById(id + suffix);
+            el.addEventListener('input', () => { if (el.value !== '') { apply(Math.floor(Number(el.value)) || 0); this.render(); } });
+            // Só acerta o número digitado: redesenhar aqui engoliria o clique que tirou o foco do campo.
+            el.addEventListener('change', () => { el.value = id === 'guide-level' ? this.sim.level : this.luck(); });
+          });
+          number('guide-level', v => { this.sim.level = Math.min(MAX_LEVEL, Math.max(1, v)); });
+          number('guide-luck', v => { this.sim.extra = Math.max(0, Math.min(9999, v) - this.baseLuck()); });
+          this.sync();
         }
       };
 
@@ -7010,6 +7364,7 @@
         AppShell.bind();
         OddsModal.bind();
         LegalPages.bind();
+        DropGuide.bind();
         document.getElementById('nav-tabs').addEventListener('click', e => {
           const btn = e.target.closest('.nav-tab');
           if (!btn) return;
