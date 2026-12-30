@@ -348,7 +348,6 @@
     .text-legendary { color: var(--legendary); }
     .text-mythic { color: var(--mythic); }
 
-    .equip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     .item-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -408,8 +407,6 @@
     }
     .ward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
     .ward-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .ward-card.worn { border-color: var(--gold); }
-    .ward-card.locked { border-style: dashed; align-items: center; justify-content: center; text-align: center; }
     .ward-name { font-weight: 700; font-size: 0.9rem; color: var(--gold); padding: 3px 0; }
     input.ward-name { width: 100%; margin: 0; background: transparent; border: 0; border-bottom: 1px dashed var(--border); border-radius: 0; }
     .ward-pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -422,6 +419,38 @@
     [data-view] { cursor: pointer; }
     .item-icon-box[data-view]:hover, .ward-piece[data-view]:hover { box-shadow: 0 0 14px rgba(240, 194, 84, 0.45); }
     .item-icon-box[data-view]:focus-visible, .ward-piece[data-view]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* INVENTÁRIO EM SLOTS: herói, Armário e mochila lado a lado */
+    .inv-sets { display: flex; flex-direction: column; gap: 9px; }
+    .inv-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .inv-row.worn { border-color: var(--gold); }
+    .inv-row.locked { border-style: dashed; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .inv-row-head { display: flex; align-items: center; gap: 9px; }
+    .inv-row-head .ward-name { flex: 1; min-width: 0; }
+    .inv-row-head .btn-sm { flex-shrink: 0; }
+    .inv-row .ward-pieces { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .bag-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
+    .bag-tools select { width: auto; margin: 0 0 0 auto; padding: 5px 8px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-radius: 7px; }
+    .bag-chip { padding: 5px 9px; font-size: 0.8rem; min-height: 32px; }
+    .bag-chip[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+    .bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 560px; overflow-y: auto; padding: 3px; align-content: start; }
+    .bag-grid .ward-piece.empty { opacity: 0.4; }
+    #tab-inventory .ward-piece { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    #tab-inventory [data-item] { cursor: grab; }
+    #tab-inventory [data-item]:hover { box-shadow: 0 0 12px rgba(240, 194, 84, 0.4); }
+    #tab-inventory [data-item]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .ward-piece.selected { outline: 3px solid var(--gold); outline-offset: 0; }
+    .ward-piece .better { position: absolute; top: 2px; right: 3px; color: var(--uncommon); font-size: 0.72rem; line-height: 1; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+    .ward-piece .set-dot { position: absolute; bottom: 4px; left: 4px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #080a10; }
+    #tab-inventory .ward-piece.drop-ok { opacity: 1; border-color: var(--gold); box-shadow: 0 0 12px rgba(240, 194, 84, 0.55); }
+    #tab-inventory.dragging .ward-piece:not(.drop-ok) { opacity: 0.32; }
+    #tab-inventory.dragging .drop-over { border-color: var(--gold); background: rgba(240, 194, 84, 0.1); }
+    .drag-ghost { position: fixed; left: 0; top: 0; width: 70px; height: 70px; z-index: 2000; pointer-events: none; border-radius: 9px; overflow: hidden; border: 2px solid var(--gold); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75); }
+    .drag-ghost img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .inspector { position: sticky; bottom: 10px; z-index: 40; margin-top: 12px; display: flex; gap: 11px; align-items: flex-start; background: var(--bg-card); border: 1px solid var(--gold); border-radius: 11px; padding: 10px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.8); }
+    .inspector[hidden] { display: none; }
+    /* Com a barra da peça aberta no pé da tela, os avisos sobem para não cobrir os botões */
+    body:has(#tab-inventory.active #item-inspector:not([hidden])) .toast-container { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 
     /* VISUALIZADOR DE ITEM */
     .viewer-box { max-width: 860px; }
@@ -953,7 +982,7 @@
     @media (max-width: 940px) {
       .hud-header { grid-template-columns: 1fr; }
       .hud-resources { align-items: flex-start; text-align: left; }
-      .grid-2, .grid-2-eq, .class-grid, .equip-grid, .constellation-grid { grid-template-columns: 1fr; }
+      .grid-2, .grid-2-eq, .class-grid, .constellation-grid { grid-template-columns: 1fr; }
       .rank-row { grid-template-columns: 34px 38px 1fr auto; }
       .rank-row .rank-metric { display: none; }
     }
@@ -993,6 +1022,10 @@
       input, select, textarea { font-size: 16px !important; }
       .toast-container { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
       .modal-box { padding: 16px; }
+      .inspector { bottom: calc(70px + env(safe-area-inset-bottom)); }
+      .bag-grid { max-height: 58vh; }
+      .inv-row { padding: 8px; }
+      .inv-row .ward-pieces { gap: 4px; }
     }
     /* Celular deitado: a arena inteira e os botões de ataque cabem juntos na tela */
     @media (max-width: 950px) and (max-height: 500px) { .canvas-stage-wrap { max-width: 105vh; margin-inline: auto; } }
@@ -1147,31 +1180,50 @@
       <div class="grid-2-eq">
         <div class="panel">
           <div class="panel-title">
-            <span>🛡️ Equipamentos (6 Slots • +25 • Sockets)</span>
+            <span>🧍 Herói e 🗄️ Armário</span>
             <span class="badge badge-green" id="set-bonus-badge">Conjuntos: 0</span>
           </div>
-          <div class="equip-grid" id="equipped-grid"></div>
-          <div id="active-sets-panel" style="margin-top:9px; font-size:0.79rem; color:var(--text-muted);"></div>
-
-          <div class="panel-title" style="margin-top:14px;"><span>📊 Atributos Totais</span></div>
-          <div class="stats-grid" id="stats-grid"></div>
+          <p style="font-size:0.79rem; color:var(--text-muted); margin-bottom:9px;">Arraste cada peça para o herói ou para um set. No celular, segure a peça para arrastar, ou toque nela e depois no espaço vazio. O que está no Armário não ocupa a mochila.</p>
+          <div class="inv-sets">
+            <div id="equipped-grid"></div>
+            <div class="inv-sets" id="wardrobe-grid"></div>
+          </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" data-drop="bag">
           <div class="panel-title">
             <span>🎒 Mochila (<span id="inv-count">0</span>/<span id="inv-max">60</span>)</span>
             <button class="btn-sm btn-danger" id="btn-sell-commons">💰 Vender Comuns/Incomuns</button>
           </div>
+          <div class="bag-tools">
+            <div id="bag-filters" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <select id="bag-sort" aria-label="Ordenar a mochila">
+              <option value="recent">Mais recentes</option>
+              <option value="power">Maior poder</option>
+              <option value="rarity">Raridade</option>
+              <option value="slot">Tipo de peça</option>
+            </select>
+          </div>
+          <div class="bag-grid" id="inventory-list"></div>
+        </div>
+      </div>
+
+      <div class="inspector" id="item-inspector" hidden></div>
+
+      <div class="grid-2-eq" style="margin-top:12px;">
+        <div class="panel">
+          <div class="panel-title"><span>📊 Atributos Totais</span></div>
+          <div class="stats-grid" id="stats-grid"></div>
+          <div id="active-sets-panel" style="margin-top:9px; font-size:0.79rem; color:var(--text-muted);"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>⛏️ Materiais</span></div>
           <div class="materials-bar" id="materials-bar"></div>
-          <div class="list-stack" id="inventory-list" style="max-height:485px; overflow-y:auto;"></div>
         </div>
       </div>
 
       <div class="panel" style="margin-top:12px;">
-        <div class="panel-title"><span>🗄️ Armário de Sets</span></div>
-        <p style="font-size:0.79rem; color:var(--text-muted); margin-bottom:9px;">Monte sets com o botão <strong>🗄️ Guardar</strong> dos itens da mochila e troque tudo de uma vez. O que está no Armário não ocupa a mochila. Toque em qualquer peça para ver de perto, comparar e devolver à mochila.</p>
-        <div class="ward-grid" id="wardrobe-grid"></div>
-        <details style="margin-top:12px;">
+        <details>
           <summary style="cursor:pointer; color:var(--gold); font-weight:700; font-size:0.88rem;">📖 Ver todos os conjuntos e suas peças</summary>
           <div class="ward-grid" id="set-catalog" style="margin-top:9px;"></div>
         </details>
@@ -4484,30 +4536,27 @@
           UIRenderer.renderAll();
         },
 
-        equip(uid) {
-          const idx = playerState.inventory.findIndex(i => i.uid === uid);
-          if (idx === -1) return;
-          const item = playerState.inventory.splice(idx, 1)[0];
-          const prev = playerState.equipment[item.slot];
-          if (prev) playerState.inventory.push(prev);
-          playerState.equipment[item.slot] = item;
-          const st = ProgressionSystem.computeStats();
-          playerState.currentHp = Math.min(playerState.currentHp, st.maxHp);
-          playerState.currentMp = Math.min(playerState.currentMp, st.maxMp);
-          SoundEngine.play('ui');
-          SaveManager.save('Equipar');
-          UIRenderer.renderAll();
-        },
-
-        unequip(slot) {
-          const item = playerState.equipment[slot];
-          if (!item) return;
-          if (playerState.inventory.length >= MonetizationSystem.getMaxInventory()) { UIRenderer.toast('Mochila cheia!'); return; }
-          playerState.inventory.push(item);
-          playerState.equipment[slot] = null;
-          SoundEngine.play('ui');
-          SaveManager.save('Desequipar');
-          UIRenderer.renderAll();
+        // Único caminho para mudar uma peça de lugar: 'equipped', 'bag' ou 'wardrobe' (com o número do set).
+        // Se o destino já tem uma peça, as duas trocam de lugar.
+        move(uid, place, idx) {
+          const from = ItemViewer.locate(uid);
+          if (!from || (from.place === place && from.idx === idx)) return false;
+          if (place === 'wardrobe' && !WardrobeSystem.isOpen(idx)) return false;
+          const bag = playerState.inventory;
+          if (place === 'bag' && bag.length >= MonetizationSystem.getMaxInventory()) { UIRenderer.toast('Mochila cheia!'); return false; }
+          const holder = (p, i) => p === 'equipped' ? playerState.equipment : p === 'wardrobe' ? playerState.wardrobe[i].items : null;
+          const { item } = from, src = holder(from.place, from.idx), dst = holder(place, idx);
+          const prev = (dst && dst[item.slot]) || null;
+          if (src) src[item.slot] = prev;
+          else bag.splice(bag.indexOf(item), 1, ...(prev ? [prev] : []));
+          if (dst) dst[item.slot] = item;
+          else bag.push(item);
+          InventoryUI.selected = null;
+          const back = prev ? ` ${prev.name} ${from.place === 'bag' ? 'voltou para a mochila' : 'ficou no lugar'}.` : '';
+          const msg = place === 'wardrobe' ? `🗄️ ${item.name} guardado em ${playerState.wardrobe[idx].name}.${back}`
+            : place === 'bag' && from.place === 'wardrobe' ? `🎒 ${item.name} voltou para a mochila.` : '';
+          WardrobeSystem.commit(place === 'equipped' ? 'Equipar' : place === 'bag' ? 'Mochila' : 'Armário', msg);
+          return true;
         },
 
         getUpgradeCost(item) {
@@ -4681,28 +4730,6 @@
           this.commit('Armário', wear ? `🗄️ ${space.name} vestido. As peças que você usava ficaram no lugar dele.` : `🗄️ Equipamento guardado em ${space.name}.`);
         },
 
-        store(uid, idx) {
-          const i = playerState.inventory.findIndex(it => it.uid === uid);
-          if (i === -1 || !this.isOpen(idx)) return;
-          const [item] = playerState.inventory.splice(i, 1);
-          const space = playerState.wardrobe[idx];
-          const prev = space.items[item.slot];
-          if (prev) playerState.inventory.push(prev);
-          space.items[item.slot] = item;
-          this.closeModal();
-          this.commit('Armário', `🗄️ ${item.name} guardado em ${space.name}.${prev ? ` ${prev.name} voltou para a mochila.` : ''}`);
-        },
-
-        takeOut(idx, slotId) {
-          const space = playerState.wardrobe[idx];
-          const item = space && space.items[slotId];
-          if (!item) return;
-          if (playerState.inventory.length >= MonetizationSystem.getMaxInventory()) { UIRenderer.toast('Mochila cheia!'); return; }
-          space.items[slotId] = null;
-          playerState.inventory.push(item);
-          this.commit('Armário', `🎒 ${item.name} voltou para a mochila.`);
-        },
-
         rename(idx, name) {
           const space = playerState.wardrobe[idx];
           if (!space) return;
@@ -4712,14 +4739,16 @@
         },
 
         openStoreModal(uid) {
-          const item = playerState.inventory.find(it => it.uid === uid);
-          if (!item) return;
+          const found = ItemViewer.locate(uid);
+          if (!found) return;
+          const { item } = found;
+          const back = found.place === 'bag' ? 'volta para a mochila' : 'fica no lugar desta';
           document.getElementById('wardrobe-modal-content').innerHTML = `
             <p style="font-size:0.84rem; margin-bottom:10px;">Onde guardar <strong class="text-${item.rarity}">${item.name}</strong>?</p>
-            <div class="list-stack">${this.spaces().filter(e => e.open).map(({ space, idx }) => {
+            <div class="list-stack">${this.spaces().filter(e => e.open && !(found.place === 'wardrobe' && found.idx === e.idx)).map(({ space, idx }) => {
               const prev = space.items[item.slot];
               return `<div class="ach-card">
-                <div><strong>${UIRenderer.escape(space.name)}</strong><div style="font-size:0.77rem; color:var(--text-muted);">${prev ? `Troca com ${prev.name}, que volta para a mochila` : `${GameData.slots[item.slot].name}: vazio`}</div></div>
+                <div><strong>${UIRenderer.escape(space.name)}</strong><div style="font-size:0.77rem; color:var(--text-muted);">${prev ? `Troca com ${prev.name}, que ${back}` : `${GameData.slots[item.slot].name}: vazio`}</div></div>
                 <button class="btn-sm btn-success" data-store-in="${idx}" data-uid="${uid}">Guardar aqui</button>
               </div>`;
             }).join('')}</div>`;
@@ -4739,7 +4768,7 @@
           });
           document.getElementById('modal-wardrobe').addEventListener('click', e => {
             const b = e.target.closest('[data-store-in]');
-            if (b) this.store(b.dataset.uid, Number(b.dataset.storeIn));
+            if (b) { this.closeModal(); InventorySystem.move(b.dataset.uid, 'wardrobe', Number(b.dataset.storeIn)); }
             else if (e.target.closest('#btn-close-wardrobe') || e.target.id === 'modal-wardrobe') this.closeModal();
           });
         }
@@ -4758,7 +4787,10 @@
           const slot = Object.keys(playerState.equipment).find(sl => playerState.equipment[sl] && playerState.equipment[sl].uid === uid);
           if (slot) return { item: playerState.equipment[slot], place: 'equipped', group: Object.values(playerState.equipment) };
           const bag = playerState.inventory.find(it => it.uid === uid);
-          if (bag) return { item: bag, place: 'bag', group: playerState.inventory };
+          if (bag) {
+            const shown = InventoryUI.bagItems(); // mesma ordem que aparece na mochila
+            return { item: bag, place: 'bag', group: shown.includes(bag) ? shown : playerState.inventory };
+          }
           for (const [idx, space] of playerState.wardrobe.entries()) {
             const item = Object.values(space.items).find(it => it && it.uid === uid);
             if (item) return { item, place: 'wardrobe', idx, group: Object.values(space.items) };
@@ -4841,7 +4873,7 @@
           } else {
             const found = this.locate(ref.slice(5));
             if (!found) { this.close(); return; }
-            const { item, place, idx } = found;
+            const { item, place } = found;
             const vis = AssetManager.getItemVisual(item), rar = GameData.rarities[item.rarity];
             const passive = item.passiveId && GameData.uniquePassives.find(x => x.id === item.passiveId);
             const act = (name, label, cls = '') => `<button class="btn-sm ${cls}" data-viewer-act="${name}">${label}</button>`;
@@ -4853,9 +4885,10 @@
               ${passive ? `<div class="item-passive">★ ${passive.name}: ${passive.desc}</div>` : ''}
               ${item.sockets && item.sockets.length ? `<div class="item-sockets">${item.sockets.map(s => s ? `<span class="socket-dot filled" style="border-color:${GameData.gems[s.type].color};">💎 ${GameData.gems[s.type].name} T${s.tier}</span>` : '<span class="socket-dot">○ Encaixe Vazio</span>').join('')}</div>` : ''}
               ${item.setId && GameData.sets[item.setId] ? this.setHtml(item.setId, `${item.subtype}_${item.setId}`) : ''}
-              <div class="item-actions" data-uid="${item.uid}" data-idx="${idx}" data-slot="${item.slot}">${
+              <div class="item-actions" data-uid="${item.uid}">${
                 place === 'bag' ? act('equip', '⚔️ Equipar', 'btn-success') + act('store', '🗄️ Guardar')
-                  : place === 'equipped' ? act('unequip', 'Remover') : act('take', '🎒 Devolver à mochila')}</div>`;
+                  : place === 'equipped' ? act('take', 'Remover') + act('store', '🗄️ Guardar')
+                    : act('equip', '⚔️ Equipar', 'btn-success') + act('take', '🎒 Devolver à mochila')}</div>`;
           }
           document.getElementById('viewer-content').innerHTML = `
             <div class="viewer-stage"><div class="viewer-art enter" style="--glow:${glow};"><img src="${art.src}" style="filter:${art.filter};" onerror="this.onerror=null;this.src='${art.fallback}';this.style.filter='none';" alt="${art.name}" draggable="false" /></div></div>
@@ -4865,12 +4898,10 @@
         },
 
         act(btn) {
-          const { uid, idx, slot } = btn.parentElement.dataset;
+          const { uid } = btn.parentElement.dataset;
           this.close();
-          if (btn.dataset.viewerAct === 'equip') InventorySystem.equip(uid);
-          else if (btn.dataset.viewerAct === 'store') WardrobeSystem.openStoreModal(uid);
-          else if (btn.dataset.viewerAct === 'unequip') InventorySystem.unequip(slot);
-          else WardrobeSystem.takeOut(Number(idx), slot);
+          if (btn.dataset.viewerAct === 'store') WardrobeSystem.openStoreModal(uid);
+          else InventorySystem.move(uid, btn.dataset.viewerAct === 'equip' ? 'equipped' : 'bag');
         },
 
         // Inclina a peça na direção do dedo ou do mouse, com a arte e a luz andando em profundidades diferentes
@@ -4906,6 +4937,188 @@
           });
           modal.addEventListener('pointermove', e => this.tilt(e));
           ['pointerleave', 'pointercancel'].forEach(ev => modal.addEventListener(ev, () => this.untilt()));
+        }
+      };
+
+      /* =======================================================================
+         INVENTÁRIO EM SLOTS — SELEÇÃO, FILTROS E ARRASTAR ENTRE MOCHILA, HERÓI E ARMÁRIO
+         ======================================================================= */
+      const InventoryUI = {
+        SORT_KEY: 'grimhold_bag_sort',
+        HOLD_MS: 260, // no toque, segurar por esse tempo pega a peça; antes disso o dedo rola a tela
+        selected: null, filter: 'all', sort: 'recent',
+        press: null, dirty: false, lastDrop: 0,
+
+        tab() { return document.getElementById('tab-inventory'); },
+
+        bagItems() {
+          const list = playerState.inventory.filter(it => this.filter === 'all' || (this.filter === 'set' ? it.setId : it.slot === this.filter)).reverse();
+          const power = it => InventorySystem.getItemPowerScore(it);
+          const rarity = it => Object.keys(GameData.rarities).indexOf(it.rarity);
+          const slot = it => Object.keys(GameData.slots).indexOf(it.slot);
+          const by = {
+            power: (a, b) => power(b) - power(a),
+            rarity: (a, b) => rarity(b) - rarity(a) || power(b) - power(a),
+            slot: (a, b) => slot(a) - slot(b) || power(b) - power(a)
+          }[this.sort];
+          return by ? list.sort(by) : list;
+        },
+
+        // Só troca o HTML quando algo mudou: o Auto redesenha a cada turno e isso apagaria o foco e a rolagem
+        paint(el, html) {
+          if (el.paintedHtml === html) return;
+          el.paintedHtml = html;
+          const focused = el.contains(document.activeElement) ? document.activeElement.dataset.item : null;
+          el.innerHTML = html;
+          const again = focused && el.querySelector(`[data-item="${focused}"]`);
+          if (again) again.focus({ preventScroll: true });
+        },
+
+        select(uid) { this.selected = uid; UIRenderer.renderInventory(); },
+
+        // Uma peça pode ir para este destino? O destino vem de data-drop: "equipped", "bag" ou "wardrobe:<número>"
+        target(uid, drop) {
+          const found = ItemViewer.locate(uid);
+          if (!found || !drop) return null;
+          const [place, n] = drop.split(':');
+          const idx = n === undefined ? undefined : Number(n);
+          if (found.place === place && found.idx === idx) return null;
+          if (place === 'wardrobe' && !WardrobeSystem.isOpen(idx)) return null;
+          return { place, idx, slot: found.item.slot };
+        },
+
+        click(e) {
+          const cell = e.target.closest('.ward-piece');
+          if (!cell || cell.dataset.view || performance.now() - this.lastDrop < 250) return;
+          const uid = cell.dataset.item;
+          if (uid) {
+            if (uid === this.selected) ItemViewer.open(`item:${uid}`);
+            else { SoundEngine.play('ui'); this.select(uid); }
+            return;
+          }
+          // Espaço vazio: recebe a peça selecionada, se servir
+          const t = this.selected && this.target(this.selected, cell.closest('[data-drop]').dataset.drop);
+          if (t && (t.place === 'bag' || cell.dataset.slot === t.slot)) InventorySystem.move(this.selected, t.place, t.idx);
+          else if (this.selected) this.select(null);
+        },
+
+        down(e) {
+          const cell = e.target.closest('[data-item]');
+          if (!cell || this.press || !e.isPrimary || e.button !== 0) return;
+          const touch = e.pointerType !== 'mouse';
+          this.press = { uid: cell.dataset.item, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch, ghost: null };
+          if (touch) this.press.timer = setTimeout(() => this.lift(), this.HOLD_MS);
+        },
+
+        lift() {
+          const p = this.press, found = p && ItemViewer.locate(p.uid);
+          if (!found) { this.release(); return; }
+          const vis = AssetManager.getItemVisual(found.item);
+          p.ghost = document.createElement('div');
+          p.ghost.className = 'drag-ghost';
+          p.ghost.innerHTML = `<img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';" alt="" />`;
+          document.body.appendChild(p.ghost);
+          this.tab().classList.add('dragging');
+          this.tab().querySelectorAll('[data-drop]').forEach(zone => {
+            const t = this.target(p.uid, zone.dataset.drop);
+            zone.querySelectorAll('.ward-piece').forEach(c => c.classList.toggle('drop-ok', Boolean(t) && (t.place === 'bag' || c.dataset.slot === t.slot)));
+          });
+          if (p.touch && navigator.vibrate) navigator.vibrate(12);
+          this.follow();
+        },
+
+        // Acompanha o ponteiro a cada quadro, rolando a página quando ele chega perto da borda
+        follow() {
+          const p = this.press;
+          if (!p || !p.ghost) return;
+          p.ghost.style.transform = `translate(${p.x - 35}px, ${p.y - (p.touch ? 82 : 35)}px)`;
+          const edge = 80;
+          if (p.y < edge) window.scrollBy(0, -(edge - p.y) / 6);
+          else if (p.y > window.innerHeight - edge) window.scrollBy(0, (p.y - window.innerHeight + edge) / 6);
+          const zone = this.zoneAt(p);
+          this.tab().querySelectorAll('.drop-over').forEach(z => { if (z !== zone) z.classList.remove('drop-over'); });
+          if (zone) zone.classList.add('drop-over');
+          requestAnimationFrame(() => this.follow());
+        },
+        zoneAt(p) {
+          const under = document.elementFromPoint(p.x, p.y);
+          const zone = under && under.closest('#tab-inventory [data-drop]');
+          return zone && this.target(p.uid, zone.dataset.drop) ? zone : null;
+        },
+
+        moveTo(e) {
+          const p = this.press;
+          if (!p || e.pointerId !== p.id) return;
+          p.x = e.clientX; p.y = e.clientY;
+          if (p.ghost || Math.hypot(p.x - p.x0, p.y - p.y0) < 7) return;
+          if (p.touch) this.release(); // o dedo andou antes do tempo: é rolagem
+          else this.lift();
+        },
+
+        up(e) {
+          const p = this.press;
+          if (!p || e.pointerId !== p.id) return;
+          p.x = e.clientX; p.y = e.clientY;
+          const zone = p.ghost && this.zoneAt(p);
+          const t = zone && this.target(p.uid, zone.dataset.drop);
+          if (p.ghost) this.lastDrop = performance.now();
+          this.release();
+          if (t) InventorySystem.move(p.uid, t.place, t.idx);
+        },
+
+        // Encerra o toque ou o arrasto e mostra o que mudou enquanto a tela estava congelada
+        release() {
+          const p = this.press;
+          if (!p) return;
+          clearTimeout(p.timer);
+          this.press = null;
+          if (p.ghost) {
+            p.ghost.remove();
+            this.tab().classList.remove('dragging');
+            this.tab().querySelectorAll('.drop-over, .drop-ok').forEach(el => el.classList.remove('drop-over', 'drop-ok'));
+            ['equipped-grid', 'wardrobe-grid', 'inventory-list'].forEach(id => { document.getElementById(id).paintedHtml = null; });
+          }
+          if (p.ghost || this.dirty) setTimeout(() => { if (playerState) UIRenderer.renderInventory(); }, 0);
+          this.dirty = false;
+        },
+
+        act(btn) {
+          const uid = this.selected, found = uid && ItemViewer.locate(uid);
+          if (!found) return;
+          const slot = found.item.slot;
+          switch (btn.dataset.invAct) {
+            case 'equip': InventorySystem.move(uid, 'equipped'); break;
+            case 'bag': InventorySystem.move(uid, 'bag'); break;
+            case 'store': WardrobeSystem.openStoreModal(uid); break;
+            case 'sell': if (found.place === 'bag') InventorySystem.sellItem(uid); break;
+            case 'upgrade': InventorySystem.upgradeItem(uid, true); break;
+            case 'gems': InventorySystem.openSocketModal(slot); break;
+            case 'reroll': InventorySystem.rerollAffixes(slot); break;
+            default: this.select(null);
+          }
+        },
+
+        bind() {
+          const tab = this.tab(), sort = document.getElementById('bag-sort');
+          const saved = localStorage.getItem(this.SORT_KEY);
+          if ([...sort.options].some(o => o.value === saved)) this.sort = sort.value = saved;
+          sort.addEventListener('change', () => { this.sort = sort.value; localStorage.setItem(this.SORT_KEY, sort.value); if (playerState) UIRenderer.renderInventory(); });
+          document.getElementById('bag-filters').addEventListener('click', e => {
+            const b = e.target.closest('[data-bag-filter]');
+            if (b) { this.filter = b.dataset.bagFilter; UIRenderer.renderInventory(); }
+          });
+          document.getElementById('item-inspector').addEventListener('click', e => { const b = e.target.closest('[data-inv-act]'); if (b) this.act(b); });
+          tab.addEventListener('click', e => this.click(e));
+          tab.addEventListener('pointerdown', e => this.down(e));
+          document.addEventListener('pointermove', e => this.moveTo(e));
+          document.addEventListener('pointerup', e => this.up(e));
+          document.addEventListener('pointercancel', e => { if (this.press && e.pointerId === this.press.id) this.release(); });
+          window.addEventListener('blur', () => this.release());
+          document.addEventListener('keydown', e => { if (e.key === 'Escape') this.release(); });
+          // Com a peça na mão, o dedo não rola a tela, e o navegador não abre o menu da imagem
+          tab.addEventListener('touchmove', e => { if (this.press && this.press.ghost) e.preventDefault(); }, { passive: false });
+          tab.addEventListener('contextmenu', e => { if (e.target.closest('[data-item]')) e.preventDefault(); });
+          tab.addEventListener('dragstart', e => e.preventDefault());
         }
       };
 
@@ -6698,76 +6911,76 @@
           return Object.entries(eff).map(([k, v]) => `<span>+${v} ${labels[k] || k}</span>`).join('');
         },
 
-        renderItemCard(item, isEquipped = false) {
-          const rar = GameData.rarities[item.rarity];
-          const vis = AssetManager.getItemVisual(item);
-          const rarColor = RARITY_COLORS[item.rarity] || '#cbd5e1';
-          const passive = item.passiveId ? GameData.uniquePassives.find(p => p.id === item.passiveId) : null;
-          const setInfo = item.setId ? GameData.sets[item.setId] : null;
-          const socketPips = (item.sockets && item.sockets.length > 0)
-            ? `<div class="item-socket-overlay">${item.sockets.map(s => `<span class="item-socket-pip" style="${s ? `background:${GameData.gems[s.type].color}; box-shadow:0 0 6px ${GameData.gems[s.type].color};` : ''}"></span>`).join('')}</div>`
-            : '';
-          const socketsHtml = (item.sockets && item.sockets.length > 0)
-            ? `<div class="item-sockets">${item.sockets.map(s => s
-                ? `<span class="socket-dot filled" style="border-color:${GameData.gems[s.type].color};">💎 ${GameData.gems[s.type].name} T${s.tier}</span>`
-                : `<span class="socket-dot">○ Encaixe Vazio</span>`
-              ).join('')}</div>`
-            : '';
+        // Um slot: a peça, ou o espaço vazio daquela parte do corpo
+        renderCell(it, slot = null) {
+          if (!it) return slot ? `<button class="ward-piece empty" data-slot="${slot.id}" title="${slot.name}: vazio" aria-label="${slot.name}: vazio">${slot.icon}</button>` : '<div class="ward-piece empty"></div>';
+          const vis = AssetManager.getItemVisual(it), worn = playerState.equipment[it.slot];
+          const better = it !== worn && InventorySystem.getItemPowerScore(it) > InventorySystem.getItemPowerScore(worn);
+          const tip = `${it.name} (${GameData.rarities[it.rarity].name} Nv.${it.level})${better ? ', mais forte que a sua' : ''}`;
+          const sel = it.uid === InventoryUI.selected;
+          return `<button class="ward-piece rarity-${it.rarity} ${sel ? 'selected' : ''}" data-item="${it.uid}" data-slot="${it.slot}" title="${tip}" aria-label="${tip}" aria-pressed="${sel}">
+            <img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';this.style.filter='none';" alt="" draggable="false" />
+            ${it.sockets && it.sockets.length ? `<div class="item-socket-overlay">${it.sockets.map(s => `<span class="item-socket-pip" style="${s ? `background:${GameData.gems[s.type].color};` : ''}"></span>`).join('')}</div>` : ''}
+            ${better ? '<span class="better">▲</span>' : ''}
+            ${it.setId && GameData.sets[it.setId] ? `<span class="set-dot" style="background:${GameData.sets[it.setId].color};"></span>` : ''}
+            ${it.upgrade > 0 ? `<span class="item-up-tag">+${it.upgrade}</span>` : ''}</button>`;
+        },
 
-          let deltaHtml = '';
-          if (!isEquipped) {
-            const eqItem = playerState.equipment[item.slot];
-            const diff = InventorySystem.getItemPowerScore(item) - InventorySystem.getItemPowerScore(eqItem);
-            deltaHtml = diff >= 0 ? `<span class="delta-pos">▲ +${diff} Poder</span>` : `<span class="delta-neg">▼ ${diff} Poder</span>`;
-          }
+        // Barra da peça selecionada: o que ela dá, a comparação e tudo o que dá para fazer com ela
+        renderInspector() {
+          const box = document.getElementById('item-inspector');
+          const found = InventoryUI.selected && ItemViewer.locate(InventoryUI.selected);
+          box.hidden = !found;
+          if (!found) { InventoryUI.selected = null; InventoryUI.paint(box, ''); return; }
+          const { item, place } = found, rar = GameData.rarities[item.rarity], vis = AssetManager.getItemVisual(item);
+          const act = (name, label, cls = '', tip = '') => `<button class="btn-sm ${cls}" data-inv-act="${name}" title="${tip}">${label}</button>`;
+          const store = act('store', '🗄️ Guardar');
+          let actions;
+          if (place === 'equipped') {
+            const cost = InventorySystem.getUpgradeCost(item), mat = GameData.materials[cost.mat];
+            actions = act('upgrade', `⚒️ +1 (${cost.gold.toLocaleString('pt-BR')}🪙, ${cost.matQty}${mat.icon})`, 'btn-gold', `Custo: ${cost.gold} Ouro e ${cost.matQty} ${mat.name}`)
+              + (item.sockets && item.sockets.length ? act('gems', '💎 Gemas', 'btn-arcane') : '')
+              + (rar.affixCount > 0 ? act('reroll', '🎲 Reforjar', '', 'Reforjar affixes com Ouro + 1 Essência Sombria') : '')
+              + store + act('bag', 'Remover');
+          } else if (place === 'bag') {
+            const value = Math.floor(item.sellValue * (1 + item.upgrade * 0.25));
+            actions = act('equip', '⚔️ Equipar', 'btn-success') + store + act('sell', `Vender (${value.toLocaleString('pt-BR')}🪙)`, 'btn-danger');
+          } else actions = act('equip', '⚔️ Equipar', 'btn-success') + act('bag', '🎒 Devolver à mochila') + store;
+          const diff = InventorySystem.getItemPowerScore(item) - InventorySystem.getItemPowerScore(playerState.equipment[item.slot]);
+          const delta = place === 'equipped' ? '' : diff >= 0 ? `<span class="delta-pos">▲ +${diff} Poder</span>` : `<span class="delta-neg">▼ ${diff} Poder</span>`;
+          const set = item.setId && GameData.sets[item.setId];
+          const passive = item.passiveId && GameData.uniquePassives.find(p => p.id === item.passiveId);
+          InventoryUI.paint(box, `
+            <div class="item-icon-box rarity-${item.rarity}" data-view="item:${item.uid}" role="button" tabindex="0" title="Ver de perto" aria-label="Ver ${item.name} de perto"><img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';this.style.filter='none';" alt="" /></div>
+            <div class="item-body">
+              <div class="item-header"><span class="text-${item.rarity}">${item.name}${item.upgrade > 0 ? ` +${item.upgrade}` : ''}</span><button class="btn-sm" data-inv-act="close" aria-label="Fechar">✕</button></div>
+              <div class="item-stats"><span>${rar.name} Nv.${item.level}</span>${this.formatItemStats(item)} ${delta}</div>
+              ${set ? `<div class="item-set-tag" style="color:${set.color};">🌿 Conjunto: ${set.name}</div>` : ''}
+              ${passive ? `<div class="item-passive">★ ${passive.name}: ${passive.desc}</div>` : ''}
+              <div class="item-actions">${actions}</div>
+            </div>`);
+        },
 
-          let actionsHtml = '';
-          if (isEquipped) {
-            const upCost = InventorySystem.getUpgradeCost(item);
-            const mat = GameData.materials[upCost.mat];
-            actionsHtml = `
-              <button class="btn-sm btn-gold" data-up-eq="${item.uid}" title="Custo: ${upCost.gold}🪙 + ${upCost.matQty} ${mat.name}">⚒️ +1 (${upCost.gold.toLocaleString('pt-BR')}🪙,${upCost.matQty}${mat.icon})</button>
-              ${item.sockets && item.sockets.length > 0 ? `<button class="btn-sm btn-arcane" data-open-socket="${item.slot}">💎 Gemas</button>` : ''}
-              ${rar.affixCount > 0 ? `<button class="btn-sm" data-reroll="${item.slot}" title="Reforjar affixes com Ouro + 1 Essência Sombria">🎲 Reforjar</button>` : ''}
-              <button class="btn-sm" data-unequip="${item.slot}">Remover</button>`;
-          } else {
-            actionsHtml = `
-              <button class="btn-sm btn-success" data-equip="${item.uid}">Equipar</button>
-              <button class="btn-sm" data-wardrobe="${item.uid}">🗄️ Guardar</button>
-              <button class="btn-sm btn-danger" data-sell="${item.uid}">Vender (${item.sellValue.toLocaleString('pt-BR')}🪙)</button>`;
-          }
+        setsFoot(items) {
+          const bonus = Object.entries(WardrobeSystem.setCounts(items)).filter(([, c]) => c >= 2)
+            .map(([id, c]) => `<span style="color:${GameData.sets[id].color};">${GameData.sets[id].name} (${Math.min(c, 4)}/4)</span>`).join(' • ') || 'Sem bônus de conjunto';
+          const power = Object.values(items).reduce((sum, it) => sum + InventorySystem.getItemPowerScore(it), 0).toLocaleString('pt-BR');
+          return `<div class="ward-foot"><span>${bonus}</span><span>⚡ ${power}</span></div>`;
+        },
+        renderPieces(items) { return `<div class="ward-pieces">${Object.values(GameData.slots).map(sl => this.renderCell(items[sl.id], sl)).join('')}</div>`; },
 
-          return `
-            <div class="item-card rarity-${item.rarity}">
-              <div class="item-icon-box rarity-${item.rarity}" data-view="item:${item.uid}" role="button" tabindex="0" title="Ver de perto" aria-label="Ver ${item.name} de perto">
-                <img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';this.style.filter='none';" alt="${item.name}" />
-                <div class="item-rarity-sheen" style="background:radial-gradient(circle at 30% 25%, ${rarColor}, transparent 72%);"></div>
-                ${socketPips}
-                ${item.upgrade > 0 ? `<span class="item-up-tag">+${item.upgrade}</span>` : ''}
-              </div>
-              <div class="item-body">
-                <div class="item-header">
-                  <span class="text-${item.rarity}">${item.name}</span>
-                  <span class="badge">${rar.name} Nv.${item.level}</span>
-                </div>
-                <div class="item-stats">${this.formatItemStats(item)} ${deltaHtml}</div>
-                ${setInfo ? `<div class="item-set-tag" style="color:${setInfo.color};">🌿 Conjunto: ${setInfo.name}</div>` : ''}
-                ${passive ? `<div class="item-passive">★ ${passive.name}: ${passive.desc}</div>` : ''}
-                ${socketsHtml}
-                <div class="item-actions">${actionsHtml}</div>
-              </div>
-            </div>`;
+        // Com uma peça selecionada, acende os espaços vazios que servem para ela
+        markTargets() {
+          InventoryUI.tab().querySelectorAll('.inv-row[data-drop]').forEach(zone => {
+            const t = InventoryUI.selected && InventoryUI.target(InventoryUI.selected, zone.dataset.drop);
+            zone.querySelectorAll('.ward-piece.empty').forEach(c => c.classList.toggle('drop-ok', Boolean(t) && c.dataset.slot === t.slot));
+          });
         },
 
         renderInventory() {
-          const eqGrid = document.getElementById('equipped-grid');
-          eqGrid.innerHTML = Object.values(GameData.slots).map(slot => {
-            const item = playerState.equipment[slot.id];
-            if (!item) {
-              return `<div class="item-card" style="opacity:0.48;"><div class="item-body"><div class="item-header">${slot.icon} ${slot.name}</div><div class="item-stats">Slot vazio</div></div></div>`;
-            }
-            return this.renderItemCard(item, true);
-          }).join('');
+          // Com o dedo ou o mouse numa peça, a tela fica parada até soltar
+          if (InventoryUI.press) { InventoryUI.dirty = true; return; }
+          InventoryUI.paint(document.getElementById('equipped-grid'), `<div class="inv-row worn" data-drop="equipped"><div class="inv-row-head"><div class="ward-name">🧍 Vestindo agora</div></div>${this.renderPieces(playerState.equipment)}${this.setsFoot(playerState.equipment)}</div>`);
 
           // Bônus de Conjuntos Ativos
           const sets = ProgressionSystem.getActiveSets();
@@ -6799,54 +7012,45 @@
 
           document.getElementById('inv-count').textContent = playerState.inventory.length;
           document.getElementById('inv-max').textContent = MonetizationSystem.getMaxInventory();
-          const list = document.getElementById('inventory-list');
-          list.innerHTML = playerState.inventory.length === 0
-            ? `<div style="color:var(--text-muted); font-size:0.85rem; padding:10px;">Mochila vazia. Caçe monstros, desafie Chefes ou forje equipamentos!</div>`
-            : playerState.inventory.map(it => this.renderItemCard(it, false)).join('');
+          const bag = playerState.inventory, shown = InventoryUI.bagItems(), all = InventoryUI.filter === 'all';
+          const chip = (id, label, name, n) => `<button class="btn-sm bag-chip" data-bag-filter="${id}" aria-pressed="${InventoryUI.filter === id}" title="${name}" aria-label="${name}: ${n}">${label} ${n}</button>`;
+          InventoryUI.paint(document.getElementById('bag-filters'), chip('all', 'Tudo', 'Tudo', bag.length)
+            + Object.values(GameData.slots).map(sl => chip(sl.id, sl.icon, sl.name, bag.filter(it => it.slot === sl.id).length)).join('')
+            + chip('set', '🌿', 'Peças de conjunto', bag.filter(it => it.setId).length));
+          const free = all ? Math.max(0, MonetizationSystem.getMaxInventory() - bag.length) : 0;
+          InventoryUI.paint(document.getElementById('inventory-list'), shown.map(it => this.renderCell(it)).join('') + this.renderCell(null).repeat(free)
+            || '<div style="grid-column:1/-1; color:var(--text-muted); font-size:0.85rem; padding:10px;">Nenhuma peça desse tipo na mochila.</div>');
+          this.renderInspector();
           this.renderWardrobe();
+          this.markTargets();
           this.renderSetCatalog();
         },
 
         escape(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML.replace(/"/g, '&quot;'); },
 
-        renderWardrobePieces(items) {
-          return `<div class="ward-pieces">${Object.values(GameData.slots).map(slot => {
-            const it = items[slot.id];
-            if (!it) return `<div class="ward-piece empty" title="${slot.name}: vazio">${slot.icon}</div>`;
-            const vis = AssetManager.getItemVisual(it);
-            const img = `<img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';" alt="${it.name}" />${it.upgrade > 0 ? `<span class="item-up-tag">+${it.upgrade}</span>` : ''}`;
-            const tip = `${it.name} (${GameData.rarities[it.rarity].name} Nv.${it.level})`;
-            return `<button class="ward-piece rarity-${it.rarity}" data-view="item:${it.uid}" title="${tip}" aria-label="Ver ${it.name} de perto">${img}</button>`;
-          }).join('')}</div>`;
-        },
-
         renderWardrobe() {
           const grid = document.getElementById('wardrobe-grid');
           // Não redesenha enquanto o jogador digita o nome do set (o Auto redesenha a cada turno)
           if (!playerState || (document.activeElement && document.activeElement.dataset.wardName && grid.contains(document.activeElement))) return;
-          const bonus = items => Object.entries(WardrobeSystem.setCounts(items)).filter(([, c]) => c >= 2)
-            .map(([id, c]) => `<span style="color:${GameData.sets[id].color};">${GameData.sets[id].name} (${Math.min(c, 4)}/4)</span>`).join(' • ') || 'Sem bônus de conjunto';
-          const power = items => Object.values(items).reduce((sum, it) => sum + InventorySystem.getItemPowerScore(it), 0).toLocaleString('pt-BR');
-          const foot = items => `<div class="ward-foot"><span>${bonus(items)}</span><span>⚡ ${power(items)}</span></div>`;
-
-          const cards = [`<div class="ward-card worn"><div class="ward-name">🧍 Vestindo agora</div>${this.renderWardrobePieces(playerState.equipment)}${foot(playerState.equipment)}</div>`];
-          WardrobeSystem.spaces().forEach(({ space, idx, open }) => {
+          const cards = WardrobeSystem.spaces().map(({ space, idx, open }) => {
             const full = WardrobeSystem.count(space) > 0;
-            cards.push(`<div class="ward-card">
-              <input class="ward-name" data-ward-name="${idx}" maxlength="24" value="${this.escape(space.name)}" aria-label="Nome do set ${idx + 1}" />
-              ${this.renderWardrobePieces(space.items)}${foot(space.items)}
-              <button class="btn-sm ${full ? 'btn-success' : ''}" data-ward-swap="${idx}" ${!full && !open ? 'disabled' : ''}>${full ? '🔄 Vestir este set' : '🗄️ Guardar o que estou usando'}</button>
-            </div>`);
+            return `<div class="inv-row" data-drop="wardrobe:${idx}">
+              <div class="inv-row-head">
+                <input class="ward-name" data-ward-name="${idx}" maxlength="24" value="${this.escape(space.name)}" aria-label="Nome do set ${idx + 1}" />
+                <button class="btn-sm ${full ? 'btn-success' : ''}" data-ward-swap="${idx}" ${!full && !open ? 'disabled' : ''}>${full ? '🔄 Vestir set' : '🗄️ Guardar o que uso'}</button>
+              </div>
+              ${this.renderPieces(space.items)}${this.setsFoot(space.items)}
+            </div>`;
           });
           const left = WardrobeSystem.MAX_EXTRA - (MonetizationSystem.entitlements.extra_wardrobe_slots || 0);
           if (left > 0) {
             const crystals = MonetizationSystem.entitlements.grimshards || 0;
             const ready = WardrobeSystem.canBuy();
-            cards.push(`<div class="ward-card locked"><div style="font-size:1.5rem;">🔒</div><strong>Mais espaço no Armário</strong>
-              <div style="font-size:0.77rem; color:var(--text-muted);">${left === 1 ? 'Falta 1 espaço' : `Você pode abrir mais ${left} espaços`}. Vale para todos os seus heróis.</div>
+            cards.push(`<div class="inv-row locked"><strong>🔒 Mais espaço no Armário</strong>
+              <div style="flex:1 1 100%; font-size:0.77rem; color:var(--text-muted);">${left === 1 ? 'Falta 1 espaço' : `Você pode abrir mais ${left} espaços`}. Vale para todos os seus heróis.</div>
               ${ready ? MonetizationSystem.wardrobeOffers().map(o => `<button class="btn-sm ${o.fullCost ? 'btn-gold' : 'btn-arcane'}" data-ward-buy="${o.id}" ${crystals < o.cost ? 'disabled' : ''}>💠 ${o.fullCost ? 'Abrir os 3' : 'Abrir 1 espaço'} (${MonetizationSystem.priceHtml(o)})</button>`).join('') : '<button class="btn-sm btn-arcane" disabled>Em breve</button>'}</div>`);
           }
-          grid.innerHTML = cards.join('');
+          InventoryUI.paint(grid, cards.join(''));
         },
 
         // Catálogo: todas as peças dos conjuntos, as que o herói já tem e onde procurar cada um
@@ -7940,6 +8144,7 @@
         AppShell.bind();
         OddsModal.bind();
         WardrobeSystem.bind();
+        InventoryUI.bind();
         ItemViewer.bind();
         LegalPages.bind();
         DropGuide.bind();
@@ -8093,17 +8298,6 @@
           if (e.target.id === 'btn-tower-next') WorldMap.changeTowerFloor(1);
         });
 
-        document.getElementById('equipped-grid').addEventListener('click', e => {
-          const un = e.target.closest('[data-unequip]');
-          const up = e.target.closest('[data-up-eq]');
-          const sock = e.target.closest('[data-open-socket]');
-          const rer = e.target.closest('[data-reroll]');
-          if (un) InventorySystem.unequip(un.dataset.unequip);
-          if (up) InventorySystem.upgradeItem(up.dataset.upEq, true);
-          if (sock) InventorySystem.openSocketModal(sock.dataset.openSocket);
-          if (rer) InventorySystem.rerollAffixes(rer.dataset.reroll);
-        });
-
         document.getElementById('socket-modal-content').addEventListener('click', e => {
           const doS = e.target.closest('[data-dosocket]');
           const unS = e.target.closest('[data-unsocket]');
@@ -8112,14 +8306,6 @@
         });
         document.getElementById('btn-close-socket').addEventListener('click', () => document.getElementById('modal-socket').classList.remove('open'));
 
-        document.getElementById('inventory-list').addEventListener('click', e => {
-          const eq = e.target.closest('[data-equip]');
-          const sl = e.target.closest('[data-sell]');
-          const ward = e.target.closest('[data-wardrobe]');
-          if (ward) WardrobeSystem.openStoreModal(ward.dataset.wardrobe);
-          if (eq) InventorySystem.equip(eq.dataset.equip);
-          if (sl) InventorySystem.sellItem(sl.dataset.sell);
-        });
         document.getElementById('btn-sell-commons').addEventListener('click', () => InventorySystem.sellAllLowRarity());
 
         document.getElementById('shop-list').addEventListener('click', e => {
