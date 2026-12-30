@@ -26,7 +26,9 @@ window.MUNDO = [
       { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
         texto: 'As chances de cada item já aparecem no jogo, calculadas com a sua sorte e a sua dificuldade. Estamos terminando os termos de uso e a privacidade.' },
       { id: 'm_auth_emails_telemetry', marco: 'corvos', status: 'agora', titulo: 'Correio dos corvos',
-        texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' }
+        texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' },
+      { id: 'm_xp_por_zona', marco: 'degraus', status: 'agora', titulo: 'XP no ritmo de cada zona',
+        texto: 'Cada zona vai render XP para a faixa de nível dela. Uma zona inicial deixará de levar o herói ao topo sozinha, e a próxima voltará a ser um desafio.' }
     ]
   },
   {

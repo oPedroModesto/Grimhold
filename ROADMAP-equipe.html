@@ -984,6 +984,26 @@
                 { done: false, text: 'Consulta SQL pronta para ver DAU, cadastros/dia e funil de conversão' }
               ],
               tech: ['Supabase Auth Templates', 'public.analytics_events']
+            },
+            {
+              id: 'm_xp_por_zona',
+              title: 'XP Relativo à Zona (Balanceamento de Nível)',
+              icon: '📈',
+              status: 'current',
+              effort: 'A estimar',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '⭐ Indireto',
+              highRevenue: false,
+              summary: 'Cada zona rende XP para a sua faixa de nível. Acima da faixa, o ganho cai, inclusive no farm automático e offline.',
+              desc: 'Em teste, um herói deixado farmando na segunda zona chegou ao nível máximo em cerca de uma hora e meia. O XP deve ser balanceado pela faixa de nível de cada zona (por exemplo, 10 a 20 na segunda e 20 em diante na terceira), para que ninguém chegue à zona seguinte muito acima do nível esperado.',
+              why: 'Sem isso, uma zona inicial leva ao nível máximo e as zonas seguintes perdem o desafio.',
+              checklist: [
+                { done: false, text: 'Definir a faixa de nível esperada de cada zona' },
+                { done: false, text: 'Reduzir o XP de heróis acima da faixa da zona' },
+                { done: false, text: 'Aplicar a mesma regra ao farm automático e ao progresso offline' },
+                { done: false, text: 'Simular quanto tempo cada zona leva e ajustar a curva de nível' }
+              ],
+              tech: ['index.html', 'GameData.zones', 'recLv', 'offlineXpRate']
             }
           ]
         },

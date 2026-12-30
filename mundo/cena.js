@@ -148,6 +148,13 @@
         for (let i = 0; i < 4; i++) { const u = t * (0.35 + i * 0.05) + i * 1.7; corvo(x + Math.cos(u) * (84 + i * 14), y - 190 - i * 22 + Math.sin(u * 1.4) * 18, 17, i); }
         const u = t * 0.35; c.fillStyle = '#efe3cc'; c.fillRect(x + Math.cos(u) * 84 - 7, y - 182 + Math.sin(u * 1.4) * 18, 14, 9);
       },
+      degraus(x, y) { // pedras que sobem com a faixa de nível de cada zona
+        [['10', 62], ['20', 112], ['30', 166]].forEach(([n, h], i) => {
+          const a = x - 96 + i * 66; pedra(a, y, 60, h); c.fillStyle = borda; c.fillRect(a, y - h, 60, 4);
+          c.fillStyle = '#ffd36e'; c.font = "600 30px 'Grenze Gotisch', Georgia, serif"; c.textAlign = 'center'; c.fillText(n, a + 28, y - h + 38);
+        });
+        chama(x + 66, y - 168, 34, 3);
+      },
       portais(x, y) {
         [['#2f7d57', '#0d3527'], ['#e07b3a', '#4a1414'], ['#9fdcf0', '#275a7c']].forEach(([a, b], i) => {
           const px = x + (i - 1) * 104, h = i === 1 ? 190 : 150; const g = c.createLinearGradient(0, y - h, 0, y); g.addColorStop(0, b); g.addColorStop(0.75, a); g.addColorStop(1, b);
