@@ -2769,6 +2769,7 @@
       // Baús obtidos com dinheiro (Cristais, Passe e pacotes) ficam bloqueados para todos.
       // Só mude para true quando houver verificação de idade (ECA Digital, Lei 15.211/2025, art. 20).
       // Baús já ganhos continuam guardados e voltam a abrir quando a trava for desligada.
+      // O servidor tem a mesma trava em public.paid_chests_enabled(): mude as duas juntas.
       const PAID_CHESTS_ENABLED = false;
 
       const MonetizationSystem = {
@@ -3079,7 +3080,7 @@
             }
             SoundEngine.play('mythic');
             SaveManager.save('Passe de Temporada', true);
-            UIRenderer.toast(`🎫 Recompensa Nv.${tier} (${track === 'premium' ? 'Premium' : 'Grátis'}) resgatada!${data.grant_chest && !PAID_CHESTS_ENABLED ? ' O baú ficou guardado.' : ''}`);
+            UIRenderer.toast(`🎫 Recompensa Nv.${tier} (${track === 'premium' ? 'Premium' : 'Grátis'}) resgatada!${data.chest_held || (data.grant_chest && !PAID_CHESTS_ENABLED) ? ' O baú ficou guardado.' : ''}`);
             UIRenderer.renderAll();
           } catch (err) {
             UIRenderer.toast(`⚠️ ${err.message}`);
