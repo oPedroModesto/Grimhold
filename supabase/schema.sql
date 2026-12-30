@@ -746,6 +746,7 @@ DECLARE
   v_ent public.account_entitlements%ROWTYPE;
   v_cost INTEGER;
   v_grant_chest BOOLEAN := FALSE;
+  v_wardrobe INTEGER := 0;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
   INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
@@ -758,7 +759,16 @@ BEGIN
   ELSIF p_item_id = 'boost_luck_2h' THEN v_cost := 80;
   ELSIF p_item_id = 'qol_bag_20' THEN v_cost := 120; IF v_ent.extra_bag_slots >= 60 THEN RAISE EXCEPTION 'Limite máximo de expansão de mochila atingido!'; END IF;
   ELSIF p_item_id = 'qol_char_slot' THEN v_cost := 180; IF v_ent.extra_char_slots >= 4 THEN RAISE EXCEPTION 'Limite máximo de slots extras de herói atingido!'; END IF;
-  ELSIF p_item_id = 'qol_wardrobe_slot' THEN v_cost := 100; IF v_ent.extra_wardrobe_slots >= 3 THEN RAISE EXCEPTION 'Você já abriu todos os espaços do Armário!'; END IF;
+  ELSIF p_item_id IN ('qol_wardrobe_1', 'qol_wardrobe_2', 'qol_wardrobe_3', 'qol_wardrobe_pack') THEN
+    -- Cada espaço tem o seu preço e só abre na ordem, então uma tela desatualizada nunca cobra um valor diferente do que mostrou
+    IF v_ent.extra_wardrobe_slots >= 3 THEN RAISE EXCEPTION 'Você já abriu todos os espaços do Armário!'; END IF;
+    IF p_item_id = 'qol_wardrobe_pack' THEN
+      IF v_ent.extra_wardrobe_slots > 0 THEN RAISE EXCEPTION 'O pacote é só para quem ainda não abriu nenhum espaço extra. Nenhum Cristal foi gasto.'; END IF;
+      v_cost := 800; v_wardrobe := 3;
+    ELSE
+      IF right(p_item_id, 1)::integer <> v_ent.extra_wardrobe_slots + 1 THEN RAISE EXCEPTION 'O próximo espaço do Armário mudou. Recarregue a página. Nenhum Cristal foi gasto.'; END IF;
+      v_cost := (ARRAY[200, 300, 500])[v_ent.extra_wardrobe_slots + 1]; v_wardrobe := 1;
+    END IF;
   ELSIF p_item_id = 'item_mythic_chest' THEN
     IF NOT public.paid_chests_enabled() THEN RAISE EXCEPTION 'Baú indisponível no momento. Nenhum Cristal foi gasto.'; END IF;
     v_cost := 150; v_grant_chest := TRUE;
@@ -775,7 +785,7 @@ BEGIN
     boost_luck_until = CASE WHEN p_item_id = 'boost_luck_2h' THEN GREATEST(COALESCE(boost_luck_until, NOW()), NOW()) + INTERVAL '2 hours' ELSE boost_luck_until END,
     extra_bag_slots = CASE WHEN p_item_id = 'qol_bag_20' THEN extra_bag_slots + 20 ELSE extra_bag_slots END,
     extra_char_slots = CASE WHEN p_item_id = 'qol_char_slot' THEN extra_char_slots + 1 ELSE extra_char_slots END,
-    extra_wardrobe_slots = CASE WHEN p_item_id = 'qol_wardrobe_slot' THEN extra_wardrobe_slots + 1 ELSE extra_wardrobe_slots END,
+    extra_wardrobe_slots = extra_wardrobe_slots + v_wardrobe,
     forge_protectors = CASE WHEN p_item_id = 'item_forge_shield' THEN forge_protectors + 1 ELSE forge_protectors END
   WHERE user_id = v_uid RETURNING * INTO v_ent;
 

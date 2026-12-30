@@ -3123,7 +3123,10 @@
           { id: 'item_mythic_chest', icon: '🎁', name: 'Baú das Relíquias Míticas', desc: 'Abre imediatamente 1 equipamento Épico até MÍTICO do seu nível (com Set!).', cost: 150 },
           { id: 'item_forge_shield', icon: '🛡️', name: 'Martelo Protetor +25', desc: 'Reduz em 50% o custo de ouro e dobra bônus do próximo aprimoramento.', cost: 90 },
           { id: 'qol_bag_20', icon: '🎒', name: 'Expansão de Mochila (+20)', desc: 'Aumenta permanentemente a capacidade da mochila em +20 slots (até +60).', cost: 120 },
-          { id: 'qol_wardrobe_slot', icon: '🗄️', name: 'Espaço no Armário (+1)', desc: 'Guarda mais um set montado em cada herói da conta. Permanente, até +3 espaços.', cost: 100 },
+          { id: 'qol_wardrobe_1', icon: '🗄️', name: '1º Espaço Extra do Armário', desc: 'Guarda mais um set montado em cada herói da conta. Permanente.', cost: 200 },
+          { id: 'qol_wardrobe_2', icon: '🗄️', name: '2º Espaço Extra do Armário', desc: 'Guarda mais um set montado em cada herói da conta. Permanente.', cost: 300 },
+          { id: 'qol_wardrobe_3', icon: '🗄️', name: '3º Espaço Extra do Armário', desc: 'Guarda mais um set montado em cada herói da conta. Permanente.', cost: 500 },
+          { id: 'qol_wardrobe_pack', icon: '🎁', name: 'Armário Completo (+3 espaços)', desc: 'Os três espaços extras de uma vez, para todos os heróis da conta. Permanente.', cost: 800, fullCost: 1000 },
           { id: 'qol_char_slot', icon: '👥', name: 'Slot Extra de Herói (+1)', desc: 'Libera +1 vaga permanente de personagem na sua conta (até +4).', cost: 180 }
         ],
 
@@ -3406,11 +3409,23 @@
         // Baús da conta (servidor) + baús do Passe resgatados durante o bloqueio (save do herói)
         getStoredChests() { return (this.entitlements.pending_chests || 0) + ((playerState && playerState.heldChests) || 0); },
 
+        // Ofertas do Armário na ordem: o próximo espaço e, para quem não abriu nenhum, o pacote com os três
+        wardrobeOffers() {
+          const have = this.entitlements.extra_wardrobe_slots || 0;
+          const ids = have >= WardrobeSystem.MAX_EXTRA ? [] : [`qol_wardrobe_${have + 1}`, ...(have === 0 ? ['qol_wardrobe_pack'] : [])];
+          return ids.map(id => this.CRYSTAL_ITEMS.find(i => i.id === id));
+        },
+        // Itens à venda agora: do Armário, só as ofertas que valem para esta conta
+        crystalItems() {
+          const offers = this.wardrobeOffers();
+          return this.CRYSTAL_ITEMS.filter(i => !i.id.startsWith('qol_wardrobe_') || offers.includes(i));
+        },
+        priceHtml(it) { return `${it.fullCost ? `<s style="opacity:0.65;">${it.fullCost}</s> ` : ''}${it.cost} Cristais`; },
+
         // Motivo que impede a compra de um espaço do Armário, ou null
         crystalItemBlock(itemId) {
-          if (itemId !== 'qol_wardrobe_slot') return null;
-          if (!WardrobeSystem.canBuy()) return '🔒 Em breve';
-          return (this.entitlements.extra_wardrobe_slots || 0) >= WardrobeSystem.MAX_EXTRA ? '✅ Armário completo' : null;
+          if (!itemId.startsWith('qol_wardrobe_')) return null;
+          return WardrobeSystem.canBuy() ? null : '🔒 Em breve';
         },
 
         async buyCrystalItem(itemId) {
@@ -4717,7 +4732,7 @@
             const b = e.target.closest('button');
             if (!b) return;
             if (b.dataset.wardSwap) this.swap(Number(b.dataset.wardSwap));
-            else if (b.dataset.wardBuy) MonetizationSystem.buyCrystalItem('qol_wardrobe_slot');
+            else if (b.dataset.wardBuy) MonetizationSystem.buyCrystalItem(b.dataset.wardBuy);
           });
           document.getElementById('wardrobe-grid').addEventListener('change', e => {
             if (e.target.dataset.wardName) { const { wardName } = e.target.dataset; const v = e.target.value; e.target.blur(); this.rename(Number(wardName), v); }
@@ -6825,11 +6840,11 @@
           });
           const left = WardrobeSystem.MAX_EXTRA - (MonetizationSystem.entitlements.extra_wardrobe_slots || 0);
           if (left > 0) {
-            const cost = MonetizationSystem.CRYSTAL_ITEMS.find(i => i.id === 'qol_wardrobe_slot').cost;
+            const crystals = MonetizationSystem.entitlements.grimshards || 0;
             const ready = WardrobeSystem.canBuy();
             cards.push(`<div class="ward-card locked"><div style="font-size:1.5rem;">🔒</div><strong>Mais espaço no Armário</strong>
               <div style="font-size:0.77rem; color:var(--text-muted);">${left === 1 ? 'Falta 1 espaço' : `Você pode abrir mais ${left} espaços`}. Vale para todos os seus heróis.</div>
-              <button class="btn-sm btn-arcane" data-ward-buy="1" ${!ready || (MonetizationSystem.entitlements.grimshards || 0) < cost ? 'disabled' : ''}>${ready ? `💠 Abrir espaço (${cost} Cristais)` : 'Em breve'}</button></div>`);
+              ${ready ? MonetizationSystem.wardrobeOffers().map(o => `<button class="btn-sm ${o.fullCost ? 'btn-gold' : 'btn-arcane'}" data-ward-buy="${o.id}" ${crystals < o.cost ? 'disabled' : ''}>💠 ${o.fullCost ? 'Abrir os 3' : 'Abrir 1 espaço'} (${MonetizationSystem.priceHtml(o)})</button>`).join('') : '<button class="btn-sm btn-arcane" disabled>Em breve</button>'}</div>`);
           }
           grid.innerHTML = cards.join('');
         },
@@ -7004,12 +7019,12 @@
           }).join('');
 
           // 3. Itens de Cristais (Boosts, QoL, Baú Mítico, Martelo Protetor)
-          document.getElementById('crystal-items-grid').innerHTML = MonetizationSystem.CRYSTAL_ITEMS.map(it => `
+          document.getElementById('crystal-items-grid').innerHTML = MonetizationSystem.crystalItems().map(it => `
             <div class="store-card">
               <div style="font-weight:700; font-size:0.92rem;">${it.icon} ${it.name}</div>
               <div style="font-size:0.77rem; color:var(--text-muted); flex:1;">${it.desc}</div>
               ${['item_mythic_chest', 'boost_luck_2h'].includes(it.id) ? `<button class="btn-sm" data-odds="premium_chest">ℹ️ Ver Chances</button>` : ''}
-              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) || MonetizationSystem.crystalItemBlock(it.id) ? 'disabled' : ''}>${MonetizationSystem.crystalItemBlock(it.id) || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED ? '🔒 Indisponível' : `💠 Comprar (${it.cost} Cristais)`)}</button>
+              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) || MonetizationSystem.crystalItemBlock(it.id) ? 'disabled' : ''}>${MonetizationSystem.crystalItemBlock(it.id) || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED ? '🔒 Indisponível' : `💠 Comprar (${MonetizationSystem.priceHtml(it)})`)}</button>
             </div>`).join('');
 
           // 4. Passe de Temporada (20 níveis)
