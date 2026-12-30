@@ -37,8 +37,8 @@ window.MUNDO = [
     marcos: [
       { id: 'm_7_biomes_bg', marco: 'portais', status: 'depois', titulo: 'Um cenário para cada zona',
         texto: 'Floresta, catacumbas, pântano, cidadela, gelo, abismo e santuário: cada zona com a sua própria paisagem.' },
-      { id: 'm_world_boss', marco: 'titan', status: 'depois', titulo: 'Chefe Mundial',
-        texto: 'Um titã com uma única barra de vida para todos os jogadores. Some o seu dano ao dos outros e divida a recompensa quando ele cair.' },
+      { id: 'm_world_boss', marco: 'titan', status: 'agora', titulo: 'Chefe Mundial',
+        texto: 'De sexta a domingo, um titã com uma única barra de vida para todos os jogadores. Some o seu dano ao dos outros e receba o prêmio na segunda-feira.' },
       { id: 'm_pets_25d', marco: 'ninho', status: 'depois', titulo: 'Companheiros de batalha',
         texto: 'Um corvo das cinzas, um lobo espectral ou um pequeno dragão ao lado do seu herói, com bônus leves. Um deles você ganha jogando.' },
       { id: 'm_audio_music', marco: 'sino', status: 'depois', titulo: 'Trilha sonora sombria',
@@ -67,7 +67,7 @@ window.MUNDO = [
     id: 't4_hardening', nome: 'Fortaleza de Obsidiana', bioma: 'obsidiana',
     lore: 'Muralhas forjadas em lava, para um jogo firme, justo e sempre à mão.',
     marcos: [
-      { id: 'm_pwa_mobile', marco: 'monolito', status: 'depois', titulo: 'Grimhold no seu celular',
+      { id: 'm_pwa_mobile', marco: 'monolito', status: 'agora', titulo: 'Grimhold no seu celular',
         texto: 'Instale o jogo na tela inicial e jogue em tela cheia, com carregamento mais rápido e botões feitos para o polegar.' },
       { id: 'm_admin_panel', marco: 'forja', status: 'depois', titulo: 'Eventos do reino',
         texto: 'Uma sala de comando para a equipe ligar eventos especiais, como fins de semana com XP e drops em dobro.' },

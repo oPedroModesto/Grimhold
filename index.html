@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Grimhold: Crônicas da Cinza — Edição 2.5D Cinematográfica</title>
   <meta name="description" content="Escolha seu herói, enfrente chefes sombrios e forje equipamentos lendários em um RPG dark fantasy 2.5D que roda direto no navegador." />
   <link rel="canonical" href="https://grimhold.modesto.pro/" />
@@ -14,6 +14,13 @@
   <link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64" />
   <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <!-- App instalável -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Grimhold" />
 
   <!-- Cartão de compartilhamento (WhatsApp, Discord, X). As URLs precisam ser absolutas. -->
   <meta property="og:type" content="website" />
@@ -299,7 +306,7 @@
     .log-mythic { border-color: var(--mythic); color: #fbcfe8; font-weight: 700; background: rgba(255, 77, 141, 0.1); padding: 3px 7px; border-radius: 4px; }
 
     /* MAPA, TORRE & BESTIÁRIO */
-    .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px; }
+    .mode-switch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 11px; }
     .mode-btn { padding: 7px 6px; font-size: 0.78rem; }
     .mode-btn.active { border-color: var(--gold); background: #232a42; color: var(--gold); }
 
@@ -499,6 +506,17 @@
       flex-direction: column;
       gap: 5px;
     }
+
+    /* CHEFE MUNDIAL */
+    .titan-head { position: relative; width: 100%; height: 190px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-gold); background: radial-gradient(ellipse at 50% 85%, rgba(239, 68, 68, 0.38), transparent 62%), linear-gradient(180deg, #0a0b13, #1c0c0c); }
+    .titan-head img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .titan-head.asleep img { filter: brightness(0.32) saturate(0.4) !important; }
+    .titan-bar { width: 100%; height: 20px; border-radius: 99px; overflow: hidden; background: #090b12; border: 1px solid #5b1f1f; }
+    .titan-bar div { height: 100%; background: linear-gradient(90deg, #7f1d1d, #ef4444); transition: width 0.5s ease; }
+    .titan-line { display: flex; justify-content: space-between; gap: 8px; width: 100%; font-size: 0.8rem; }
+    .titan-rank { width: 100%; display: grid; gap: 4px; font-size: 0.8rem; }
+    .titan-rank .titan-line { padding: 4px 8px; border-radius: 6px; background: var(--bg-card); }
+    .titan-rank .me { border: 1px solid var(--gold); }
 
     /* MODAIS & TOAST */
     .modal-backdrop {
@@ -837,6 +855,42 @@
       .rank-row { grid-template-columns: 34px 38px 1fr auto; }
       .rank-row .rank-metric { display: none; }
     }
+
+    /* CELULAR: menu fixo no pé da tela e botões do tamanho do polegar */
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+        gap: 9px;
+      }
+      .app-shell > * { min-width: 0; }
+      .hud-header { grid-template-columns: 52px 1fr; gap: 8px 10px; padding: 10px; }
+      .hud-portrait-wrap { width: 52px; height: 52px; }
+      .hud-bars, .hud-resources { grid-column: 1 / -1; }
+      .hud-top-actions { flex-wrap: wrap; }
+      .panel { padding: 10px; }
+      .panel, .grid-2 > *, .grid-2-eq > * { min-width: 0; }
+      .nav-tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+        border-radius: 0; border-width: 1px 0 0; box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.6);
+        padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+      }
+      .nav-tabs::-webkit-scrollbar { display: none; }
+      .nav-tab { flex: 0 0 auto; min-height: 48px; padding: 8px 13px; font-size: 0.8rem; white-space: nowrap; }
+      .kbd-hint span:first-child { display: none; }
+      .combat-actions { grid-template-columns: 1fr 1fr; }
+      .combat-actions button, #btn-hunt, #btn-boss, #btn-potion-hp, #btn-potion-mp { min-height: 48px; }
+      .btn-sm { min-height: 38px; }
+      .mode-switch { grid-template-columns: 1fr 1fr; }
+      .mode-btn { min-height: 42px; }
+      .combat-log { height: 130px; }
+      .stage-pill { font-size: 0.68rem; padding: 2px 8px; }
+      /* Abaixo de 16px o iPhone dá zoom sozinho ao tocar no campo */
+      input, select, textarea { font-size: 16px !important; }
+      .toast-container { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .modal-box { padding: 16px; }
+    }
+    @media (hover: none) { button { touch-action: manipulation; } }
   </style>
 </head>
 <body>
@@ -885,6 +939,7 @@
         <div class="hud-top-actions">
           <button class="btn-sm btn-arcane" id="btn-cloud-auth">☁️ Entrar / Conta</button>
           <button class="btn-sm btn-gold" id="btn-chars">👥 Personagens</button>
+          <button class="btn-sm btn-success" id="btn-install" style="display:none;">📲 Instalar</button>
           <button class="btn-sm" id="btn-sound">🔊 Som: ON</button>
           <span class="save-indicator" id="hud-save-status">Pronto</span>
         </div>
@@ -952,6 +1007,7 @@
           <div class="mode-switch">
             <button class="mode-btn active" id="mode-world">🌍 Zonas (7)</button>
             <button class="mode-btn" id="mode-tower">🗼 Torre ∞</button>
+            <button class="mode-btn" id="mode-titan">🌋 Titã<span class="tab-dot" id="dot-titan" style="display:none;"></span></button>
             <button class="mode-btn" id="mode-bestiary">📖 Bestiário</button>
           </div>
 
@@ -967,6 +1023,10 @@
 
           <div id="tower-panel-view" style="display:none;">
             <div class="item-card" id="tower-details" style="flex-direction:column;"></div>
+          </div>
+
+          <div id="titan-panel-view" style="display:none;">
+            <div class="item-card" id="titan-details" style="flex-direction:column;"></div>
           </div>
 
           <div id="bestiary-panel-view" style="display:none;">
@@ -1381,6 +1441,20 @@
         </div>
       </div>
       <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALAR NO IPHONE/IPAD -->
+  <div class="modal-backdrop" id="modal-install" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-box">
+      <h2 id="install-title" style="color:var(--gold); margin-bottom:10px;">📲 Grimhold na tela inicial</h2>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">No iPhone e no iPad, a instalação é feita pelo menu do navegador:</p>
+      <ol style="font-size:0.92rem; line-height:1.7; padding-left:22px; margin-bottom:14px;">
+        <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
+        <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Abra o Grimhold pelo novo ícone e entre na sua conta.</li>
+      </ol>
+      <button class="btn-gold" id="btn-close-install" style="width:100%;">Entendi</button>
     </div>
   </div>
 
@@ -1918,6 +1992,10 @@
 
         getEnemySprite25D(e, state = 'idle') {
           if (e.isPvP) return { ...this.getHeroSprite25D(e.classId, state), filter: 'contrast(1.06)', height: 245, mirror: true };
+          if (e.isRaid) {
+            const k = 'm_' + e.sprite;
+            return { key: k, img: this.sprites25d[k] || this.sprites25d.mon_golem_idle || null, filter: 'none', height: 305, mirror: false };
+          }
           // Pose de ataque dedicada para Fenrir / Feras
           if (state === 'attack' && e.model === 'beast' && this.sprites25d.mon_fenrir_attack) {
             const flt = e.id === 'ice_wolf' ? 'hue-rotate(190deg) saturate(1.3)' : 'none';
@@ -2874,6 +2952,7 @@
 
         async loadAll() {
           if (!CloudService.isLoggedIn()) return;
+          WorldBoss.refresh();
           try {
             const [stateRes, prodRes, ordRes] = await Promise.all([
               CloudService.client.rpc('get_my_monetization_state'),
@@ -3554,7 +3633,7 @@
           return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6) };
         },
         enemyBand(e) {
-          if (!e || e.isPvP) return null;
+          if (!e || e.isPvP || e.isRaid) return null;
           return e.isTower ? this.towerBand(e.floor) : this.zoneBand(e.zoneId);
         },
         // O Chefe da zona é o desafio de fim de faixa: seu nível é quase o da próxima zona.
@@ -4312,7 +4391,7 @@
 
         challengeRival(rivalId) {
           const entry = this.getLeaderboard().find(r => r.id === rivalId && !r.isMe);
-          if (!entry) return;
+          if (!entry || WorldBoss.blockIfFighting()) return;
           CombatEngine.stopAutoBattle();
 
           // Converte poder do rival em estatísticas balanceadas de combate PvP
@@ -4386,18 +4465,20 @@
          ======================================================================= */
       const WorldMap = {
         setSubView(mode) {
+          if (WorldBoss.blockIfFighting()) return;
           if (mode === 'tower' && playerState.world.unlockedZone < 1) {
             UIRenderer.toast('Derrote Fenrir (Chefe da Zona 1) para desbloquear a Torre Infinita!');
             return;
           }
           if (mode !== 'bestiary' && CombatEngine.enemy && !CombatEngine.enemy.isPvP) CombatEngine.enemy = null;
           playerState.world.mode = mode;
+          if (mode === 'titan') { CombatEngine.stopAutoBattle(); WorldBoss.refresh(); }
           SaveManager.save('Visão Mapa');
           UIRenderer.renderAll();
         },
 
         setDifficulty(diffId) {
-          if (!GameData.difficulties[diffId]) return;
+          if (!GameData.difficulties[diffId] || WorldBoss.blockIfFighting()) return;
           if (CombatEngine.enemy) { CombatEngine.enemy = null; CombatEngine.stopAutoBattle(); }
           playerState.world.difficulty = diffId;
           const d = GameData.difficulties[diffId];
@@ -4409,6 +4490,7 @@
 
         canAutoFarm() {
           if (!playerState) return false;
+          if (playerState.world.mode === 'titan') return WorldBoss.isFighting();
           if (playerState.world.mode === 'tower') {
             return playerState.world.towerFloor <= playerState.world.maxTowerFloor;
           }
@@ -4416,6 +4498,7 @@
         },
 
         selectZone(zoneId) {
+          if (WorldBoss.blockIfFighting()) return;
           if (zoneId > playerState.world.unlockedZone) {
             UIRenderer.toast('Derrote o Chefe da zona anterior para desbloquear!');
             return;
@@ -4601,6 +4684,7 @@
           if (CombatEngine.enemy && CombatEngine.enemy.isPvP) return 'arena';
           if (!playerState) return 'forest';
           if (playerState.world.mode === 'tower') return 'tower';
+          if (playerState.world.mode === 'titan') return 'citadel';
           return (GameData.zones[playerState.world.currentZone] || GameData.zones[0]).theme;
         },
 
@@ -5014,6 +5098,7 @@
         },
 
         spawnEnemy(isBoss = false) {
+          if (playerState.world.mode === 'titan') { WorldBoss.attack(); return; }
           if (playerState.world.mode === 'tower') {
             this.enemy = WorldMap.generateTowerEnemy(playerState.world.towerFloor);
             this.turn = 0; this.cooldowns = {}; this.potionCd = { hp: 0, mp: 0 }; this.playerBuff = null;
@@ -5140,6 +5225,7 @@
           if (this.enemy && this.enemy.currentHp <= 0) { this.handleVictory(); return; }
           this.enemyTurn(st);
           this.tickCooldowns();
+          if (this.enemy && this.enemy.isRaid && this.turn >= this.enemy.maxTurns) { WorldBoss.finish('turns'); return; }
           UIRenderer.renderAll();
         },
 
@@ -5255,6 +5341,7 @@
         },
 
         handleVictory() {
+          if (this.enemy.isRaid) { WorldBoss.finish('kill'); return; }
           const e = this.enemy;
           const m = ProgressionSystem.getMultipliers();
           const st = ProgressionSystem.computeStats();
@@ -5354,6 +5441,7 @@
         },
 
         handleDefeat() {
+          if (this.enemy && this.enemy.isRaid) { WorldBoss.finish('defeat'); return; }
           this.stopAutoBattle();
           const st = ProgressionSystem.computeStats();
           if (this.enemy && this.enemy.isPvP) {
@@ -5436,6 +5524,7 @@
           if (!playerState.settings.autoBattle && !WorldMap.canAutoFarm()) {
             UIRenderer.toast(playerState.world.mode === 'tower'
               ? '🔒 Auto-Farm na Torre funciona apenas em andares já conquistados!'
+              : playerState.world.mode === 'titan' ? '🌋 Comece um ataque ao Titã para usar o Auto!'
               : '🔒 Derrote o Chefe desta zona primeiro para liberar o Auto-Farm aqui!');
             return;
           }
@@ -5478,6 +5567,269 @@
         stopAutoBattle() {
           if (playerState) playerState.settings.autoBattle = false;
           if (this.autoTimer) { clearInterval(this.autoTimer); this.autoTimer = null; }
+        }
+      };
+
+      /* =======================================================================
+         10B. CHEFE MUNDIAL — UM TITÃ POR FIM DE SEMANA, COM VIDA COMPARTILHADA
+         O servidor guarda a vida, o placar e os prêmios (supabase/migrations/20261230_chefe_mundial.sql).
+         A luta roda aqui e o dano vira pontos: cerca de 1.000 é um bom ataque para o nível do herói.
+         ======================================================================= */
+      const WorldBoss = {
+        TURNS: 12,
+        MAX_POINTS: 2500, // mesmo teto do servidor
+        PENDING_KEY: 'grimhold_titan_pending',
+        TITANS: [
+          { sprite: 'magma_c', name: 'Vorgath, Colosso de Brasa', color: '#fb923c', mechanic: 'Punho da Montanha', desc: 'Uma montanha de lava que caminha. Cada passo dele abre uma fenda no reino.' },
+          { sprite: 'ash_levi', name: 'Nhalgor, Leviatã da Cinza', color: '#f43f5e', mechanic: 'Maré de Cinzas', desc: 'O dragão que dormia sob Grimhold. As cinzas do céu são o hálito dele.' },
+          { sprite: 'yeti_anc', name: 'Hrimgar, Rei do Gelo Morto', color: '#7dd3fc', mechanic: 'Avalanche Ancestral', desc: 'O último gigante do inverno. Onde ele pisa, o fogo se apaga.' }
+        ],
+        // Referência por nível do herói: ataque e defesa do Titã, e o dano que vale 1.000 pontos.
+        CURVE: [
+          { lv: 1, atk: 14, def: 9, ref: 470 }, { lv: 4, atk: 29, def: 16, ref: 600 }, { lv: 7, atk: 53, def: 24, ref: 950 },
+          { lv: 12, atk: 88, def: 37, ref: 2180 }, { lv: 19, atk: 178, def: 68, ref: 3550 }, { lv: 33, atk: 510, def: 140, ref: 8800 },
+          { lv: 49, atk: 770, def: 285, ref: 14100 }, { lv: 65, atk: 1900, def: 490, ref: 19400 }, { lv: 82, atk: 3300, def: 780, ref: 24400 },
+          { lv: 97, atk: 4800, def: 1280, ref: 26500 }, { lv: 100, atk: 5000, def: 1350, ref: 26200 }
+        ],
+        // Cada classe causa um dano diferente por natureza. O peso deixa o placar justo entre elas.
+        CLASS_WEIGHT: { warrior: 0.82, mage: 1.25, rogue: 0.96 },
+        state: null, busy: false, unavailable: false, serverOffset: 0, timer: null,
+
+        now() { return Date.now() + this.serverOffset; },
+        isFighting() { return Boolean(CombatEngine.enemy && CombatEngine.enemy.isRaid); },
+        isOpen() { return Boolean(this.state && this.state.open && new Date(this.state.boss.ends_at).getTime() > this.now()); },
+        attacksLeft() {
+          if (!this.isOpen()) return 0;
+          return Math.max(0, this.state.attacks_per_day - this.state.attacks_today) + (this.state.has_open_attack && this.state.attacks_today >= this.state.attacks_per_day ? 1 : 0);
+        },
+        blockIfFighting() {
+          if (!this.isFighting() && !this.busy) return false;
+          UIRenderer.toast('🌋 Termine o ataque ao Titã primeiro!');
+          return true;
+        },
+        titanOf(bossId) {
+          const week = Math.round(Date.parse(bossId + 'T00:00:00Z') / (7 * 86400000));
+          return this.TITANS[week % this.TITANS.length];
+        },
+        currentTitan() {
+          if (this.state && this.state.open && this.state.boss) return this.titanOf(this.state.boss.id);
+          return this.titanOf(this.state ? new Date(new Date(this.state.next_start).getTime() - 3 * 3600000).toISOString().slice(0, 10) : '2027-01-01');
+        },
+        statsFor(level) {
+          const c = this.CURVE;
+          const i = Math.max(1, c.findIndex(p => p.lv >= level));
+          const a = c[i - 1], b = c[i], f = Math.min(1, Math.max(0, (level - a.lv) / (b.lv - a.lv)));
+          const mix = k => a[k] * Math.pow(b[k] / a[k], f);
+          return { atk: Math.round(mix('atk')), def: Math.round(mix('def')), ref: mix('ref') };
+        },
+
+        async rpc(name, args) {
+          const { data, error } = await CloudService.client.rpc(name, args);
+          if (error) throw error;
+          return data;
+        },
+        apply(data) {
+          this.state = data;
+          this.serverOffset = new Date(data.server_now).getTime() - Date.now();
+          this.unavailable = false;
+        },
+        async refresh() {
+          if (!CloudService.isLoggedIn()) return;
+          if (!this.timer) {
+            // Enquanto a tela do Titã está aberta, a barra acompanha o dano dos outros jogadores.
+            this.timer = setInterval(() => {
+              if (playerState && playerState.world.mode === 'titan' && !document.hidden && !this.isFighting() && !this.busy &&
+                document.getElementById('tab-combat').classList.contains('active')) this.refresh();
+            }, 25000);
+          }
+          try {
+            await this.sendPending();
+            this.apply(await this.rpc('get_world_boss'));
+          } catch (err) {
+            this.unavailable = !this.state;
+            console.warn('Chefe Mundial:', err.message || err);
+          }
+          if (playerState) { this.render(); if (playerState.world.mode === 'titan') UIRenderer.renderCombat(); }
+        },
+
+        async attack() {
+          if (this.busy || this.isFighting()) return;
+          if (this.attacksLeft() <= 0) {
+            UIRenderer.toast(this.isOpen() ? '🌋 Seus ataques de hoje acabaram. Volte amanhã!' : '🌋 O Titã está adormecido.');
+            return;
+          }
+          this.busy = true;
+          const hero = playerState;
+          UIRenderer.renderCombat();
+          try {
+            await this.sendPending();
+            await CloudService.pushCharacterNow(hero);
+            const res = await this.rpc('start_world_boss_attack', { p_slot_id: hero.charId });
+            if (playerState !== hero || hero.world.mode !== 'titan') return; // trocou de herói: o ataque fica guardado no servidor
+            this.beginFight(res);
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Não foi possível atacar o Titã.'}`);
+            this.busy = false;
+            await this.refresh();
+          } finally {
+            this.busy = false;
+            UIRenderer.renderCombat();
+          }
+        },
+
+        beginFight(res) {
+          const titan = this.currentTitan();
+          const s = this.statsFor(playerState.level);
+          const st = ProgressionSystem.computeStats();
+          CombatEngine.stopAutoBattle();
+          playerState.currentHp = st.maxHp;
+          playerState.currentMp = st.maxMp;
+          // A barra da arena é a vida que resta para todos, convertida para o dano deste nível.
+          // Perto do fim sobra o bastante para um ataque inteiro, para ninguém perder pontos.
+          const unit = s.ref * (this.CLASS_WEIGHT[playerState.classId] || 1) / 1000;
+          const hp = Math.ceil(Math.max(res.hp, this.MAX_POINTS) * unit);
+          CombatEngine.enemy = {
+            id: 'titan', name: titan.name, sprite: titan.sprite, model: 'golem', color: titan.color, eye: '#fde047',
+            isBoss: true, isRaid: true, isTower: false, isPvP: false, enraged: false,
+            attackId: res.attack_id, unit, startHp: hp, maxTurns: this.TURNS,
+            maxHp: Math.max(hp, Math.ceil(res.max_hp * unit)), currentHp: hp,
+            atk: s.atk, def: s.def, spd: Math.floor(10 + playerState.level * 0.6), xp: 0, gold: 0,
+            mechanic: { every: 4, name: titan.mechanic, type: 'armor_break', mult: 1.9, desc: 'Ignora 55% da Defesa causando 190% ATK!' }
+          };
+          CombatEngine.turn = 0; CombatEngine.cooldowns = {}; CombatEngine.potionCd = { hp: 0, mp: 0 };
+          CombatEngine.playerBuff = null; CombatEngine.guarding = false;
+          SoundEngine.play('mythic');
+          CombatEngine.log(`🌋 ${titan.name} se ergue! Você tem ${this.TURNS} turnos para causar o máximo de dano.`, 'boss');
+          UIRenderer.renderAll();
+        },
+
+        async finish(reason) {
+          const e = CombatEngine.enemy;
+          if (!e || !e.isRaid) return;
+          const points = Math.min(this.MAX_POINTS, Math.max(0, Math.round((e.startHp - e.currentHp) / e.unit)));
+          CombatEngine.enemy = null;
+          CombatEngine.stopAutoBattle();
+          const st = ProgressionSystem.computeStats();
+          if (reason === 'defeat') {
+            playerState.currentHp = Math.floor(st.maxHp * 0.75);
+            playerState.currentMp = Math.floor(st.maxMp * 0.75);
+          }
+          const gold = Math.floor(MonetizationSystem.seasonGold(600) * Math.min(1.5, 0.5 + points / 2000));
+          playerState.gold += gold;
+          playerState.stats.goldEarned += gold;
+          ProgressionSystem.advanceContract('d_boss', 1);
+          SoundEngine.play('loot');
+          CombatEngine.log(`🌋 ${reason === 'defeat' ? 'Você caiu, mas o golpe ficou.' : 'O Titã recua entre as chamas.'} ${points.toLocaleString('pt-BR')} pontos de dano e +${gold.toLocaleString('pt-BR')} Ouro.`, 'mythic');
+          UIRenderer.toast(`🌋 ${points.toLocaleString('pt-BR')} pontos contra o Titã!`);
+          // Guarda o resultado antes de enviar: se a internet cair, ele vai na próxima vez.
+          localStorage.setItem(this.PENDING_KEY, JSON.stringify({ user: CloudService.user && CloudService.user.id, id: e.attackId, points }));
+          SaveManager.save('Chefe Mundial', true);
+          this.busy = true;
+          UIRenderer.renderAll();
+          await this.refresh();
+          this.busy = false;
+          UIRenderer.renderAll();
+        },
+
+        async sendPending() {
+          let p = null;
+          try { p = JSON.parse(localStorage.getItem(this.PENDING_KEY)); } catch (err) { /* registro inválido */ }
+          if (!p || p.user !== (CloudService.user && CloudService.user.id)) return;
+          const { data, error } = await CloudService.client.rpc('finish_world_boss_attack', { p_attack_id: p.id, p_points: p.points });
+          if (error && error.code !== 'P0001') throw error; // sem conexão: tenta de novo depois
+          localStorage.removeItem(this.PENDING_KEY);
+          if (error) { UIRenderer.toast(`⚠️ ${error.message}`); return; }
+          const wasAlive = this.state && this.state.boss && !this.state.boss.defeated_at;
+          this.apply(data);
+          if (wasAlive && data.boss && data.boss.defeated_at) {
+            SoundEngine.play('levelup');
+            UIRenderer.toast('🏆 O TITÃ CAIU! Todos que lutaram ganham o prêmio de vitória na segunda-feira.');
+          }
+        },
+
+        async claim() {
+          const pending = this.state && this.state.pending;
+          if (!pending || this.busy) return;
+          this.busy = true;
+          try {
+            const r = await this.rpc('claim_world_boss_reward', { p_boss_id: pending.boss_id });
+            const gold = MonetizationSystem.seasonGold(r.gold);
+            playerState.gold += gold;
+            playerState.stats.goldEarned += gold;
+            playerState.prestige.astralShards += r.astral_shards;
+            let extra = '';
+            if (r.item) {
+              const drop = InventorySystem.generateItem(playerState.level, null, r.item);
+              // Prêmio único: entra mesmo com a mochila cheia
+              playerState.inventory.push(drop);
+              extra = ` e [${GameData.rarities[drop.rarity].name}] ${drop.name}`;
+            }
+            SoundEngine.play('mythic');
+            CombatEngine.log(`🏆 Prêmio do Titã: +${gold.toLocaleString('pt-BR')} Ouro, +${r.astral_shards} Frag. Astrais${extra}!`, 'mythic');
+            UIRenderer.toast(`🏆 Prêmio do Titã: +${gold.toLocaleString('pt-BR')}🪙, +${r.astral_shards}🌌${extra}!`);
+            SaveManager.save('Prêmio do Titã', true);
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Não foi possível resgatar o prêmio.'}`);
+          }
+          this.busy = false;
+          await this.refresh();
+          UIRenderer.renderAll();
+        },
+
+        fmtLeft(iso) {
+          const min = Math.max(0, Math.ceil((new Date(iso).getTime() - this.now()) / 60000));
+          const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+          return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}min` : `${m}min`;
+        },
+        esc(s) { return String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); },
+
+        renderControls() {
+          const left = this.attacksLeft();
+          const hunt = document.getElementById('btn-hunt');
+          document.getElementById('zone-progress-badge').textContent = this.isOpen() ? `Ataques hoje: ${left}` : 'Adormecido';
+          hunt.textContent = this.isFighting() ? '🌋 Ataque em andamento' : this.busy ? '🌋 Aguarde...'
+            : !this.isOpen() ? '🌋 O Titã está adormecido' : left > 0 ? `🌋 Atacar o Titã (${left}) [Espaço]` : '🌋 Volte amanhã para atacar';
+          hunt.disabled = this.isFighting() || this.busy || left <= 0;
+          document.getElementById('btn-boss').style.display = 'none';
+        },
+
+        render() {
+          const s = this.state;
+          document.getElementById('dot-titan').style.display = s && (this.attacksLeft() > 0 || s.pending) ? 'inline-block' : 'none';
+          if (!playerState || playerState.world.mode !== 'titan') return;
+          const box = document.getElementById('titan-details');
+          if (!s) {
+            box.innerHTML = `<strong style="color:var(--gold);">🌋 Chefe Mundial</strong><p style="font-size:0.84rem; color:var(--text-muted);">${this.unavailable ? 'O Titã ainda não despertou neste reino. Tente de novo mais tarde.' : 'Procurando rastros do Titã...'}</p>${this.unavailable ? '<button class="btn-sm" data-titan-refresh>🔄 Tentar de novo</button>' : ''}`;
+            return;
+          }
+          const titan = this.currentTitan();
+          const open = this.isOpen();
+          const b = s.boss;
+          const pct = open ? (b.hp / b.max_hp) * 100 : 0;
+          const n = v => Number(v).toLocaleString('pt-BR');
+          const prize = s.pending ? `
+            <div class="ach-card unlocked" style="width:100%; padding:10px; gap:8px;">
+              <div style="font-size:0.82rem;"><strong>${s.pending.defeated ? '🏆 O Titã caiu!' : '🌫️ O Titã escapou.'}</strong><br>Você ficou em ${s.pending.rank}º de ${s.pending.participants}, com ${n(s.pending.points)} pontos.</div>
+              <button class="btn-gold" data-titan-claim>Resgatar prêmio</button>
+            </div>` : '';
+          const ranking = s.top.length ? `
+            <strong style="color:var(--gold); font-size:0.86rem;">🏅 ${open ? 'Maiores golpes do fim de semana' : 'Placar do último Titã'}</strong>
+            <div class="titan-rank">${s.top.map((t, i) => `
+              <div class="titan-line ${t.me ? 'me' : ''}"><span>${i + 1}º ${(GameData.classes[t.class_id] || GameData.classes.warrior).icon} ${this.esc(t.name)} <span style="color:var(--text-muted);">Nv.${Number(t.level)}</span></span><strong>${n(t.points)}</strong></div>`).join('')}
+            </div>` : '';
+          box.innerHTML = `
+            ${prize}
+            <div class="titan-head ${open ? '' : 'asleep'}"><img src="assets/sprites25d/monsters/${titan.sprite}.png" alt="${titan.name}" /></div>
+            <strong style="color:${titan.color}; font-size:1rem;">${titan.name}</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted);">${titan.desc}</p>
+            ${open ? `
+              <div class="titan-line"><span>${b.defeated_at ? '🏆 <strong>O Titã caiu!</strong>' : '❤️ Vida do Titã'}</span><span>${n(b.hp)} / ${n(b.max_hp)}</span></div>
+              <div class="titan-bar"><div style="width:${pct}%;"></div></div>
+              <div class="titan-line" style="color:var(--text-muted);"><span>⏳ Termina em ${this.fmtLeft(b.ends_at)}</span><span>${s.mine ? `Você: ${n(s.mine.points)} pontos (${s.mine.rank}º)` : 'Você ainda não atacou'}</span></div>
+              ${b.defeated_at ? '<p style="font-size:0.8rem;">A carcaça ainda queima: seus ataques seguem valendo pontos para o prêmio.</p>' : ''}`
+            : `<div class="titan-line"><span>💤 Desperta na sexta-feira, às 18h</span><span>em ${this.fmtLeft(s.next_start)}</span></div>`}
+            <p style="font-size:0.78rem; color:var(--text-muted);">A vida é uma só para todos os jogadores. São 3 ataques por dia, de ${this.TURNS} turnos, e o Titã se ajusta ao seu nível: o que conta é a força do seu herói para o nível dele. O prêmio sai na segunda-feira: Ouro e Fragmentos Astrais para quem lutou e, se o Titã cair, um item Raro ou melhor para quem fez 3 ataques e Épico ou melhor para os destaques.</p>
+            ${ranking}`;
         }
       };
 
@@ -5573,6 +5925,7 @@
           const diff = GameData.difficulties[playerState.world.difficulty || 'normal'];
           document.getElementById('stage-location-pill').textContent = (e && e.isPvP)
             ? `🏅 Arena PvP — Duelo Ranqueado`
+            : playerState.world.mode === 'titan' ? (e && e.isRaid ? `🌋 Turno ${Math.min(e.maxTurns, CombatEngine.turn + 1)}/${e.maxTurns}` : '🌋 Chefe Mundial')
             : isTower ? `🗼 Torre Infinita — Andar ${playerState.world.towerFloor}` : `🗺️ ${curZone.name} • ${diff.icon} ${diff.name}`;
 
           const bossPill = document.getElementById('stage-boss-pill');
@@ -5608,7 +5961,7 @@
           document.getElementById('btn-speed').classList.toggle('btn-gold', playerState.settings.battleSpeed === 2);
           const canAuto = WorldMap.canAutoFarm();
           const autoBtn = document.getElementById('btn-autobattle');
-          autoBtn.textContent = !canAuto ? '🔒 Auto (Vença Chefe)' : (playerState.settings.autoBattle ? '🤖 Auto: ON' : '🤖 Auto: OFF');
+          autoBtn.textContent = !canAuto ? (playerState.world.mode === 'titan' ? '🤖 Auto' : '🔒 Auto (Vença Chefe)') : (playerState.settings.autoBattle ? '🤖 Auto: ON' : '🤖 Auto: OFF');
           autoBtn.classList.toggle('btn-gold', playerState.settings.autoBattle);
           const restCost = CombatEngine.getRestCost();
           document.getElementById('btn-rest').textContent = restCost > 0 ? `🏕️ Descansar (${restCost}🪙)` : '🏕️ Descansar (Grátis)';
@@ -5621,7 +5974,9 @@
             b.classList.toggle('btn-mythic', active && b.dataset.diff === 'inferno');
           });
 
-          if (isTower) {
+          if (playerState.world.mode === 'titan') {
+            WorldBoss.renderControls();
+          } else if (isTower) {
             document.getElementById('zone-progress-badge').textContent = `Torre: Andar ${playerState.world.maxTowerFloor}`;
             document.getElementById('btn-hunt').textContent = `🗼 Enfrentar Andar ${playerState.world.towerFloor} [Espaço]`;
             document.getElementById('btn-hunt').disabled = Boolean(e);
@@ -5647,6 +6002,9 @@
           document.getElementById('mode-world').classList.toggle('active', mode === 'world');
           document.getElementById('mode-tower').classList.toggle('active', mode === 'tower');
           document.getElementById('mode-bestiary').classList.toggle('active', mode === 'bestiary');
+          document.getElementById('mode-titan').classList.toggle('active', mode === 'titan');
+          document.getElementById('titan-panel-view').style.display = mode === 'titan' ? 'block' : 'none';
+          WorldBoss.render();
           document.getElementById('world-panel-view').style.display = mode === 'world' ? 'block' : 'none';
           document.getElementById('tower-panel-view').style.display = mode === 'tower' ? 'block' : 'none';
           document.getElementById('bestiary-panel-view').style.display = mode === 'bestiary' ? 'block' : 'none';
@@ -6579,7 +6937,59 @@
       /* =======================================================================
          12. EVENTOS, ATALHOS DE TECLADO & INICIALIZAÇÃO
          ======================================================================= */
+      /* =======================================================================
+         APP INSTALÁVEL — INSTALAÇÃO, SERVICE WORKER E VOLTA DO SEGUNDO PLANO
+         ======================================================================= */
+      const AppShell = {
+        installPrompt: null, hiddenAt: 0, lastBeat: Date.now(),
+
+        isInstalled() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
+        isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+        updateButton() {
+          document.getElementById('btn-install').style.display = !this.isInstalled() && (this.installPrompt || this.isIOS()) ? 'inline-block' : 'none';
+        },
+        async install() {
+          const modal = document.getElementById('modal-install');
+          if (!this.installPrompt) { modal.classList.add('open'); return; }
+          const prompt = this.installPrompt;
+          this.installPrompt = null; // o navegador só deixa usar uma vez
+          prompt.prompt();
+          await prompt.userChoice;
+          this.updateButton();
+        },
+        // No celular o sistema congela o jogo em segundo plano. Na volta, esse tempo conta como progresso offline.
+        onVisibility() {
+          if (!playerState || !CloudService.isLoggedIn()) return;
+          if (document.hidden) {
+            this.hiddenAt = Date.now();
+            SaveManager.save('Saída', true);
+            return;
+          }
+          const frozen = Date.now() - this.lastBeat;
+          this.lastBeat = Date.now();
+          if (this.hiddenAt && frozen > 5 * 60000) {
+            playerState.lastLoginTimestamp = Math.max(this.hiddenAt, Date.now() - frozen);
+            SaveManager.processOfflineProgress();
+            UIRenderer.renderAll();
+          }
+          WorldBoss.refresh();
+        },
+        bind() {
+          window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.installPrompt = e; this.updateButton(); });
+          window.addEventListener('appinstalled', () => { this.installPrompt = null; this.updateButton(); UIRenderer.toast('📲 Grimhold instalado!'); });
+          document.getElementById('btn-install').addEventListener('click', () => this.install());
+          document.getElementById('btn-close-install').addEventListener('click', () => document.getElementById('modal-install').classList.remove('open'));
+          document.addEventListener('visibilitychange', () => this.onVisibility());
+          setInterval(() => { if (Date.now() - this.lastBeat < 5 * 60000 || !document.hidden) this.lastBeat = Date.now(); }, 5000);
+          this.updateButton();
+          if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker:', err.message || err));
+          }
+        }
+      };
+
       function bindEvents() {
+        AppShell.bind();
         OddsModal.bind();
         LegalPages.bind();
         document.getElementById('nav-tabs').addEventListener('click', e => {
@@ -6716,6 +7126,11 @@
 
         document.getElementById('mode-world').addEventListener('click', () => WorldMap.setSubView('world'));
         document.getElementById('mode-tower').addEventListener('click', () => WorldMap.setSubView('tower'));
+        document.getElementById('mode-titan').addEventListener('click', () => WorldMap.setSubView('titan'));
+        document.getElementById('titan-details').addEventListener('click', e => {
+          if (e.target.closest('[data-titan-claim]')) WorldBoss.claim();
+          else if (e.target.closest('[data-titan-refresh]')) WorldBoss.refresh();
+        });
         document.getElementById('mode-bestiary').addEventListener('click', () => WorldMap.setSubView('bestiary'));
         document.getElementById('zone-list').addEventListener('click', e => {
           const card = e.target.closest('.zone-card');
