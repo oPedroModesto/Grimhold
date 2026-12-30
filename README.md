@@ -16,7 +16,7 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 - **`ferramentas/mundo/`**: scripts que geram o cenário pintado. `mundo.py` modela e renderiza cada peça no Blender (módulo `bpy`) e `acabar.py` dá o acabamento e monta os atlas em `mundo/arte/` e o índice `mundo/pecas.js`. As cores de cada terra são aplicadas no navegador, por `mundo/cena.js`.
 
 ## Artes dos itens
-Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`; os Épicos sem conjunto usam as pinturas originais.
+Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`.
 Para mudar ou criar peças, edite `ferramentas/itens/temas.py` (cores e lista) e `modelar.py` (formas), e rode:
 
 ```
