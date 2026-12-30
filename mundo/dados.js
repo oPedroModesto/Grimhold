@@ -44,7 +44,7 @@ window.MUNDO = [
       { id: 'm_world_boss', marco: 'titan', status: 'feito', titulo: 'Chefe Mundial',
         texto: 'De sexta a domingo, um titã com uma única barra de vida para todos os jogadores. Some o seu dano ao dos outros e receba o prêmio na segunda-feira.' },
       { id: 'm_pets_25d', marco: 'ninho', status: 'depois', titulo: 'Companheiros de batalha',
-        texto: 'Um corvo das cinzas, um lobo espectral ou um pequeno dragão ao lado do seu herói, com bônus leves. Um deles você ganha jogando.' },
+        texto: 'Uma raposinha, um corvo das cinzas, um lobo espectral ou um pequeno dragão ao lado do seu herói, com bônus leves. Um deles você ganha jogando.' },
       { id: 'm_audio_music', marco: 'sino', status: 'depois', titulo: 'Trilha sonora sombria',
         texto: 'Música para explorar e um tema tenso para os chefes, com volume separado para música e efeitos.' },
       { id: 'm_unique_boss_sprites', marco: 'chefes', status: 'depois', titulo: 'Chefes com arte própria',

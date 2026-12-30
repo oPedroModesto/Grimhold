@@ -176,7 +176,10 @@
         peca('portais', x, y);
       },
       titan(x, y) { const r = Math.sin(t * 1.1) * 5; figura('solarius', x + 70, y + 26 + r, 430, 0.62, false, VERDE); c.fillStyle = 'rgba(6,18,18,.85)'; c.fillRect(x - 66, y - 442, 272, 13); c.fillStyle = '#c22f3b'; c.fillRect(x - 63, y - 439, 266, 7); },
-      ninho(x, y) { luzir(x, y - 160, 100, VERDE); peca('ninho', x, y); },
+      ninho(x, y) {
+        luzir(x, y - 160, 100, VERDE); peca('ninho', x, y);
+        [[102, 1.05, 0], [-86, 0.78, 2]].forEach(([d, s, f]) => { sombra(x + d + 8, y + 3, 90 * s); c.save(); c.translate(x + d, y + 4); c.scale(1, 1 + Math.sin(t * 2.2 + f) * 0.012); peca('raposa', 0, 0, s, 0, regiaoEm(x)); c.restore(); });
+      },
       sino(x, y) {
         peca('sino', x, y); c.save(); c.translate(x, y - 192); c.rotate(Math.sin(t * 1.9) * 0.2); peca('sinoso', 0, 100, 1, 0, regiaoEm(x)); c.restore();
         c.strokeStyle = '#ffe3a0'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; c.globalAlpha = (1 - u) * 0.5; c.beginPath(); c.arc(x, y - 130, 70 + u * 90, -0.5, 0.5); c.stroke(); c.beginPath(); c.arc(x, y - 130, 70 + u * 90, Math.PI - 0.5, Math.PI + 0.5); c.stroke(); } c.globalAlpha = 1;
