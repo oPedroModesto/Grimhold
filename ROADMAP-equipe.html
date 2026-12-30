@@ -989,23 +989,41 @@
               tech: ['index.html UI', 'InventorySystem.rollRarity']
             },
             {
-              id: 'm_auth_emails_telemetry',
-              title: 'E-mails Personalizados & Telemetria de Jogadores',
+              id: 'm_telemetry',
+              title: 'Telemetria e Retenção (Dia 1, 7 e 30)',
               icon: '📊',
               status: 'current',
-              effort: 'Baixo (45 min)',
+              effort: 'Médio',
               retention: '🔥🔥 Alto',
               revenue: '💰 Médio',
               highRevenue: false,
-              summary: 'Templates de e-mail em PT-BR no Supabase Auth e tabela leve de eventos para medir DAU, retenção e conversão.',
-              desc: 'Personaliza os e-mails de confirmação e recuperação de senha com a marca Grimhold em português e cria uma tabela enxuta de telemetria (login diário, abertura da loja, checkout iniciado) para você enxergar quantas pessoas jogam por dia e onde travam.',
-              why: 'Sem medir quantos abrem a loja e quantos concluem o PIX, você otimiza no escuro.',
+              summary: 'Tabela leve de eventos para medir jogadores por dia, quem volta no dia 1, 7 e 30 e a conversão da loja.',
+              desc: 'Registra eventos enxutos (login diário, abertura da loja, checkout iniciado) para enxergar quantas pessoas jogam por dia, quantas voltam e onde travam.',
+              why: 'Sem medir quem volta e quantos concluem o PIX, você otimiza no escuro.',
               checklist: [
-                { done: false, text: 'Traduzir templates de e-mail (Confirm Signup / Reset Password) no Supabase Dashboard' },
                 { done: false, text: 'Criar tabela public.analytics_events leve (login, shop_open, checkout_start)' },
+                { done: false, text: 'Registrar os eventos no jogo' },
+                { done: false, text: 'Consulta de retenção no dia 1, 7 e 30' },
                 { done: false, text: 'Consulta SQL pronta para ver DAU, cadastros/dia e funil de conversão' }
               ],
-              tech: ['Supabase Auth Templates', 'public.analytics_events']
+              tech: ['public.analytics_events']
+            },
+            {
+              id: 'm_auth_emails',
+              title: 'E-mails Personalizados em Português',
+              icon: '✉️',
+              status: 'planned',
+              effort: 'Baixo',
+              retention: '🔥 Médio',
+              revenue: '⭐ Indireto',
+              highRevenue: false,
+              summary: 'Templates de e-mail em PT-BR no Supabase Auth, com a marca Grimhold.',
+              desc: 'Personaliza os e-mails de confirmação de cadastro e recuperação de senha com a marca Grimhold em português.',
+              why: 'O e-mail de confirmação é o primeiro contato fora do jogo; em português, passa mais confiança.',
+              checklist: [
+                { done: false, text: 'Traduzir templates de e-mail (Confirm Signup / Reset Password) no Supabase Dashboard' }
+              ],
+              tech: ['Supabase Auth Templates']
             },
             {
               id: 'm_xp_por_zona',

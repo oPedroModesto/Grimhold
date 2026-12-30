@@ -29,8 +29,10 @@ window.MUNDO = [
         texto: 'O jogo ganhou brasão na aba do navegador e um cartão próprio para quando você manda o link aos amigos. Falta conferir o cartão no WhatsApp e no Discord.' },
       { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
         texto: 'O Guia de Drops mostra a chance de cada item por mundo, dificuldade, nível e Sorte. Faltam os termos de uso e a política de privacidade.' },
-      { id: 'm_auth_emails_telemetry', marco: 'corvos', status: 'depois', titulo: 'Correio dos corvos',
-        texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' }
+      { id: 'm_telemetry', marco: 'ampulheta', status: 'agora', titulo: 'Quem volta para a batalha',
+        texto: 'Vamos medir quantos aventureiros voltam depois de 1, 7 e 30 dias, e onde a jornada trava, para melhorar esses pontos.' },
+      { id: 'm_auth_emails', marco: 'corvos', status: 'depois', titulo: 'Correio dos corvos',
+        texto: 'Os e-mails da sua conta em português e com a cara do jogo, da confirmação do cadastro à troca de senha.' }
     ]
   },
   {

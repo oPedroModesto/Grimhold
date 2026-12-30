@@ -151,6 +151,7 @@
         for (let i = 0; i < 6; i++) { const u = (t * 0.35 + i / 6) % 1, a = x - 46 + acaso(i + 4) * 92; c.globalAlpha = Math.sin(u * Math.PI); c.fillStyle = '#fff0b0'; pol(a, y - 116 - u * 90, a + 2, y - 109 - u * 90, a + 7, y - 107 - u * 90, a + 2, y - 105 - u * 90, a, y - 98 - u * 90, a - 2, y - 105 - u * 90, a - 7, y - 107 - u * 90, a - 2, y - 109 - u * 90); c.globalAlpha = 1; }
       },
       armario(x, y) { peca('armario', x, y); luzir(x, y - 120, 120, QUENTE, 0.35); },
+      ampulheta(x, y) { luzir(x, y - 125, 140, QUENTE, 0.5); peca('ampulheta', x, y); },
       brasao(x, y) { luzir(x, y - 150, 170, QUENTE, 0.8); peca('brasao', x, y); },
       pergaminho(x, y) { peca('pergaminho', x, y); },
       corvos(x, y) {
