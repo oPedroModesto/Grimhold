@@ -3183,6 +3183,9 @@
           }
         },
 
+        // O ouro do passe acompanha a loja: cada 1.000 do valor base vale um Baú do Mercador no nível do herói.
+        seasonGold(base) { return Math.max(base, Math.floor(base / 1000 * LootTables.shopPrice('buy_chest'))); },
+
         async claimSeasonReward(tier, track) {
           if (!CloudService.isLoggedIn()) return;
           try {
@@ -3190,7 +3193,8 @@
             if (error) throw error;
             this.entitlements = data.entitlements;
             this.seasonClaims.push({ tier, track });
-            if (data.gold > 0) { playerState.gold += data.gold; playerState.stats.goldEarned += data.gold; }
+            const gold = data.gold > 0 ? this.seasonGold(data.gold) : 0;
+            if (gold > 0) { playerState.gold += gold; playerState.stats.goldEarned += gold; }
             if (data.astral_shards > 0) playerState.prestige.astralShards += data.astral_shards;
             if (data.grant_chest && !PAID_CHESTS_ENABLED) playerState.heldChests = (playerState.heldChests || 0) + 1;
             else if (data.grant_chest) {
@@ -6000,7 +6004,7 @@
             </div>
             ${season ? `<p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${MonetizationSystem.seasonEnded()
               ? `A temporada terminou em <strong>${seasonLastDay}</strong>. O que você conquistou ainda pode ser resgatado.`
-              : `A temporada vai até <strong>${seasonLastDay}</strong> (${seasonDaysLeft === 1 ? 'último dia' : `faltam ${seasonDaysLeft} dias`}). As missões cumpridas contam sozinhas.`}</p>` : ''}
+              : `A temporada vai até <strong>${seasonLastDay}</strong> (${seasonDaysLeft === 1 ? 'último dia' : `faltam ${seasonDaysLeft} dias`}). As missões cumpridas contam sozinhas. O ouro dos prêmios cresce com o nível do herói.`}</p>` : ''}
             ${ent.season_pass_premium
               ? `<span class="badge badge-gold">✅ Trilha Premium ATIVA na Temporada 1!</span>`
               : `<button class="btn-gold btn-sm" data-buy-brl="season_pass_s1">👑 Ativar Trilha Premium (R$ 19,90 — libera todas as 20 recompensas${PAID_CHESTS_ENABLED ? '!' : '; baús ficam guardados'})</button>`}`;
@@ -6012,11 +6016,11 @@
             const unlocked = bpLv >= tier;
             const freeClaimed = MonetizationSystem.seasonClaims.some(c => c.tier === tier && c.track === 'free');
             const premClaimed = MonetizationSystem.seasonClaims.some(c => c.tier === tier && c.track === 'premium');
-            const freeDesc = tier % 5 === 0 ? '💠 25 Cristais + 3🌌' : `🪙 ${250 * tier} Ouro${tier % 2 === 0 ? ' + 1🌌' : ''}`;
+            const freeDesc = tier % 5 === 0 ? '💠 25 Cristais + 3🌌' : `🪙 ${MonetizationSystem.seasonGold(250 * tier).toLocaleString('pt-BR')} Ouro${tier % 2 === 0 ? ' + 1🌌' : ''}`;
             const premDesc = tier === 20 ? '✨ Aura Solarius + 💠 120 + 🎁 Baú Mítico'
               : tier === 10 ? '✨ Aura Astral + 💠 80 + 🎁 Baú Mítico'
               : tier % 4 === 0 ? '💠 45 Cristais + 🎁 Baú Mítico'
-              : `💠 30 Cristais + 🪙 ${450 * tier} + 2🌌`;
+              : `💠 30 Cristais + 🪙 ${MonetizationSystem.seasonGold(450 * tier).toLocaleString('pt-BR')} + 2🌌`;
             const premNote = !PAID_CHESTS_ENABLED && premDesc.includes('Baú') ? ' (🔒 guardado)' : '';
             return `
               <div class="bp-row ${unlocked ? 'unlocked' : ''}">
