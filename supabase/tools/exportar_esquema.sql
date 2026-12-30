@@ -1,7 +1,7 @@
 -- Exporta SÓ a estrutura do schema public (tabelas, funções, políticas e permissões).
 -- Somente leitura: é um único SELECT nos catálogos do Postgres. Não lê linhas de
 -- nenhuma tabela do jogo, então não saem jogadores, pedidos, cupons nem chaves.
--- Uso: Supabase -> SQL Editor -> New query -> colar tudo -> Run -> copiar a célula "ddl".
+-- Uso: Supabase -> SQL Editor -> New query -> colar tudo -> Run -> Export -> CSV.
 WITH
 ns AS (SELECT oid FROM pg_namespace WHERE nspname = 'public'),
 rel AS (
