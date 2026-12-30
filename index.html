@@ -911,7 +911,7 @@
     }
 
     /* CELULAR: menu fixo no pé da tela e botões do tamanho do polegar */
-    @media (max-width: 720px) {
+    @media (max-width: 720px), (max-width: 950px) and (max-height: 500px) {
       .app-shell {
         padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
         gap: 9px;
@@ -938,13 +938,17 @@
       .mode-switch { grid-template-columns: 1fr 1fr; }
       .mode-btn { min-height: 42px; }
       .combat-log { height: 130px; }
-      .stage-pill { font-size: 0.68rem; padding: 2px 8px; }
+      .stage-pill { font-size: 0.62rem; padding: 2px 7px; white-space: nowrap; }
+      .canvas-overlay-top { top: auto; bottom: 6px; } /* no topo cobriria as barras de vida */
+      .in-raid #btn-hunt { display: none; }
       /* Abaixo de 16px o iPhone dá zoom sozinho ao tocar no campo */
       input, select, textarea { font-size: 16px !important; }
       .toast-container { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
       .modal-box { padding: 16px; }
     }
-    @media (hover: none) { button { touch-action: manipulation; } }
+    /* Celular deitado: a arena inteira e os botões de ataque cabem juntos na tela */
+    @media (max-width: 950px) and (max-height: 500px) { .canvas-stage-wrap { max-width: 105vh; margin-inline: auto; } }
+    @media (hover: none) { .key-hint { display: none; } button { touch-action: manipulation; } }
   </style>
 </head>
 <body>
@@ -1045,8 +1049,8 @@
           <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:10px;">
             <button class="btn-primary" id="btn-hunt" style="flex:1;">🧭 Caçar Inimigo [Espaço]</button>
             <button class="btn-danger" id="btn-boss" style="flex:1;">💀 Desafiar Chefe</button>
-            <button class="btn-sm" id="btn-potion-hp">🧪 HP [Q] (<span id="count-hp-pot">0</span>)</button>
-            <button class="btn-sm" id="btn-potion-mp">🔷 MP [E] (<span id="count-mp-pot">0</span>)</button>
+            <button class="btn-sm" id="btn-potion-hp">🧪 HP <span class="key-hint">[Q] </span>(<span id="count-hp-pot">0</span>)</button>
+            <button class="btn-sm" id="btn-potion-mp">🔷 MP <span class="key-hint">[E] </span>(<span id="count-mp-pot">0</span>)</button>
           </div>
 
           <div class="combat-log" id="combat-log"></div>
@@ -5183,8 +5187,14 @@
         drawUnitBar(ctx, x, y, name, cur, max, color, isBoss) {
           const bw = isBoss ? 190 : 152;
           const pct = Math.max(0, Math.min(1, cur / Math.max(1, max)));
-          const safeY = Math.max(46, y);
+          // No celular a arena encolhe para ~1/3: a barra cresce para o texto continuar legível
+          const s = Math.max(1, Math.min(1.8, 620 / (this.canvas.clientWidth || this.w)));
           ctx.save();
+          ctx.font = `700 ${isBoss ? 13 : 12}px "Segoe UI", sans-serif`;
+          const half = Math.max(bw, ctx.measureText(name).width) / 2 * s + 6;
+          const cx = s > 1 ? Math.max(half, Math.min(this.w - half, x)) : x;
+          ctx.translate(cx, Math.max(46, 24 * s, y - 24 * (s - 1))); ctx.scale(s, s);
+          x = 0; const safeY = 0;
           ctx.font = `700 ${isBoss ? 13 : 12}px "Segoe UI", sans-serif`; ctx.textAlign = 'center';
           ctx.lineWidth = 3.5; ctx.strokeStyle = '#04050a'; ctx.strokeText(name, x, safeY - 7);
           ctx.fillStyle = isBoss ? '#fecaca' : '#edf0f7'; ctx.fillText(name, x, safeY - 7);
@@ -5708,6 +5718,7 @@
         state: null, busy: false, unavailable: false, serverOffset: 0, timer: null,
 
         now() { return Date.now() + this.serverOffset; },
+        pointsOf(e) { return Math.min(this.MAX_POINTS, Math.max(0, Math.round((e.startHp - e.currentHp) / e.unit))); },
         isFighting() { return Boolean(CombatEngine.enemy && CombatEngine.enemy.isRaid); },
         isOpen() { return Boolean(this.state && this.state.open && new Date(this.state.boss.ends_at).getTime() > this.now()); },
         attacksLeft() {
@@ -5813,12 +5824,13 @@
           SoundEngine.play('mythic');
           CombatEngine.log(`🌋 ${titan.name} se ergue! Você tem ${this.TURNS} turnos para causar o máximo de dano.`, 'boss');
           UIRenderer.renderAll();
+          document.querySelector('.canvas-stage-wrap').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         },
 
         async finish(reason) {
           const e = CombatEngine.enemy;
           if (!e || !e.isRaid) return;
-          const points = Math.min(this.MAX_POINTS, Math.max(0, Math.round((e.startHp - e.currentHp) / e.unit)));
+          const points = this.pointsOf(e);
           CombatEngine.enemy = null;
           CombatEngine.stopAutoBattle();
           const st = ProgressionSystem.computeStats();
@@ -5895,6 +5907,7 @@
         },
 
         renderControls() {
+          document.getElementById('tab-combat').classList.toggle('in-raid', this.isFighting());
           const left = this.attacksLeft();
           const hunt = document.getElementById('btn-hunt');
           document.getElementById('zone-progress-badge').textContent = this.isOpen() ? `Ataques hoje: ${left}` : 'Adormecido';
@@ -5937,6 +5950,7 @@
               <div class="titan-line"><span>${b.defeated_at ? '🏆 <strong>O Titã caiu!</strong>' : '❤️ Vida do Titã'}</span><span>${n(b.hp)} / ${n(b.max_hp)}</span></div>
               <div class="titan-bar"><div style="width:${pct}%;"></div></div>
               <div class="titan-line" style="color:var(--text-muted);"><span>⏳ Termina em ${this.fmtLeft(b.ends_at)}</span><span>${s.mine ? `Você: ${n(s.mine.points)} pontos (${s.mine.rank}º)` : 'Você ainda não atacou'}</span></div>
+              <button class="btn-primary" data-titan-attack style="width:100%; min-height:44px;" ${this.attacksLeft() <= 0 || this.busy || this.isFighting() ? 'disabled' : ''}>${this.isFighting() ? '🌋 Ataque em andamento' : this.attacksLeft() > 0 ? `🌋 Atacar o Titã (${this.attacksLeft()})` : '🌋 Volte amanhã para atacar'}</button>
               ${b.defeated_at ? '<p style="font-size:0.8rem;">A carcaça ainda queima: seus ataques seguem valendo pontos para o prêmio.</p>' : ''}`
             : `<div class="titan-line"><span>💤 Desperta na sexta-feira, às 18h</span><span>em ${this.fmtLeft(s.next_start)}</span></div>`}
             <p style="font-size:0.78rem; color:var(--text-muted);">A vida é uma só para todos os jogadores. São 3 ataques por dia, de ${this.TURNS} turnos, e o Titã se ajusta ao seu nível: o que conta é a força do seu herói para o nível dele. O prêmio sai na segunda-feira: Ouro e Fragmentos Astrais para quem lutou e, se o Titã cair, um item Raro ou melhor para quem fez 3 ataques e Épico ou melhor para os destaques.</p>
@@ -6036,7 +6050,7 @@
           const diff = GameData.difficulties[playerState.world.difficulty || 'normal'];
           document.getElementById('stage-location-pill').textContent = (e && e.isPvP)
             ? `🏅 Arena PvP — Duelo Ranqueado`
-            : playerState.world.mode === 'titan' ? (e && e.isRaid ? `🌋 Turno ${Math.min(e.maxTurns, CombatEngine.turn + 1)}/${e.maxTurns}` : '🌋 Chefe Mundial')
+            : playerState.world.mode === 'titan' ? (e && e.isRaid ? `🌋 Turno ${Math.min(e.maxTurns, CombatEngine.turn + 1)}/${e.maxTurns} • ${WorldBoss.pointsOf(e).toLocaleString('pt-BR')} pts` : '🌋 Chefe Mundial')
             : isTower ? `🗼 Torre Infinita — Andar ${playerState.world.towerFloor}` : `🗺️ ${curZone.name} • ${diff.icon} ${diff.name}`;
 
           const bossPill = document.getElementById('stage-boss-pill');
@@ -6054,14 +6068,14 @@
           document.getElementById('active-sets-hint').textContent = activeSetText;
 
           const passives = ProgressionSystem.getActivePassives();
-          let html = `<button class="btn-primary" data-act="attack" ${!e ? 'disabled' : ''}>⚔️ [1] Atacar</button>
-                      <button class="btn-gold" data-act="defend" ${!e ? 'disabled' : ''} title="Reduz dano recebido em 65%, recupera +20% MP e contra-ataca!">🛡️ [D] Defender</button>`;
+          let html = `<button class="btn-primary" data-act="attack" ${!e ? 'disabled' : ''}>⚔️ <span class="key-hint">[1] </span>Atacar</button>
+                      <button class="btn-gold" data-act="defend" ${!e ? 'disabled' : ''} title="Reduz dano recebido em 65%, recupera +20% MP e contra-ataca!">🛡️ <span class="key-hint">[D] </span>Defender</button>`;
           cls.skills.forEach((sk, idx) => {
             const locked = playerState.level < sk.unlockLv;
             const cd = CombatEngine.cooldowns[sk.id] || 0;
             const mpCost = passives.has('arcane') ? Math.max(1, Math.floor(sk.mp * 0.8)) : sk.mp;
             const disabled = !e || locked || cd > 0 || playerState.currentMp < mpCost;
-            const label = locked ? `🔒 Nv.${sk.unlockLv}` : cd > 0 ? `${sk.icon} (${cd}t)` : `${sk.icon} [${idx + 2}] ${sk.name} (${mpCost}MP)`;
+            const label = locked ? `🔒 Nv.${sk.unlockLv}` : cd > 0 ? `${sk.icon} (${cd}t)` : `${sk.icon} <span class="key-hint">[${idx + 2}] </span>${sk.name} (${mpCost}MP)`;
             html += `<button class="btn-arcane" data-act="skill" data-skill="${sk.id}" ${disabled ? 'disabled' : ''} title="${sk.desc}">${label}</button>`;
           });
           document.getElementById('combat-controls').innerHTML = html;
@@ -6085,6 +6099,7 @@
             b.classList.toggle('btn-mythic', active && b.dataset.diff === 'inferno');
           });
 
+          if (playerState.world.mode !== 'titan') document.getElementById('tab-combat').classList.remove('in-raid');
           if (playerState.world.mode === 'titan') {
             WorldBoss.renderControls();
           } else if (isTower) {
@@ -7502,6 +7517,7 @@
         document.getElementById('mode-titan').addEventListener('click', () => WorldMap.setSubView('titan'));
         document.getElementById('titan-details').addEventListener('click', e => {
           if (e.target.closest('[data-titan-claim]')) WorldBoss.claim();
+          else if (e.target.closest('[data-titan-attack]')) WorldBoss.attack();
           else if (e.target.closest('[data-titan-refresh]')) WorldBoss.refresh();
         });
         document.getElementById('mode-bestiary').addEventListener('click', () => WorldMap.setSubView('bestiary'));
