@@ -1045,12 +1045,13 @@
               revenue: '💰💰💰 Alto',
               highRevenue: true,
               summary: 'Chefe Mundial com barra de HP compartilhada entre TODOS os jogadores online, premiando por dano causado e participação.',
-              desc: 'Todo fim de semana surge um Titã Global (ex.: 50.000.000 HP) armazenado no Supabase. Cada jogador faz até 3 ataques diários (ou compra ingressos extras com Cristais) somando dano à barra global. Ao cair, todos recebem recompensas escaladas pelo ranking de dano!',
+              desc: 'Todo fim de semana surge um Titã Global com a vida guardada no Supabase, proporcional às contas ativas na semana. Cada conta faz até 3 ataques diários somando dano à barra global. Ao cair, todos recebem recompensas escaladas pelo ranking de dano!',
               why: 'Cria senso de evento vivo, pico de acessos no fim de semana e motivo real para melhorar a build e o DPS.',
               checklist: [
-                { done: false, text: 'Tabelas public.world_bosses e public.world_boss_hits no Supabase' },
-                { done: false, text: 'RPC atômica attack_world_boss com validação de dano e limite diário' },
-                { done: false, text: 'Barra de HP global ao vivo + Ranking de Dano + Entrega de recompensas' }
+                { done: true, text: 'Tabelas world_bosses, world_boss_hits e world_boss_claims (migração 20261230_chefe_mundial.sql)' },
+                { done: true, text: 'Funções no servidor com limite de 3 ataques por dia e teto de pontos por ataque' },
+                { done: true, text: 'Barra de vida global, placar de dano e prêmio na segunda-feira' },
+                { done: false, text: 'Aplicar a migração no Supabase e publicar o site' }
               ],
               tech: ['PostgreSQL RPC', 'index.html Arena 2.5D', 'Supabase Realtime']
             },
@@ -1242,9 +1243,10 @@
               desc: 'Adiciona manifest.json, ícones adaptativos, Service Worker com cache inteligente das imagens 2.5D (carregamento instantâneo no 4G!) e ajustes finos de ergonomia mobile para jogar com uma mão.',
               why: 'Mais de 65% dos jogadores de browser RPG no Brasil acessam pelo celular; ter o ícone na tela inicial dobra o retorno diário.',
               checklist: [
-                { done: false, text: 'Criar manifest.json e ícones PWA (192x192 e 512x512)' },
-                { done: false, text: 'Service Worker com cache stale-while-revalidate para assets/' },
-                { done: false, text: 'Barra de navegação mobile fixa e botões de combate maiores em telas pequenas' }
+                { done: true, text: 'Criar manifest.webmanifest e ícones PWA (192x192 e 512x512)' },
+                { done: true, text: 'Service Worker com cache stale-while-revalidate para assets/' },
+                { done: true, text: 'Barra de navegação mobile fixa e botões de combate maiores em telas pequenas' },
+                { done: false, text: 'Publicar o site e testar a instalação em um Android e um iPhone de verdade' }
               ],
               tech: ['manifest.json', 'sw.js', 'CSS Responsive']
             },

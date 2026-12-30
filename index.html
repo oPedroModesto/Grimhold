@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Grimhold: Crônicas da Cinza — Edição 2.5D Cinematográfica</title>
   <meta name="description" content="Escolha seu herói, enfrente chefes sombrios e forje equipamentos lendários em um RPG dark fantasy 2.5D que roda direto no navegador." />
   <link rel="canonical" href="https://grimhold.modesto.pro/" />
@@ -14,6 +14,13 @@
   <link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64" />
   <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <!-- App instalável -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Grimhold" />
 
   <!-- Cartão de compartilhamento (WhatsApp, Discord, X). As URLs precisam ser absolutas. -->
   <meta property="og:type" content="website" />
@@ -299,7 +306,7 @@
     .log-mythic { border-color: var(--mythic); color: #fbcfe8; font-weight: 700; background: rgba(255, 77, 141, 0.1); padding: 3px 7px; border-radius: 4px; }
 
     /* MAPA, TORRE & BESTIÁRIO */
-    .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px; }
+    .mode-switch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 11px; }
     .mode-btn { padding: 7px 6px; font-size: 0.78rem; }
     .mode-btn.active { border-color: var(--gold); background: #232a42; color: var(--gold); }
 
@@ -410,6 +417,42 @@
     .ward-piece { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; background: #080a10; }
     .ward-piece img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ward-piece.empty { display: grid; place-items: center; font-size: 1.4rem; opacity: 0.32; border-style: dashed; }
+    .ward-piece.missing img { filter: grayscale(0.7) brightness(0.72); }
+    .ward-piece.owned { border-color: var(--gold); }
+    [data-view] { cursor: pointer; }
+    .item-icon-box[data-view]:hover, .ward-piece[data-view]:hover { box-shadow: 0 0 14px rgba(240, 194, 84, 0.45); }
+    .item-icon-box[data-view]:focus-visible, .ward-piece[data-view]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* VISUALIZADOR DE ITEM */
+    .viewer-box { max-width: 860px; }
+    .viewer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .viewer-stage { perspective: 900px; touch-action: pan-y; cursor: grab; }
+    .viewer-art {
+      position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #080a10;
+      border: 2px solid var(--glow); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7), 0 0 34px color-mix(in srgb, var(--glow) 38%, transparent);
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.18s ease-out;
+    }
+    .viewer-art img { width: 100%; height: 100%; object-fit: cover; display: block; transform: translate(var(--px, 0), var(--py, 0)) scale(1.06); transition: transform 0.18s ease-out; -webkit-user-drag: none; user-select: none; }
+    .viewer-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle at var(--lx, 30%) var(--ly, 12%), rgba(255, 255, 255, 0.2), transparent 46%); }
+    .viewer-art.enter { animation: viewer-in 0.45s ease-out; }
+    @keyframes viewer-in { from { opacity: 0; transform: rotateY(-28deg) scale(0.9); } }
+    .viewer-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: 0.82rem; }
+    .viewer-info h2 { font-size: 1.25rem; line-height: 1.2; }
+    .viewer-stats { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; }
+    .viewer-stats span:nth-child(3n+2) { font-weight: 700; text-align: right; }
+    .viewer-stats span:nth-child(3n) { text-align: right; min-width: 44px; }
+    .viewer-set { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .viewer-set .ward-pieces { grid-template-columns: repeat(6, 1fr); }
+    .viewer-bonus { color: var(--text-muted); }
+    .viewer-bonus.on { color: var(--gold); }
+    .toast.loot { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; pointer-events: auto; }
+    .toast.loot img { width: 52px; height: 52px; border-radius: 8px; border: 2px solid var(--glow); object-fit: cover; }
+    .toast.loot small { display: block; opacity: 0.75; font-weight: 400; }
+    @media (max-width: 640px) {
+      .viewer { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .viewer-stage { max-width: 300px; width: 100%; margin: 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .viewer-art, .viewer-art img { transition: none; animation: none !important; } }
     .ward-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--text-muted); margin-top: auto; }
     .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 5px; font-weight: 700; font-size: 0.86rem; }
@@ -511,6 +554,17 @@
       flex-direction: column;
       gap: 5px;
     }
+
+    /* CHEFE MUNDIAL */
+    .titan-head { position: relative; width: 100%; height: 190px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-gold); background: radial-gradient(ellipse at 50% 85%, rgba(239, 68, 68, 0.38), transparent 62%), linear-gradient(180deg, #0a0b13, #1c0c0c); }
+    .titan-head img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .titan-head.asleep img { filter: brightness(0.32) saturate(0.4) !important; }
+    .titan-bar { width: 100%; height: 20px; border-radius: 99px; overflow: hidden; background: #090b12; border: 1px solid #5b1f1f; }
+    .titan-bar div { height: 100%; background: linear-gradient(90deg, #7f1d1d, #ef4444); transition: width 0.5s ease; }
+    .titan-line { display: flex; justify-content: space-between; gap: 8px; width: 100%; font-size: 0.8rem; }
+    .titan-rank { width: 100%; display: grid; gap: 4px; font-size: 0.8rem; }
+    .titan-rank .titan-line { padding: 4px 8px; border-radius: 6px; background: var(--bg-card); }
+    .titan-rank .me { border: 1px solid var(--gold); }
 
     /* MODAIS & TOAST */
     .modal-backdrop {
@@ -840,6 +894,60 @@
     .legal-body ul { margin: 0 0 8px 18px; }
     .legal-missing { background: rgba(251, 146, 60, 0.2); color: #fdba74; border-radius: 4px; padding: 0 4px; font-weight: 700; }
 
+    /* GUIA DE DROPS (#guia) */
+    .guide { position: fixed; inset: 0; z-index: 1050; display: none; overflow-y: auto; overscroll-behavior: contain; background: radial-gradient(ellipse at 50% -10%, #2a1720, transparent 55%), var(--bg-deep); }
+    .guide.open { display: block; }
+    .guide-in { max-width: 1180px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    .guide-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .guide h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--gold); line-height: 1.1; }
+    .guide h2 { font-size: 1.2rem; color: var(--gold); margin: 34px 0 4px; }
+    .guide h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .guide p { font-size: 0.9rem; line-height: 1.5; color: #b9c1d6; max-width: 72ch; }
+    .guide button { min-height: 44px; }
+    .guide-sim { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 16px; padding: 16px; background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: var(--radius); }
+    .guide-sim .full { grid-column: 1 / -1; }
+    .guide-name { display: block; font-size: 0.82rem; color: #b9c1d6; margin-bottom: 6px; }
+    .guide-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .guide-range { display: flex; align-items: center; gap: 12px; }
+    .guide-range input[type="range"] { flex: 1; min-width: 0; height: 44px; accent-color: var(--gold); }
+    .guide-range input[type="number"] { width: 84px; min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid #2b3550; background: #080b13; color: var(--text-main); font: inherit; font-size: 1rem; text-align: center; }
+    .guide-hint { font-size: 0.78rem; color: var(--text-muted); }
+    .guide-live { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.8rem; line-height: 1.3; color: #b9c1d6; }
+    .guide-live strong { display: block; font-size: clamp(1.25rem, 3vw, 1.7rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .guide-hero { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 28px; padding: 14px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: radial-gradient(circle at 110px 60%, color-mix(in srgb, var(--glow) 32%, transparent), transparent 260px), var(--bg-panel); }
+    .guide-hero img { width: 100%; height: 170px; object-fit: contain; filter: drop-shadow(0 10px 14px #000a); }
+    .guide-hero h2 { margin: 0 0 6px; font-size: 1.5rem; }
+    .guide-worlds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .guide-world { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; font-size: 0.8rem; line-height: 1.2; text-align: center; }
+    .guide-world img { width: 100%; height: 74px; object-fit: contain; }
+    .guide-world small { margin-top: auto; font-weight: 400; color: #b9c1d6; }
+    .guide-world .mine { color: #86efac; }
+    .guide-world[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(180deg, #4a3413, #1d1609); }
+    .guide-scroll { overflow-x: auto; margin-top: 10px; }
+    .guide table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .guide th, .guide td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    .guide th { font-weight: 600; font-size: 0.82rem; color: #b9c1d6; }
+    .guide th:first-child, .guide td:first-child { text-align: left; }
+    .guide td small { display: block; font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+    .guide tr.now { background: rgba(240, 194, 84, 0.12); }
+    .guide-item { display: flex; align-items: center; gap: 10px; }
+    .guide-item img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; }
+    .guide-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 12px; }
+    .guide ul { margin: 8px 0 0 18px; font-size: 0.9rem; line-height: 1.6; color: #b9c1d6; max-width: 76ch; }
+    @media (min-width: 721px) { .guide table { table-layout: fixed; } .guide th:first-child { width: 30%; } }
+    @media (max-width: 900px) { .guide-worlds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 720px) {
+      .guide-sim, .guide-pair { grid-template-columns: minmax(0, 1fr); }
+      .guide th, .guide td { padding: 8px 5px; }
+      .guide table { font-size: 0.86rem; }
+      .guide td small { font-size: 0.72rem; }
+      .guide-live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-hero { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 12px; background: var(--bg-panel); }
+      .guide-hero img { height: 104px; }
+      .guide-shop th, .guide-shop td { padding: 8px 3px; font-size: 0.76rem; }
+      .guide-shop td small { font-size: 0.66rem; }
+    }
+
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     @media (max-width: 940px) {
@@ -849,6 +957,42 @@
       .rank-row { grid-template-columns: 34px 38px 1fr auto; }
       .rank-row .rank-metric { display: none; }
     }
+
+    /* CELULAR: menu fixo no pé da tela e botões do tamanho do polegar */
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+        gap: 9px;
+      }
+      .app-shell > * { min-width: 0; }
+      .hud-header { grid-template-columns: 52px 1fr; gap: 8px 10px; padding: 10px; }
+      .hud-portrait-wrap { width: 52px; height: 52px; }
+      .hud-bars, .hud-resources { grid-column: 1 / -1; }
+      .hud-top-actions { flex-wrap: wrap; }
+      .panel { padding: 10px; }
+      .panel, .grid-2 > *, .grid-2-eq > * { min-width: 0; }
+      .nav-tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+        border-radius: 0; border-width: 1px 0 0; box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.6);
+        padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+      }
+      .nav-tabs::-webkit-scrollbar { display: none; }
+      .nav-tab { flex: 0 0 auto; min-height: 48px; padding: 8px 13px; font-size: 0.8rem; white-space: nowrap; }
+      .kbd-hint span:first-child { display: none; }
+      .combat-actions { grid-template-columns: 1fr 1fr; }
+      .combat-actions button, #btn-hunt, #btn-boss, #btn-potion-hp, #btn-potion-mp { min-height: 48px; }
+      .btn-sm { min-height: 38px; }
+      .mode-switch { grid-template-columns: 1fr 1fr; }
+      .mode-btn { min-height: 42px; }
+      .combat-log { height: 130px; }
+      .stage-pill { font-size: 0.68rem; padding: 2px 8px; }
+      /* Abaixo de 16px o iPhone dá zoom sozinho ao tocar no campo */
+      input, select, textarea { font-size: 16px !important; }
+      .toast-container { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .modal-box { padding: 16px; }
+    }
+    @media (hover: none) { button { touch-action: manipulation; } }
   </style>
 </head>
 <body>
@@ -897,6 +1041,7 @@
         <div class="hud-top-actions">
           <button class="btn-sm btn-arcane" id="btn-cloud-auth">☁️ Entrar / Conta</button>
           <button class="btn-sm btn-gold" id="btn-chars">👥 Personagens</button>
+          <button class="btn-sm btn-success" id="btn-install" style="display:none;">📲 Instalar</button>
           <button class="btn-sm" id="btn-sound">🔊 Som: ON</button>
           <span class="save-indicator" id="hud-save-status">Pronto</span>
         </div>
@@ -964,6 +1109,7 @@
           <div class="mode-switch">
             <button class="mode-btn active" id="mode-world">🌍 Zonas (7)</button>
             <button class="mode-btn" id="mode-tower">🗼 Torre ∞</button>
+            <button class="mode-btn" id="mode-titan">🌋 Titã<span class="tab-dot" id="dot-titan" style="display:none;"></span></button>
             <button class="mode-btn" id="mode-bestiary">📖 Bestiário</button>
           </div>
 
@@ -979,6 +1125,10 @@
 
           <div id="tower-panel-view" style="display:none;">
             <div class="item-card" id="tower-details" style="flex-direction:column;"></div>
+          </div>
+
+          <div id="titan-panel-view" style="display:none;">
+            <div class="item-card" id="titan-details" style="flex-direction:column;"></div>
           </div>
 
           <div id="bestiary-panel-view" style="display:none;">
@@ -1244,7 +1394,7 @@
       </div>
     </section>
 
-    <footer class="legal-links" aria-label="Páginas legais"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></footer>
+    <footer class="legal-links" aria-label="Páginas legais"><a href="#guia">Guia de drops</a><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></footer>
   </div>
 
   <!-- MODAL: CONTA & LOGIN (OBRIGATÓRIO) -->
@@ -1299,7 +1449,7 @@
         <button type="button" class="btn-gold auth-submit-btn" id="btn-auth-submit">Entrar em Grimhold</button>
         <div class="auth-footer-note">Sua conta guarda até 6 heróis na nuvem e libera o Ranking Global PvP.</div>
       </div>
-      <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
+      <div class="legal-links"><a href="#guia">Guia de drops</a><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
     </div>
   </div>
 
@@ -1354,6 +1504,18 @@
         <button class="btn-sm" id="btn-close-wardrobe">✕ Fechar</button>
       </div>
       <div id="wardrobe-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISUALIZADOR DE ITEM -->
+  <div class="modal-backdrop" id="modal-viewer" role="dialog" aria-modal="true" aria-label="Detalhes do item">
+    <div class="modal-box viewer-box">
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px;">
+        <button class="btn-sm" id="btn-viewer-prev" aria-label="Peça anterior">◀</button>
+        <button class="btn-sm" id="btn-viewer-next" aria-label="Próxima peça">▶</button>
+        <button class="btn-sm" id="btn-close-viewer">✕ Fechar</button>
+      </div>
+      <div class="viewer" id="viewer-content"></div>
     </div>
   </div>
 
@@ -1413,7 +1575,21 @@
           <button type="button" class="btn-success" id="btn-check-card" style="width:100%;">🔄 Já Finalizei (Verificar Crédito)</button>
         </div>
       </div>
-      <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
+      <div class="legal-links"><a href="#guia">Guia de drops</a><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALAR NO IPHONE/IPAD -->
+  <div class="modal-backdrop" id="modal-install" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-box">
+      <h2 id="install-title" style="color:var(--gold); margin-bottom:10px;">📲 Grimhold na tela inicial</h2>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">No iPhone e no iPad, a instalação é feita pelo menu do navegador:</p>
+      <ol style="font-size:0.92rem; line-height:1.7; padding-left:22px; margin-bottom:14px;">
+        <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
+        <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Abra o Grimhold pelo novo ícone e entre na sua conta.</li>
+      </ol>
+      <button class="btn-gold" id="btn-close-install" style="width:100%;">Entendi</button>
     </div>
   </div>
 
@@ -1439,6 +1615,43 @@
       <span class="odds-label">Simular outra situação (não muda o seu jogo)</span>
       <div class="odds-sim" id="odds-sim"></div>
       <div id="odds-results"></div>
+    </div>
+  </div>
+
+  <!-- GUIA DE DROPS (abre por #guia, com ou sem login) -->
+  <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="guide-in">
+      <div class="guide-top">
+        <h1 id="guide-title">Guia de drops</h1>
+        <button id="btn-close-guide">✕ Fechar</button>
+      </div>
+      <p style="margin-top:6px;">Monte a situação do seu herói e veja a chance de cada item em cada mundo. Mexer aqui não muda o seu jogo.</p>
+
+      <div class="guide-sim">
+        <div>
+          <span class="guide-name">Classe</span>
+          <div class="guide-seg" id="guide-class"></div>
+        </div>
+        <div>
+          <span class="guide-name">Dificuldade</span>
+          <div class="guide-seg" id="guide-diff"></div>
+        </div>
+        <div>
+          <label class="guide-name" for="guide-level">Nível do herói</label>
+          <div class="guide-range"><input type="range" id="guide-level-range" min="1" step="1" aria-label="Nível do herói" /><input type="number" id="guide-level" min="1" step="1" inputmode="numeric" /></div>
+        </div>
+        <div>
+          <label class="guide-name" for="guide-luck">Sorte total (a que aparece nos seus atributos)</label>
+          <div class="guide-range"><input type="range" id="guide-luck-range" min="0" max="800" step="1" aria-label="Sorte total" /><input type="number" id="guide-luck" min="0" max="9999" step="1" inputmode="numeric" /></div>
+          <span class="guide-hint" id="guide-luck-hint"></span>
+        </div>
+        <div class="guide-seg full" id="guide-extra"></div>
+        <div class="guide-live full" id="guide-live" aria-live="polite"></div>
+      </div>
+
+      <h2>Escolha o mundo</h2>
+      <div class="guide-worlds" id="guide-worlds"></div>
+      <div id="guide-results"></div>
     </div>
   </div>
 
@@ -1970,6 +2183,10 @@
 
         getEnemySprite25D(e, state = 'idle') {
           if (e.isPvP) return { ...this.getHeroSprite25D(e.classId, state), filter: 'contrast(1.06)', height: 245, mirror: true };
+          if (e.isRaid) {
+            const k = 'm_' + e.sprite;
+            return { key: k, img: this.sprites25d[k] || this.sprites25d.mon_golem_idle || null, filter: 'none', height: 305, mirror: false };
+          }
           // Pose de ataque dedicada para Fenrir / Feras
           if (state === 'attack' && e.model === 'beast' && this.sprites25d.mon_fenrir_attack) {
             const flt = e.id === 'ice_wolf' ? 'hue-rotate(190deg) saturate(1.3)' : 'none';
@@ -2621,7 +2838,7 @@
           try {
             const { data, error } = await this.client.rpc('get_global_leaderboard_v2', { p_limit: 50 });
             if (error) throw error;
-            this.leaderboardCache = (data || []).map(r => ({
+            this.leaderboardCache = (data || []).map(r => cleanRankEntry({
               id: r.id,
               userId: r.user_id,
               slotId: r.slot_id,
@@ -2721,18 +2938,18 @@
 
           if (summary && loggedIn) {
             summary.innerHTML = `
-              <div style="font-weight:700; font-size:0.98rem; color:var(--gold);">👤 ${displayName}</div>
-              <div style="font-size:0.82rem; color:var(--text-muted);">${this.user.email}</div>
+              <div style="font-weight:700; font-size:0.98rem; color:var(--gold);">👤 ${escapeHtml(displayName)}</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(this.user.email)}</div>
               <div style="font-size:0.76rem; color:#86efac; margin-top:4px;">☁️ Progresso sincronizado na nuvem${this.lastSyncAt ? ' • ' + this.lastSyncAt.toLocaleTimeString('pt-BR') : ''}</div>
-              ${this.lastError ? `<div style="font-size:0.76rem; color:#fca5a5;">⚠️ ${this.lastError}</div>` : ''}`;
+              ${this.lastError ? `<div style="font-size:0.76rem; color:#fca5a5;">⚠️ ${escapeHtml(this.lastError)}</div>` : ''}`;
           }
 
           if (settingsBox) {
             settingsBox.innerHTML = loggedIn
               ? `<div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                   <div>
-                    <div style="font-weight:700; color:#86efac;">☁️ Conta Conectada • ${displayName}</div>
-                    <div style="font-size:0.76rem; color:var(--text-muted);">${this.user.email} • ${this.lastSyncAt ? 'Sincronizado às ' + this.lastSyncAt.toLocaleTimeString('pt-BR') : 'Pronto'}${this.lastError ? ' • ⚠️ ' + this.lastError : ''}</div>
+                    <div style="font-weight:700; color:#86efac;">☁️ Conta Conectada • ${escapeHtml(displayName)}</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(this.user.email)} • ${this.lastSyncAt ? 'Sincronizado às ' + this.lastSyncAt.toLocaleTimeString('pt-BR') : 'Pronto'}${this.lastError ? ' • ⚠️ ' + escapeHtml(this.lastError) : ''}</div>
                   </div>
                   <div style="display:flex; gap:6px;">
                     <button class="btn-sm btn-gold" id="btn-settings-sync">🔄 Sincronizar</button>
@@ -2935,6 +3152,7 @@
 
         async loadAll() {
           if (!CloudService.isLoggedIn()) return;
+          WorldBoss.refresh();
           try {
             const [stateRes, prodRes, ordRes] = await Promise.all([
               CloudService.client.rpc('get_my_monetization_state'),
@@ -3399,7 +3617,7 @@
               <div style="display:flex; align-items:center; gap:10px;">
                 <img src="${AssetManager.getHeroSrc(ch.classId)}" onerror="this.onerror=null;this.src='${fb}'" style="width:46px; height:46px; border-radius:8px; border:1px solid var(--border-gold); object-fit:cover;" />
                 <div>
-                  <div style="font-weight:700;">${ch.name} ${active ? '<span class="badge badge-gold">ATIVO</span>' : ''}</div>
+                  <div style="font-weight:700;">${escapeHtml(ch.name)} ${active ? '<span class="badge badge-gold">ATIVO</span>' : ''}</div>
                   <div style="font-size:0.75rem; color:var(--text-muted);">${cls.icon} ${cls.name} Nv.${ch.level} • ${diff.icon} ${diff.name} • 🗼 Torre ${ch.world?.maxTowerFloor || 0}</div>
                 </div>
               </div>
@@ -3412,6 +3630,25 @@
           document.getElementById('modal-chars').classList.add('open');
         }
       };
+
+      // Nomes, e-mails e cartões vêm de outras pessoas: passe por aqui antes de colocar em innerHTML.
+      function escapeHtml(s) { return String(s ?? '').replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';'); }
+      // Tira os caracteres de HTML de todos os textos de um save ou cartão importado.
+      function stripHtmlDeep(v) {
+        if (typeof v === 'string') return v.replace(/[<>"`]/g, '');
+        if (Array.isArray(v)) return v.map(stripHtmlDeep);
+        if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [stripHtmlDeep(k), stripHtmlDeep(x)]));
+        return v;
+      }
+      // Entrada de ranking com os tipos certos, venha ela do servidor ou de um cartão de amigo.
+      function cleanRankEntry(e) {
+        const int = (v, min) => Math.max(min, Math.floor(Number(v)) || 0);
+        const rar = v => (Object.hasOwn(GameData.rarities, v) ? v : 'common');
+        return { ...e, id: String(e.id), name: String(e.name || 'Herói').slice(0, 40), guild: String(e.guild || 'Grimhold').slice(0, 40),
+          classId: Object.hasOwn(GameData.classes, e.classId) ? e.classId : 'warrior',
+          lv: int(e.lv, 1), elo: int(e.elo, 0), power: int(e.power, 1), tower: int(e.tower, 0), rebirths: int(e.rebirths, 0),
+          rar: rar(e.rar), armRar: rar(e.armRar) };
+      }
 
       function getTodayKey() {
         const d = new Date();
@@ -3566,7 +3803,7 @@
         decodeB64(str) {
           const bin = atob(str.trim());
           const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-          return JSON.parse(new TextDecoder().decode(bytes));
+          return stripHtmlDeep(JSON.parse(new TextDecoder().decode(bytes)));
         },
 
         checkDailyReset() {
@@ -3630,7 +3867,7 @@
           return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6) };
         },
         enemyBand(e) {
-          if (!e || e.isPvP) return null;
+          if (!e || e.isPvP || e.isRaid) return null;
           return e.isTower ? this.towerBand(e.floor) : this.zoneBand(e.zoneId);
         },
         // O Chefe da zona é o desafio de fim de faixa: seu nível é quase o da próxima zona.
@@ -3956,6 +4193,14 @@
         }
       };
 
+      // Nome de cada tipo de item: usado no sorteio e no Guia de drops.
+      const SUBTYPE_NAMES = {
+        sword: 'Espada', axe: 'Machado', staff: 'Cajado', dagger: 'Adaga', scythe: 'Foice',
+        plate: 'Couraça', robe: 'Manto', leather: 'Armadura',
+        helm: 'Elmo', crown: 'Coroa', hood: 'Capuz',
+        greaves: 'Grevas', treads: 'Botas', signet: 'Anel', pendant: 'Amuleto'
+      };
+
       const InventorySystem = {
         uid() { return 'it_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); },
 
@@ -4012,12 +4257,6 @@
           const subtypes = GameData.slots[slotId].subtypes;
           let subtype = subtypes[Math.floor(Math.random() * subtypes.length)];
 
-          const subtypeNames = {
-            sword: 'Espada', axe: 'Machado', staff: 'Cajado', dagger: 'Adaga', scythe: 'Foice',
-            plate: 'Couraça', robe: 'Manto', leather: 'Armadura',
-            helm: 'Elmo', crown: 'Coroa', hood: 'Capuz',
-            greaves: 'Grevas', treads: 'Botas', signet: 'Anel', pendant: 'Amuleto'
-          };
           const prefixes = {
             common: ['Gasto', 'Simples', 'Enferrujado'],
             uncommon: ['Reforçado', 'Temperado', 'Sombrio'],
@@ -4027,7 +4266,7 @@
             mythic: ['dos Deuses Caídos', 'do Vazio Absoluto', 'Transcendente']
           };
 
-          let name = `${subtypeNames[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
+          let name = `${SUBTYPE_NAMES[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
           const mainStat = GameData.slots[slotId].mainStat;
           const baseScale = mainStat === 'maxHp' ? 14.5 : mainStat === 'maxMp' ? 8.0 : mainStat === 'crit' ? 0.8 : mainStat === 'spd' ? 1.25 : 2.55;
           const mainVal = Math.max(2, Math.floor((baseScale * (1 + level * 0.46)) * rarity.mult));
@@ -4380,6 +4619,18 @@
         isOpen(idx) { return Boolean(playerState.wardrobe[idx]) && idx < this.maxSpaces(); },
         count(space) { return Object.values(space.items).filter(Boolean).length; },
 
+        // As 8 peças do conjunto: 3 armas (uma por classe) e as outras 5 partes
+        setPieces(setId) {
+          const set = GameData.sets[setId];
+          const piece = (slot, [subtype, name], classId = null) => ({ slot, subtype, name, classId, key: `${subtype}_${setId}` });
+          return [...Object.entries(set.weapon).map(([cls, p]) => piece('weapon', p, cls)), ...Object.entries(set.pieces).map(([sl, p]) => piece(sl, p))];
+        },
+        // Tudo o que o herói tem: vestido, na mochila e no Armário
+        allItems() {
+          return [...Object.values(playerState.equipment), ...playerState.inventory, ...playerState.wardrobe.flatMap(sp => Object.values(sp.items))].filter(Boolean);
+        },
+        ownedPieces() { return new Set(playerState ? this.allItems().filter(it => it.setId).map(it => `${it.subtype}_${it.setId}`) : []); },
+
         setCounts(items) {
           const counts = {};
           Object.values(items).forEach(it => { if (it && it.setId) counts[it.setId] = (counts[it.setId] || 0) + 1; });
@@ -4462,7 +4713,6 @@
             const b = e.target.closest('button');
             if (!b) return;
             if (b.dataset.wardSwap) this.swap(Number(b.dataset.wardSwap));
-            else if (b.dataset.wardTake) { const [idx, slot] = b.dataset.wardTake.split(':'); this.takeOut(Number(idx), slot); }
             else if (b.dataset.wardBuy) MonetizationSystem.buyCrystalItem('qol_wardrobe_slot');
           });
           document.getElementById('wardrobe-grid').addEventListener('change', e => {
@@ -4473,7 +4723,170 @@
             if (b) this.store(b.dataset.uid, Number(b.dataset.storeIn));
             else if (e.target.closest('#btn-close-wardrobe') || e.target.id === 'modal-wardrobe') this.closeModal();
           });
-          UIRenderer.renderSetCatalog();
+        }
+      };
+
+      /* =======================================================================
+         VISUALIZADOR DE ITEM — ARTE GRANDE QUE GIRA COM O TOQUE, COMPARAÇÃO E PROGRESSO DO CONJUNTO
+         ======================================================================= */
+      const ItemViewer = {
+        list: [], index: 0, lastFocus: null,
+
+        isOpen() { return document.getElementById('modal-viewer').classList.contains('open'); },
+
+        // Onde o item está: vestido, mochila ou um espaço do Armário
+        locate(uid) {
+          const slot = Object.keys(playerState.equipment).find(sl => playerState.equipment[sl] && playerState.equipment[sl].uid === uid);
+          if (slot) return { item: playerState.equipment[slot], place: 'equipped', group: Object.values(playerState.equipment) };
+          const bag = playerState.inventory.find(it => it.uid === uid);
+          if (bag) return { item: bag, place: 'bag', group: playerState.inventory };
+          for (const [idx, space] of playerState.wardrobe.entries()) {
+            const item = Object.values(space.items).find(it => it && it.uid === uid);
+            if (item) return { item, place: 'wardrobe', idx, group: Object.values(space.items) };
+          }
+          return null;
+        },
+
+        // ref: "item:<uid>" ou "set:<conjunto>:<número da peça>"
+        open(ref) {
+          if (!playerState) return;
+          const [kind, id] = ref.split(':');
+          if (kind === 'set') this.list = WardrobeSystem.setPieces(id).map((p, i) => `set:${id}:${i}`);
+          else {
+            const found = this.locate(ref.slice(5));
+            if (!found) return;
+            this.list = found.group.filter(Boolean).map(it => `item:${it.uid}`);
+          }
+          this.index = Math.max(0, this.list.indexOf(ref));
+          if (!this.isOpen()) this.lastFocus = document.activeElement;
+          document.getElementById('modal-viewer').classList.add('open');
+          document.querySelectorAll('.toast.loot').forEach(t => t.remove());
+          SoundEngine.play('ui');
+          this.render();
+          document.getElementById('btn-close-viewer').focus();
+        },
+        close() {
+          document.getElementById('modal-viewer').classList.remove('open');
+          if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus();
+        },
+        step(dir) {
+          if (this.list.length < 2) return;
+          this.index = (this.index + dir + this.list.length) % this.list.length;
+          this.render();
+        },
+
+        statsHtml(item, place) {
+          const labels = { atk: '⚔️ Ataque', def: '🛡️ Defesa', maxHp: '❤️ HP', maxMp: '💧 MP', spd: '💨 Velocidade', crit: '💥 Crítico %', luck: '🍀 Sorte' };
+          const worn = place === 'equipped' ? null : playerState.equipment[item.slot];
+          const mine = InventorySystem.getItemEffectiveStats(item), other = worn ? InventorySystem.getItemEffectiveStats(worn) : {};
+          const num = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR');
+          const delta = d => place === 'equipped' ? '' : d > 0 ? `<b class="delta-pos">▲ ${num(d)}</b>` : d < 0 ? `<b class="delta-neg">▼ ${num(-d)}</b>` : '=';
+          const row = (label, a, b) => `<span>${label}</span><span>${num(a)}</span><span>${delta(a - b)}</span>`;
+          const keys = Object.keys(labels).filter(k => mine[k] || other[k]);
+          return `<div class="viewer-stats">${row('⚡ <strong>Poder</strong>', InventorySystem.getItemPowerScore(item), InventorySystem.getItemPowerScore(worn))}${keys.map(k => row(labels[k], mine[k] || 0, other[k] || 0)).join('')}</div>
+            ${place === 'equipped' ? '' : `<div style="font-size:0.75rem; color:var(--text-muted);">${worn ? `Comparado com ${worn.name}, que você está usando.` : 'Você não está usando nada nessa parte do corpo.'}</div>`}`;
+        },
+
+        setHtml(setId, currentKey) {
+          const set = GameData.sets[setId];
+          const count = Math.min(4, ProgressionSystem.getActiveSets()[setId] || 0);
+          const owned = WardrobeSystem.ownedPieces();
+          const wornKeys = new Set(Object.values(playerState.equipment).filter(it => it && it.setId === setId).map(it => `${it.subtype}_${setId}`));
+          // Uma peça por parte do corpo, com a arma da classe do herói (ou a que está aberta)
+          const all = WardrobeSystem.setPieces(setId).map((p, i) => ({ ...p, i }));
+          const weapons = all.filter(p => p.slot === 'weapon');
+          const weapon = weapons.find(p => p.key === currentKey) || weapons.find(p => wornKeys.has(p.key)) || weapons.find(p => p.classId === playerState.classId);
+          const pieces = [weapon, ...all.filter(p => p.slot !== 'weapon')];
+          const zone = GameData.zones.find(z => z.featuredSet === setId);
+          const bonus = (n, text) => `<div class="viewer-bonus ${count >= n ? 'on' : ''}">${count >= n ? '✅' : '🔒'} <strong>${n} peças:</strong> ${text}</div>`;
+          return `<div class="viewer-set">
+            <div style="display:flex; justify-content:space-between; gap:8px;"><strong style="color:${set.color};">${set.name}</strong><span>Vestindo ${count}/4</span></div>
+            <div class="ward-pieces">${pieces.map(p => `<button class="ward-piece ${owned.has(p.key) ? 'owned' : 'missing'}" data-view="set:${setId}:${p.i}" title="${p.name}" aria-label="Ver ${p.name}"><img src="assets/items/${p.key}.webp" alt="" /></button>`).join('')}</div>
+            ${bonus(2, set.b2)}${bonus(4, set.b4)}
+            <div style="color:var(--text-muted);">📍 Mais comum em ${zone.name}</div>
+          </div>`;
+        },
+
+        render() {
+          const ref = this.list[this.index];
+          const [kind, id, pos] = ref.split(':');
+          let art, glow, info;
+          if (kind === 'set') {
+            const p = WardrobeSystem.setPieces(id)[Number(pos)];
+            const have = WardrobeSystem.ownedPieces().has(p.key);
+            glow = GameData.sets[id].color;
+            art = { src: `assets/items/${p.key}.webp`, fallback: ArtForge.getItemImage({ slot: p.slot, subtype: p.subtype, rarity: 'epic' }), filter: 'none', name: p.name };
+            info = `<h2 style="color:${glow};">${p.name}</h2>
+              <div><span class="badge">${GameData.slots[p.slot].name}${p.classId ? ` de ${GameData.classes[p.classId].name}` : ''}</span> <span class="badge ${have ? 'badge-green' : ''}">${have ? '✓ Você já tem' : 'Você ainda não tem'}</span></div>
+              ${this.setHtml(id, p.key)}`;
+          } else {
+            const found = this.locate(ref.slice(5));
+            if (!found) { this.close(); return; }
+            const { item, place, idx } = found;
+            const vis = AssetManager.getItemVisual(item), rar = GameData.rarities[item.rarity];
+            const passive = item.passiveId && GameData.uniquePassives.find(x => x.id === item.passiveId);
+            const act = (name, label, cls = '') => `<button class="btn-sm ${cls}" data-viewer-act="${name}">${label}</button>`;
+            glow = RARITY_COLORS[item.rarity] || '#cbd5e1';
+            art = { ...vis, name: item.name };
+            info = `<h2 class="text-${item.rarity}">${item.name}${item.upgrade > 0 ? ` +${item.upgrade}` : ''}</h2>
+              <div><span class="badge">${rar.name}</span> <span class="badge">${GameData.slots[item.slot].name} Nv.${item.level}</span></div>
+              ${this.statsHtml(item, place)}
+              ${passive ? `<div class="item-passive">★ ${passive.name}: ${passive.desc}</div>` : ''}
+              ${item.sockets && item.sockets.length ? `<div class="item-sockets">${item.sockets.map(s => s ? `<span class="socket-dot filled" style="border-color:${GameData.gems[s.type].color};">💎 ${GameData.gems[s.type].name} T${s.tier}</span>` : '<span class="socket-dot">○ Encaixe Vazio</span>').join('')}</div>` : ''}
+              ${item.setId && GameData.sets[item.setId] ? this.setHtml(item.setId, `${item.subtype}_${item.setId}`) : ''}
+              <div class="item-actions" data-uid="${item.uid}" data-idx="${idx}" data-slot="${item.slot}">${
+                place === 'bag' ? act('equip', '⚔️ Equipar', 'btn-success') + act('store', '🗄️ Guardar')
+                  : place === 'equipped' ? act('unequip', 'Remover') : act('take', '🎒 Devolver à mochila')}</div>`;
+          }
+          document.getElementById('viewer-content').innerHTML = `
+            <div class="viewer-stage"><div class="viewer-art enter" style="--glow:${glow};"><img src="${art.src}" style="filter:${art.filter};" onerror="this.onerror=null;this.src='${art.fallback}';this.style.filter='none';" alt="${art.name}" draggable="false" /></div></div>
+            <div class="viewer-info">${info}</div>`;
+          const many = this.list.length > 1 ? '' : 'none';
+          document.getElementById('btn-viewer-prev').style.display = document.getElementById('btn-viewer-next').style.display = many;
+        },
+
+        act(btn) {
+          const { uid, idx, slot } = btn.parentElement.dataset;
+          this.close();
+          if (btn.dataset.viewerAct === 'equip') InventorySystem.equip(uid);
+          else if (btn.dataset.viewerAct === 'store') WardrobeSystem.openStoreModal(uid);
+          else if (btn.dataset.viewerAct === 'unequip') InventorySystem.unequip(slot);
+          else WardrobeSystem.takeOut(Number(idx), slot);
+        },
+
+        // Inclina a peça na direção do dedo ou do mouse, com a arte e a luz andando em profundidades diferentes
+        tilt(e) {
+          const stage = e.target.closest('.viewer-stage');
+          if (!stage) { this.untilt(); return; }
+          const b = stage.getBoundingClientRect(), art = stage.firstElementChild;
+          const x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
+          Object.entries({ '--ry': `${x * 26}deg`, '--rx': `${-y * 22}deg`, '--px': `${-x * 3}%`, '--py': `${-y * 3}%`, '--lx': `${50 + x * 90}%`, '--ly': `${50 + y * 90}%` }).forEach(([k, v]) => art.style.setProperty(k, v));
+        },
+        untilt() {
+          const art = document.querySelector('.viewer-art');
+          if (art) ['--rx', '--ry', '--px', '--py', '--lx', '--ly'].forEach(k => art.style.removeProperty(k));
+        },
+
+        bind() {
+          const modal = document.getElementById('modal-viewer');
+          document.addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) this.open(v.dataset.view); });
+          document.addEventListener('keydown', e => {
+            const v = e.target.closest && e.target.closest('div[data-view]');
+            if (v && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.open(v.dataset.view); return; }
+            if (!this.isOpen()) return;
+            if (e.key === 'Escape') this.close();
+            else if (e.key === 'ArrowLeft') this.step(-1);
+            else if (e.key === 'ArrowRight') this.step(1);
+          });
+          document.getElementById('btn-viewer-prev').addEventListener('click', () => this.step(-1));
+          document.getElementById('btn-viewer-next').addEventListener('click', () => this.step(1));
+          modal.addEventListener('click', e => {
+            const b = e.target.closest('[data-viewer-act]');
+            if (b) this.act(b);
+            else if (e.target === modal || e.target.closest('#btn-close-viewer')) this.close();
+          });
+          modal.addEventListener('pointermove', e => this.tilt(e));
+          ['pointerleave', 'pointercancel'].forEach(ev => modal.addEventListener(ev, () => this.untilt()));
         }
       };
 
@@ -4523,14 +4936,14 @@
 
           const all = MonetizationSystem.rankMode === 'online'
             ? [...cloudPlayers, ...myAlts, me]
-            : [...GameData.rivals, ...playerState.ranking.friends, ...myAlts, ...cloudPlayers, me];
+            : [...GameData.rivals, ...playerState.ranking.friends.map(cleanRankEntry), ...myAlts, ...cloudPlayers, me];
           all.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
           return all;
         },
 
         challengeRival(rivalId) {
           const entry = this.getLeaderboard().find(r => r.id === rivalId && !r.isMe);
-          if (!entry) return;
+          if (!entry || WorldBoss.blockIfFighting()) return;
           CombatEngine.stopAutoBattle();
 
           // Converte poder do rival em estatísticas balanceadas de combate PvP
@@ -4587,7 +5000,7 @@
 
         importFriendCard(b64) {
           const card = SaveManager.decodeB64(b64);
-          if (!card || !card.name || !GameData.classes[card.classId] || typeof card.power !== 'number') {
+          if (!card || !card.name || typeof card.name !== 'string' || !Object.hasOwn(GameData.classes, card.classId) || typeof card.power !== 'number') {
             throw new Error('Cartão inválido');
           }
           card.isFriend = true;
@@ -4604,18 +5017,20 @@
          ======================================================================= */
       const WorldMap = {
         setSubView(mode) {
+          if (WorldBoss.blockIfFighting()) return;
           if (mode === 'tower' && playerState.world.unlockedZone < 1) {
             UIRenderer.toast('Derrote Fenrir (Chefe da Zona 1) para desbloquear a Torre Infinita!');
             return;
           }
           if (mode !== 'bestiary' && CombatEngine.enemy && !CombatEngine.enemy.isPvP) CombatEngine.enemy = null;
           playerState.world.mode = mode;
+          if (mode === 'titan') { CombatEngine.stopAutoBattle(); WorldBoss.refresh(); }
           SaveManager.save('Visão Mapa');
           UIRenderer.renderAll();
         },
 
         setDifficulty(diffId) {
-          if (!GameData.difficulties[diffId]) return;
+          if (!GameData.difficulties[diffId] || WorldBoss.blockIfFighting()) return;
           if (CombatEngine.enemy) { CombatEngine.enemy = null; CombatEngine.stopAutoBattle(); }
           playerState.world.difficulty = diffId;
           const d = GameData.difficulties[diffId];
@@ -4627,6 +5042,7 @@
 
         canAutoFarm() {
           if (!playerState) return false;
+          if (playerState.world.mode === 'titan') return WorldBoss.isFighting();
           if (playerState.world.mode === 'tower') {
             return playerState.world.towerFloor <= playerState.world.maxTowerFloor;
           }
@@ -4634,6 +5050,7 @@
         },
 
         selectZone(zoneId) {
+          if (WorldBoss.blockIfFighting()) return;
           if (zoneId > playerState.world.unlockedZone) {
             UIRenderer.toast('Derrote o Chefe da zona anterior para desbloquear!');
             return;
@@ -4819,6 +5236,7 @@
           if (CombatEngine.enemy && CombatEngine.enemy.isPvP) return 'arena';
           if (!playerState) return 'forest';
           if (playerState.world.mode === 'tower') return 'tower';
+          if (playerState.world.mode === 'titan') return 'citadel';
           return (GameData.zones[playerState.world.currentZone] || GameData.zones[0]).theme;
         },
 
@@ -5232,6 +5650,7 @@
         },
 
         spawnEnemy(isBoss = false) {
+          if (playerState.world.mode === 'titan') { WorldBoss.attack(); return; }
           if (playerState.world.mode === 'tower') {
             this.enemy = WorldMap.generateTowerEnemy(playerState.world.towerFloor);
             this.turn = 0; this.cooldowns = {}; this.potionCd = { hp: 0, mp: 0 }; this.playerBuff = null;
@@ -5358,6 +5777,7 @@
           if (this.enemy && this.enemy.currentHp <= 0) { this.handleVictory(); return; }
           this.enemyTurn(st);
           this.tickCooldowns();
+          if (this.enemy && this.enemy.isRaid && this.turn >= this.enemy.maxTurns) { WorldBoss.finish('turns'); return; }
           UIRenderer.renderAll();
         },
 
@@ -5487,6 +5907,7 @@
         },
 
         handleVictory() {
+          if (this.enemy.isRaid) { WorldBoss.finish('kill'); return; }
           const e = this.enemy;
           const m = ProgressionSystem.getMultipliers();
           const st = ProgressionSystem.computeStats();
@@ -5537,7 +5958,7 @@
               if (LootTables.hit(LootTables.towerItemChance(e.isBoss))) {
                 const minRar = LootTables.towerMinRarity(e.isBoss, e.floor);
                 const drop = InventorySystem.generateItem(Math.min(MAX_LEVEL, Math.max(1, Math.floor(e.floor * 1.5))), null, minRar, LootTables.towerForceSet(e.isBoss, e.floor));
-                if (InventorySystem.addItem(drop)) this.log(`🎁 Loot da Torre: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
+                if (InventorySystem.addItem(drop)) { this.log(`🎁 Loot da Torre: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot'); UIRenderer.lootToast(drop); }
               }
               MonetizationSystem.trackMission('tower');
               if (e.isBoss) playerState.stats.bossesKilled++;
@@ -5554,7 +5975,7 @@
               if (LootTables.hit(LootTables.zoneItemChance(e.isBoss, st.luck))) {
                 const minRar = LootTables.zoneMinRarity(e.isBoss, zone.id);
                 const drop = InventorySystem.generateItem(LootTables.zoneItemLevel(e.isBoss, zone.id), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id), zone.featuredSet);
-                if (InventorySystem.addItem(drop)) this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
+                if (InventorySystem.addItem(drop)) { this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot'); UIRenderer.lootToast(drop); }
               }
               if (e.isBoss) {
                 playerState.stats.bossesKilled++;
@@ -5586,6 +6007,7 @@
         },
 
         handleDefeat() {
+          if (this.enemy && this.enemy.isRaid) { WorldBoss.finish('defeat'); return; }
           this.stopAutoBattle();
           const st = ProgressionSystem.computeStats();
           if (this.enemy && this.enemy.isPvP) {
@@ -5668,6 +6090,7 @@
           if (!playerState.settings.autoBattle && !WorldMap.canAutoFarm()) {
             UIRenderer.toast(playerState.world.mode === 'tower'
               ? '🔒 Auto-Farm na Torre funciona apenas em andares já conquistados!'
+              : playerState.world.mode === 'titan' ? '🌋 Comece um ataque ao Titã para usar o Auto!'
               : '🔒 Derrote o Chefe desta zona primeiro para liberar o Auto-Farm aqui!');
             return;
           }
@@ -5714,6 +6137,268 @@
       };
 
       /* =======================================================================
+         10B. CHEFE MUNDIAL — UM TITÃ POR FIM DE SEMANA, COM VIDA COMPARTILHADA
+         O servidor guarda a vida, o placar e os prêmios (supabase/migrations/20261230_chefe_mundial.sql).
+         A luta roda aqui e o dano vira pontos: cerca de 1.000 é um bom ataque para o nível do herói.
+         ======================================================================= */
+      const WorldBoss = {
+        TURNS: 12,
+        MAX_POINTS: 2500, // mesmo teto do servidor
+        PENDING_KEY: 'grimhold_titan_pending',
+        TITANS: [
+          { sprite: 'magma_c', name: 'Vorgath, Colosso de Brasa', color: '#fb923c', mechanic: 'Punho da Montanha', desc: 'Uma montanha de lava que caminha. Cada passo dele abre uma fenda no reino.' },
+          { sprite: 'ash_levi', name: 'Nhalgor, Leviatã da Cinza', color: '#f43f5e', mechanic: 'Maré de Cinzas', desc: 'O dragão que dormia sob Grimhold. As cinzas do céu são o hálito dele.' },
+          { sprite: 'yeti_anc', name: 'Hrimgar, Rei do Gelo Morto', color: '#7dd3fc', mechanic: 'Avalanche Ancestral', desc: 'O último gigante do inverno. Onde ele pisa, o fogo se apaga.' }
+        ],
+        // Referência por nível do herói: ataque e defesa do Titã, e o dano que vale 1.000 pontos.
+        CURVE: [
+          { lv: 1, atk: 14, def: 9, ref: 470 }, { lv: 4, atk: 29, def: 16, ref: 600 }, { lv: 7, atk: 53, def: 24, ref: 950 },
+          { lv: 12, atk: 88, def: 37, ref: 2180 }, { lv: 19, atk: 178, def: 68, ref: 3550 }, { lv: 33, atk: 510, def: 140, ref: 8800 },
+          { lv: 49, atk: 770, def: 285, ref: 14100 }, { lv: 65, atk: 1900, def: 490, ref: 19400 }, { lv: 82, atk: 3300, def: 780, ref: 24400 },
+          { lv: 97, atk: 4800, def: 1280, ref: 26500 }, { lv: 100, atk: 5000, def: 1350, ref: 26200 }
+        ],
+        // Cada classe causa um dano diferente por natureza. O peso deixa o placar justo entre elas.
+        CLASS_WEIGHT: { warrior: 0.82, mage: 1.25, rogue: 0.96 },
+        state: null, busy: false, unavailable: false, serverOffset: 0, timer: null,
+
+        now() { return Date.now() + this.serverOffset; },
+        isFighting() { return Boolean(CombatEngine.enemy && CombatEngine.enemy.isRaid); },
+        isOpen() { return Boolean(this.state && this.state.open && new Date(this.state.boss.ends_at).getTime() > this.now()); },
+        attacksLeft() {
+          if (!this.isOpen()) return 0;
+          return Math.max(0, this.state.attacks_per_day - this.state.attacks_today) + (this.state.has_open_attack && this.state.attacks_today >= this.state.attacks_per_day ? 1 : 0);
+        },
+        blockIfFighting() {
+          if (!this.isFighting() && !this.busy) return false;
+          UIRenderer.toast('🌋 Termine o ataque ao Titã primeiro!');
+          return true;
+        },
+        titanOf(bossId) {
+          const week = Math.round(Date.parse(bossId + 'T00:00:00Z') / (7 * 86400000));
+          return this.TITANS[week % this.TITANS.length];
+        },
+        currentTitan() {
+          if (this.state && this.state.open && this.state.boss) return this.titanOf(this.state.boss.id);
+          return this.titanOf(this.state ? new Date(new Date(this.state.next_start).getTime() - 3 * 3600000).toISOString().slice(0, 10) : '2027-01-01');
+        },
+        statsFor(level) {
+          const c = this.CURVE;
+          const i = Math.max(1, c.findIndex(p => p.lv >= level));
+          const a = c[i - 1], b = c[i], f = Math.min(1, Math.max(0, (level - a.lv) / (b.lv - a.lv)));
+          const mix = k => a[k] * Math.pow(b[k] / a[k], f);
+          return { atk: Math.round(mix('atk')), def: Math.round(mix('def')), ref: mix('ref') };
+        },
+
+        async rpc(name, args) {
+          const { data, error } = await CloudService.client.rpc(name, args);
+          if (error) throw error;
+          return data;
+        },
+        apply(data) {
+          this.state = data;
+          this.serverOffset = new Date(data.server_now).getTime() - Date.now();
+          this.unavailable = false;
+        },
+        async refresh() {
+          if (!CloudService.isLoggedIn()) return;
+          if (!this.timer) {
+            // Enquanto a tela do Titã está aberta, a barra acompanha o dano dos outros jogadores.
+            this.timer = setInterval(() => {
+              if (playerState && playerState.world.mode === 'titan' && !document.hidden && !this.isFighting() && !this.busy &&
+                document.getElementById('tab-combat').classList.contains('active')) this.refresh();
+            }, 25000);
+          }
+          try {
+            await this.sendPending();
+            this.apply(await this.rpc('get_world_boss'));
+          } catch (err) {
+            this.unavailable = !this.state;
+            console.warn('Chefe Mundial:', err.message || err);
+          }
+          if (playerState) { this.render(); if (playerState.world.mode === 'titan') UIRenderer.renderCombat(); }
+        },
+
+        async attack() {
+          if (this.busy || this.isFighting()) return;
+          if (this.attacksLeft() <= 0) {
+            UIRenderer.toast(this.isOpen() ? '🌋 Seus ataques de hoje acabaram. Volte amanhã!' : '🌋 O Titã está adormecido.');
+            return;
+          }
+          this.busy = true;
+          const hero = playerState;
+          UIRenderer.renderCombat();
+          try {
+            await this.sendPending();
+            await CloudService.pushCharacterNow(hero);
+            const res = await this.rpc('start_world_boss_attack', { p_slot_id: hero.charId });
+            if (playerState !== hero || hero.world.mode !== 'titan') return; // trocou de herói: o ataque fica guardado no servidor
+            this.beginFight(res);
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Não foi possível atacar o Titã.'}`);
+            this.busy = false;
+            await this.refresh();
+          } finally {
+            this.busy = false;
+            UIRenderer.renderCombat();
+          }
+        },
+
+        beginFight(res) {
+          const titan = this.currentTitan();
+          const s = this.statsFor(playerState.level);
+          const st = ProgressionSystem.computeStats();
+          CombatEngine.stopAutoBattle();
+          playerState.currentHp = st.maxHp;
+          playerState.currentMp = st.maxMp;
+          // A barra da arena é a vida que resta para todos, convertida para o dano deste nível.
+          // Perto do fim sobra o bastante para um ataque inteiro, para ninguém perder pontos.
+          const unit = s.ref * (this.CLASS_WEIGHT[playerState.classId] || 1) / 1000;
+          const hp = Math.ceil(Math.max(res.hp, this.MAX_POINTS) * unit);
+          CombatEngine.enemy = {
+            id: 'titan', name: titan.name, sprite: titan.sprite, model: 'golem', color: titan.color, eye: '#fde047',
+            isBoss: true, isRaid: true, isTower: false, isPvP: false, enraged: false,
+            attackId: res.attack_id, unit, startHp: hp, maxTurns: this.TURNS,
+            maxHp: Math.max(hp, Math.ceil(res.max_hp * unit)), currentHp: hp,
+            atk: s.atk, def: s.def, spd: Math.floor(10 + playerState.level * 0.6), xp: 0, gold: 0,
+            mechanic: { every: 4, name: titan.mechanic, type: 'armor_break', mult: 1.9, desc: 'Ignora 55% da Defesa causando 190% ATK!' }
+          };
+          CombatEngine.turn = 0; CombatEngine.cooldowns = {}; CombatEngine.potionCd = { hp: 0, mp: 0 };
+          CombatEngine.playerBuff = null; CombatEngine.guarding = false;
+          SoundEngine.play('mythic');
+          CombatEngine.log(`🌋 ${titan.name} se ergue! Você tem ${this.TURNS} turnos para causar o máximo de dano.`, 'boss');
+          UIRenderer.renderAll();
+        },
+
+        async finish(reason) {
+          const e = CombatEngine.enemy;
+          if (!e || !e.isRaid) return;
+          const points = Math.min(this.MAX_POINTS, Math.max(0, Math.round((e.startHp - e.currentHp) / e.unit)));
+          CombatEngine.enemy = null;
+          CombatEngine.stopAutoBattle();
+          const st = ProgressionSystem.computeStats();
+          if (reason === 'defeat') {
+            playerState.currentHp = Math.floor(st.maxHp * 0.75);
+            playerState.currentMp = Math.floor(st.maxMp * 0.75);
+          }
+          const gold = Math.floor(MonetizationSystem.seasonGold(600) * Math.min(1.5, 0.5 + points / 2000));
+          playerState.gold += gold;
+          playerState.stats.goldEarned += gold;
+          ProgressionSystem.advanceContract('d_boss', 1);
+          SoundEngine.play('loot');
+          CombatEngine.log(`🌋 ${reason === 'defeat' ? 'Você caiu, mas o golpe ficou.' : 'O Titã recua entre as chamas.'} ${points.toLocaleString('pt-BR')} pontos de dano e +${gold.toLocaleString('pt-BR')} Ouro.`, 'mythic');
+          UIRenderer.toast(`🌋 ${points.toLocaleString('pt-BR')} pontos contra o Titã!`);
+          // Guarda o resultado antes de enviar: se a internet cair, ele vai na próxima vez.
+          localStorage.setItem(this.PENDING_KEY, JSON.stringify({ user: CloudService.user && CloudService.user.id, id: e.attackId, points }));
+          SaveManager.save('Chefe Mundial', true);
+          this.busy = true;
+          UIRenderer.renderAll();
+          await this.refresh();
+          this.busy = false;
+          UIRenderer.renderAll();
+        },
+
+        async sendPending() {
+          let p = null;
+          try { p = JSON.parse(localStorage.getItem(this.PENDING_KEY)); } catch (err) { /* registro inválido */ }
+          if (!p || p.user !== (CloudService.user && CloudService.user.id)) return;
+          const { data, error } = await CloudService.client.rpc('finish_world_boss_attack', { p_attack_id: p.id, p_points: p.points });
+          if (error && error.code !== 'P0001') throw error; // sem conexão: tenta de novo depois
+          localStorage.removeItem(this.PENDING_KEY);
+          if (error) { UIRenderer.toast(`⚠️ ${error.message}`); return; }
+          const wasAlive = this.state && this.state.boss && !this.state.boss.defeated_at;
+          this.apply(data);
+          if (wasAlive && data.boss && data.boss.defeated_at) {
+            SoundEngine.play('levelup');
+            UIRenderer.toast('🏆 O TITÃ CAIU! Todos que lutaram ganham o prêmio de vitória na segunda-feira.');
+          }
+        },
+
+        async claim() {
+          const pending = this.state && this.state.pending;
+          if (!pending || this.busy) return;
+          this.busy = true;
+          try {
+            const r = await this.rpc('claim_world_boss_reward', { p_boss_id: pending.boss_id });
+            const gold = MonetizationSystem.seasonGold(r.gold);
+            playerState.gold += gold;
+            playerState.stats.goldEarned += gold;
+            playerState.prestige.astralShards += r.astral_shards;
+            let extra = '';
+            if (r.item) {
+              const drop = InventorySystem.generateItem(playerState.level, null, r.item);
+              // Prêmio único: entra mesmo com a mochila cheia
+              playerState.inventory.push(drop);
+              extra = ` e [${GameData.rarities[drop.rarity].name}] ${drop.name}`;
+            }
+            SoundEngine.play('mythic');
+            CombatEngine.log(`🏆 Prêmio do Titã: +${gold.toLocaleString('pt-BR')} Ouro, +${r.astral_shards} Frag. Astrais${extra}!`, 'mythic');
+            UIRenderer.toast(`🏆 Prêmio do Titã: +${gold.toLocaleString('pt-BR')}🪙, +${r.astral_shards}🌌${extra}!`);
+            SaveManager.save('Prêmio do Titã', true);
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Não foi possível resgatar o prêmio.'}`);
+          }
+          this.busy = false;
+          await this.refresh();
+          UIRenderer.renderAll();
+        },
+
+        fmtLeft(iso) {
+          const min = Math.max(0, Math.ceil((new Date(iso).getTime() - this.now()) / 60000));
+          const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+          return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}min` : `${m}min`;
+        },
+
+        renderControls() {
+          const left = this.attacksLeft();
+          const hunt = document.getElementById('btn-hunt');
+          document.getElementById('zone-progress-badge').textContent = this.isOpen() ? `Ataques hoje: ${left}` : 'Adormecido';
+          hunt.textContent = this.isFighting() ? '🌋 Ataque em andamento' : this.busy ? '🌋 Aguarde...'
+            : !this.isOpen() ? '🌋 O Titã está adormecido' : left > 0 ? `🌋 Atacar o Titã (${left}) [Espaço]` : '🌋 Volte amanhã para atacar';
+          hunt.disabled = this.isFighting() || this.busy || left <= 0;
+          document.getElementById('btn-boss').style.display = 'none';
+        },
+
+        render() {
+          const s = this.state;
+          document.getElementById('dot-titan').style.display = s && (this.attacksLeft() > 0 || s.pending) ? 'inline-block' : 'none';
+          if (!playerState || playerState.world.mode !== 'titan') return;
+          const box = document.getElementById('titan-details');
+          if (!s) {
+            box.innerHTML = `<strong style="color:var(--gold);">🌋 Chefe Mundial</strong><p style="font-size:0.84rem; color:var(--text-muted);">${this.unavailable ? 'O Titã ainda não despertou neste reino. Tente de novo mais tarde.' : 'Procurando rastros do Titã...'}</p>${this.unavailable ? '<button class="btn-sm" data-titan-refresh>🔄 Tentar de novo</button>' : ''}`;
+            return;
+          }
+          const titan = this.currentTitan();
+          const open = this.isOpen();
+          const b = s.boss;
+          const pct = open ? (b.hp / b.max_hp) * 100 : 0;
+          const n = v => Number(v).toLocaleString('pt-BR');
+          const prize = s.pending ? `
+            <div class="ach-card unlocked" style="width:100%; padding:10px; gap:8px;">
+              <div style="font-size:0.82rem;"><strong>${s.pending.defeated ? '🏆 O Titã caiu!' : '🌫️ O Titã escapou.'}</strong><br>Você ficou em ${s.pending.rank}º de ${s.pending.participants}, com ${n(s.pending.points)} pontos.</div>
+              <button class="btn-gold" data-titan-claim>Resgatar prêmio</button>
+            </div>` : '';
+          const ranking = s.top.length ? `
+            <strong style="color:var(--gold); font-size:0.86rem;">🏅 ${open ? 'Maiores golpes do fim de semana' : 'Placar do último Titã'}</strong>
+            <div class="titan-rank">${s.top.map((t, i) => `
+              <div class="titan-line ${t.me ? 'me' : ''}"><span>${i + 1}º ${(GameData.classes[t.class_id] || GameData.classes.warrior).icon} ${escapeHtml(t.name)} <span style="color:var(--text-muted);">Nv.${Number(t.level)}</span></span><strong>${n(t.points)}</strong></div>`).join('')}
+            </div>` : '';
+          box.innerHTML = `
+            ${prize}
+            <div class="titan-head ${open ? '' : 'asleep'}"><img src="assets/sprites25d/monsters/${titan.sprite}.png" alt="${titan.name}" /></div>
+            <strong style="color:${titan.color}; font-size:1rem;">${titan.name}</strong>
+            <p style="font-size:0.82rem; color:var(--text-muted);">${titan.desc}</p>
+            ${open ? `
+              <div class="titan-line"><span>${b.defeated_at ? '🏆 <strong>O Titã caiu!</strong>' : '❤️ Vida do Titã'}</span><span>${n(b.hp)} / ${n(b.max_hp)}</span></div>
+              <div class="titan-bar"><div style="width:${pct}%;"></div></div>
+              <div class="titan-line" style="color:var(--text-muted);"><span>⏳ Termina em ${this.fmtLeft(b.ends_at)}</span><span>${s.mine ? `Você: ${n(s.mine.points)} pontos (${s.mine.rank}º)` : 'Você ainda não atacou'}</span></div>
+              ${b.defeated_at ? '<p style="font-size:0.8rem;">A carcaça ainda queima: seus ataques seguem valendo pontos para o prêmio.</p>' : ''}`
+            : `<div class="titan-line"><span>💤 Desperta na sexta-feira, às 18h</span><span>em ${this.fmtLeft(s.next_start)}</span></div>`}
+            <p style="font-size:0.78rem; color:var(--text-muted);">A vida é uma só para todos os jogadores. São 3 ataques por dia, de ${this.TURNS} turnos, e o Titã se ajusta ao seu nível: o que conta é a força do seu herói para o nível dele. O prêmio sai na segunda-feira: Ouro e Fragmentos Astrais para quem lutou e, se o Titã cair, um item Raro ou melhor para quem fez 3 ataques e Épico ou melhor para os destaques.</p>
+            ${ranking}`;
+        }
+      };
+
+      /* =======================================================================
          11. UI RENDERER — INTERFACE COMPLETA COM ARTES GERADAS
          ======================================================================= */
       const UIRenderer = {
@@ -5723,6 +6408,19 @@
           el.className = 'toast'; el.textContent = msg;
           box.appendChild(el);
           setTimeout(() => el.remove(), 3400);
+        },
+
+        // Achado importante: mostra a arte, e o toque abre o item
+        lootToast(item) {
+          if (!item.setId && !['legendary', 'mythic'].includes(item.rarity)) return;
+          const vis = AssetManager.getItemVisual(item);
+          const el = document.createElement('button');
+          el.className = 'toast loot';
+          el.dataset.view = `item:${item.uid}`;
+          el.style.setProperty('--glow', RARITY_COLORS[item.rarity]);
+          el.innerHTML = `<img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';" alt="" /><span><span class="text-${item.rarity}">${item.name}</span><small>${GameData.rarities[item.rarity].name}${item.setId ? ` • ${GameData.sets[item.setId].name}` : ''} • toque para ver</small></span>`;
+          document.getElementById('toast-container').appendChild(el);
+          setTimeout(() => el.remove(), 5000);
         },
 
         renderAll() {
@@ -5805,6 +6503,7 @@
           const diff = GameData.difficulties[playerState.world.difficulty || 'normal'];
           document.getElementById('stage-location-pill').textContent = (e && e.isPvP)
             ? `🏅 Arena PvP — Duelo Ranqueado`
+            : playerState.world.mode === 'titan' ? (e && e.isRaid ? `🌋 Turno ${Math.min(e.maxTurns, CombatEngine.turn + 1)}/${e.maxTurns}` : '🌋 Chefe Mundial')
             : isTower ? `🗼 Torre Infinita — Andar ${playerState.world.towerFloor}` : `🗺️ ${curZone.name} • ${diff.icon} ${diff.name}`;
 
           const bossPill = document.getElementById('stage-boss-pill');
@@ -5840,7 +6539,7 @@
           document.getElementById('btn-speed').classList.toggle('btn-gold', playerState.settings.battleSpeed === 2);
           const canAuto = WorldMap.canAutoFarm();
           const autoBtn = document.getElementById('btn-autobattle');
-          autoBtn.textContent = !canAuto ? '🔒 Auto (Vença Chefe)' : (playerState.settings.autoBattle ? '🤖 Auto: ON' : '🤖 Auto: OFF');
+          autoBtn.textContent = !canAuto ? (playerState.world.mode === 'titan' ? '🤖 Auto' : '🔒 Auto (Vença Chefe)') : (playerState.settings.autoBattle ? '🤖 Auto: ON' : '🤖 Auto: OFF');
           autoBtn.classList.toggle('btn-gold', playerState.settings.autoBattle);
           const restCost = CombatEngine.getRestCost();
           document.getElementById('btn-rest').textContent = restCost > 0 ? `🏕️ Descansar (${restCost}🪙)` : '🏕️ Descansar (Grátis)';
@@ -5853,7 +6552,9 @@
             b.classList.toggle('btn-mythic', active && b.dataset.diff === 'inferno');
           });
 
-          if (isTower) {
+          if (playerState.world.mode === 'titan') {
+            WorldBoss.renderControls();
+          } else if (isTower) {
             document.getElementById('zone-progress-badge').textContent = `Torre: Andar ${playerState.world.maxTowerFloor}`;
             document.getElementById('btn-hunt').textContent = `🗼 Enfrentar Andar ${playerState.world.towerFloor} [Espaço]`;
             document.getElementById('btn-hunt').disabled = Boolean(e);
@@ -5870,7 +6571,7 @@
 
         renderLog() {
           const el = document.getElementById('combat-log');
-          el.innerHTML = CombatEngine.logs.map(l => `<div class="log-entry log-${l.type}">${l.msg}</div>`).join('');
+          el.innerHTML = CombatEngine.logs.map(l => `<div class="log-entry log-${l.type}">${escapeHtml(l.msg)}</div>`).join('');
           el.scrollTop = el.scrollHeight;
         },
 
@@ -5879,6 +6580,9 @@
           document.getElementById('mode-world').classList.toggle('active', mode === 'world');
           document.getElementById('mode-tower').classList.toggle('active', mode === 'tower');
           document.getElementById('mode-bestiary').classList.toggle('active', mode === 'bestiary');
+          document.getElementById('mode-titan').classList.toggle('active', mode === 'titan');
+          document.getElementById('titan-panel-view').style.display = mode === 'titan' ? 'block' : 'none';
+          WorldBoss.render();
           document.getElementById('world-panel-view').style.display = mode === 'world' ? 'block' : 'none';
           document.getElementById('tower-panel-view').style.display = mode === 'tower' ? 'block' : 'none';
           document.getElementById('bestiary-panel-view').style.display = mode === 'bestiary' ? 'block' : 'none';
@@ -5913,6 +6617,7 @@
               <p style="margin:2px 0;">${cur.desc}</p>
               <div>💀 <strong>${cur.boss.name}:</strong> <em>${cur.boss.mechanic.name}</em></div>
               <button class="btn-sm" style="margin-top:6px;" data-odds="zone:${cur.id}">ℹ️ Ver Chances desta Zona</button>
+              <button class="btn-sm" style="margin-top:6px;" data-guide="${cur.id}">📖 Guia de drops</button>
             </div>`;
 
           // Torre Infinita
@@ -5931,7 +6636,8 @@
               <strong style="color:var(--gold);">Andar ${fl} ${fl % 5 === 0 ? '(💀 Guardião)' : ''}</strong>
               <button class="btn-sm" id="btn-tower-next" ${fl >= maxSelectable ? 'disabled' : ''}>Próximo ▶</button>
             </div>
-            <button class="btn-sm" data-odds="tower">ℹ️ Ver Chances da Torre</button>`;
+            <button class="btn-sm" data-odds="tower">ℹ️ Ver Chances da Torre</button>
+            <button class="btn-sm" data-guide="tower">📖 Guia de drops</button>`;
 
           // Bestiário
           const allMonsters = [];
@@ -6003,7 +6709,7 @@
 
           return `
             <div class="item-card rarity-${item.rarity}">
-              <div class="item-icon-box rarity-${item.rarity}">
+              <div class="item-icon-box rarity-${item.rarity}" data-view="item:${item.uid}" role="button" tabindex="0" title="Ver de perto" aria-label="Ver ${item.name} de perto">
                 <img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';this.style.filter='none';" alt="${item.name}" />
                 <div class="item-rarity-sheen" style="background:radial-gradient(circle at 30% 25%, ${rarColor}, transparent 72%);"></div>
                 ${socketPips}
@@ -6068,20 +6774,19 @@
             ? `<div style="color:var(--text-muted); font-size:0.85rem; padding:10px;">Mochila vazia. Caçe monstros, desafie Chefes ou forje equipamentos!</div>`
             : playerState.inventory.map(it => this.renderItemCard(it, false)).join('');
           this.renderWardrobe();
+          this.renderSetCatalog();
         },
 
         escape(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML.replace(/"/g, '&quot;'); },
 
-        renderWardrobePieces(items, idx = null) {
+        renderWardrobePieces(items) {
           return `<div class="ward-pieces">${Object.values(GameData.slots).map(slot => {
             const it = items[slot.id];
             if (!it) return `<div class="ward-piece empty" title="${slot.name}: vazio">${slot.icon}</div>`;
             const vis = AssetManager.getItemVisual(it);
             const img = `<img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';" alt="${it.name}" />${it.upgrade > 0 ? `<span class="item-up-tag">+${it.upgrade}</span>` : ''}`;
             const tip = `${it.name} (${GameData.rarities[it.rarity].name} Nv.${it.level})`;
-            return idx === null
-              ? `<div class="ward-piece rarity-${it.rarity}" title="${tip}">${img}</div>`
-              : `<button class="ward-piece rarity-${it.rarity}" data-ward-take="${idx}:${slot.id}" title="${tip}. Clique para devolver à mochila" aria-label="Devolver ${it.name} à mochila">${img}</button>`;
+            return `<button class="ward-piece rarity-${it.rarity}" data-view="item:${it.uid}" title="${tip}" aria-label="Ver ${it.name} de perto">${img}</button>`;
           }).join('')}</div>`;
         },
 
@@ -6099,7 +6804,7 @@
             const full = WardrobeSystem.count(space) > 0;
             cards.push(`<div class="ward-card">
               <input class="ward-name" data-ward-name="${idx}" maxlength="24" value="${this.escape(space.name)}" aria-label="Nome do set ${idx + 1}" />
-              ${this.renderWardrobePieces(space.items, idx)}${foot(space.items)}
+              ${this.renderWardrobePieces(space.items)}${foot(space.items)}
               <button class="btn-sm ${full ? 'btn-success' : ''}" data-ward-swap="${idx}" ${!full && !open ? 'disabled' : ''}>${full ? '🔄 Vestir este set' : '🗄️ Guardar o que estou usando'}</button>
             </div>`);
           });
@@ -6114,14 +6819,20 @@
           grid.innerHTML = cards.join('');
         },
 
-        // Catálogo fixo: todas as peças dos conjuntos e onde procurar cada um
+        // Catálogo: todas as peças dos conjuntos, as que o herói já tem e onde procurar cada um
         renderSetCatalog() {
-          document.getElementById('set-catalog').innerHTML = Object.values(GameData.sets).map(set => {
+          const box = document.getElementById('set-catalog');
+          const owned = WardrobeSystem.ownedPieces();
+          const key = [...owned].sort().join();
+          if (box.dataset.key === key) return; // o Auto redesenha a cada turno; aqui só quando muda alguma peça
+          box.dataset.key = key;
+          box.innerHTML = Object.values(GameData.sets).map(set => {
             const zone = GameData.zones.find(z => z.featuredSet === set.id);
-            const pieces = [...Object.values(set.weapon), ...Object.values(set.pieces)];
+            const pieces = WardrobeSystem.setPieces(set.id);
+            const have = pieces.filter(p => owned.has(p.key)).length;
             return `<div class="ward-card">
-              <div class="ward-name" style="color:${set.color};">${set.name}</div>
-              <div class="ward-pieces catalog">${pieces.map(([sub, name]) => `<div class="ward-piece" title="${name}"><img loading="lazy" src="assets/items/${sub}_${set.id}.webp" alt="${name}" /></div>`).join('')}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div class="ward-name" style="color:${set.color};">${set.name}</div><span class="badge ${have === pieces.length ? 'badge-green' : have ? 'badge-gold' : ''}">${have}/${pieces.length} peças</span></div>
+              <div class="ward-pieces catalog">${pieces.map((p, i) => `<button class="ward-piece ${owned.has(p.key) ? 'owned' : 'missing'}" data-view="set:${set.id}:${i}" title="${p.name}${owned.has(p.key) ? '' : ' (você ainda não tem)'}" aria-label="Ver ${p.name} de perto"><img loading="lazy" src="assets/items/${p.key}.webp" alt="" /></button>`).join('')}</div>
               <div style="font-size:0.77rem; color:var(--text-muted);"><strong style="color:var(--gold);">2 peças:</strong> ${set.b2}<br><strong style="color:var(--gold);">4 peças:</strong> ${set.b4}<br>📍 Mais comum em ${zone.name}</div>
             </div>`;
           }).join('');
@@ -6379,19 +7090,19 @@
             return `
               <div class="rank-row ${podiumCls} ${r.isMe ? 'is-me' : r.isFriend ? 'is-friend' : ''}">
                 <div class="rank-pos">${posLabel}</div>
-                <img class="rank-avatar" src="${avatar}" style="${auraObj ? `border-color:${auraObj.color}; box-shadow:0 0 12px ${auraObj.glow};` : ''}" onerror="this.onerror=null;this.src='${fallbackAv}';" alt="${r.name}" />
+                <img class="rank-avatar" src="${avatar}" style="${auraObj ? `border-color:${auraObj.color}; box-shadow:0 0 12px ${auraObj.glow};` : ''}" onerror="this.onerror=null;this.src='${fallbackAv}';" alt="${escapeHtml(r.name)}" />
                 <div>
                   <div style="font-weight:700; font-size:0.88rem; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                    <span>${r.name}</span>
+                    <span>${escapeHtml(r.name)}</span>
                     ${r.isFounder ? '<span class="badge badge-gold">★ FUNDADOR</span>' : ''}
                     ${r.isVip ? '<span class="badge badge-purple">👑 VIP</span>' : ''}
                     ${r.isMe ? '<span class="badge badge-gold">VOCÊ</span>' : r.isCloud ? '<span class="badge" style="border-color:#22c55e;color:#86efac;">🌐 ONLINE</span>' : r.isFriend ? '<span class="badge" style="border-color:#38bdf8;color:#7dd3fc;">AMIGO</span>' : ''}
                   </div>
-                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${GameData.classes[r.classId].name} Nv.${r.lv} • ${r.guild}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${GameData.classes[r.classId].name} Nv.${r.lv} • ${escapeHtml(r.guild)}</div>
                 </div>
                 <div class="rank-metric" style="font-weight:700; font-size:0.83rem; color:var(--gold); text-align:right;">${metric}</div>
                 <div>
-                  ${r.isMe ? `<span class="badge badge-gold">⚡ ${r.power.toLocaleString('pt-BR')}</span>` : `<button class="btn-sm btn-primary" data-duel="${r.id}">⚔️ Desafiar</button>`}
+                  ${r.isMe ? `<span class="badge badge-gold">⚡ ${r.power.toLocaleString('pt-BR')}</span>` : `<button class="btn-sm btn-primary" data-duel="${escapeHtml(r.id)}">⚔️ Desafiar</button>`}
                 </div>
               </div>`;
           }).join('');
@@ -6552,7 +7263,7 @@
         itemOdds(title, ctx, minRarity, forceSetPct, dropPct = 100) {
           const rarities = InventorySystem.getRarityChances(ctx.luck, minRarity);
           const natural = rarities.reduce((sum, r) => sum + r.pct * (LootTables.SET_CHANCE[r.id] || 0) / 100, 0);
-          return { title, dropPct, rarities, setPct: forceSetPct + (100 - forceSetPct) * natural / 100 };
+          return { title, dropPct, rarities, forceSetPct, setPct: forceSetPct + (100 - forceSetPct) * natural / 100 };
         },
 
         gemOdds(isBoss, ctx) {
@@ -6560,8 +7271,7 @@
         },
 
         // Lista de sorteios da fonte escolhida, na situação vigente (real ou simulada)
-        compute(source = this.source) {
-          const ctx = this.context();
+        compute(source = this.source, ctx = this.context()) {
           let sections = [];
           if (LootTables.CHESTS[source]) {
             const c = LootTables.CHESTS[source];
@@ -6696,6 +7406,275 @@
             e.stopPropagation(); // não aciona os atalhos de combate
             if (e.key === 'Escape') this.close();
           });
+        }
+      };
+
+      /* =======================================================================
+         11B2. GUIA DE DROPS — página #guia
+         Não guarda nenhuma chance: tudo sai de GameData, LootTables e do sorteio real,
+         então mudar o balanceamento já atualiza o guia.
+         ======================================================================= */
+      const DropGuide = {
+        sim: { classId: 'warrior', level: 1, extra: 0, difficulty: 'normal', amulet: false },
+        world: '0', // id da zona ou 'tower'
+        rarity: 'legendary',
+        lastFocus: null,
+
+        isOpen() { return document.getElementById('guide').classList.contains('open'); },
+
+        // Roda fn com um herói de mentira, para usar as contas do próprio jogo, e devolve o real em seguida.
+        withHero(sim, fn) {
+          const saved = { hero: playerState, ent: MonetizationSystem.entitlements };
+          try {
+            playerState = {
+              classId: sim.classId, level: sim.level, equipment: {}, ranking: { elo: 0 },
+              prestige: { rebirths: 0, constellations: {} }, world: { difficulty: sim.difficulty, unlockedZone: 0 }
+            };
+            MonetizationSystem.entitlements = { boost_luck_until: sim.amulet ? new Date(Date.now() + 3600000).toISOString() : null };
+            return fn();
+          } finally {
+            playerState = saved.hero;
+            MonetizationSystem.entitlements = saved.ent;
+          }
+        },
+
+        // Sorte só de classe, nível e Amuleto. O resto (itens, gemas, constelação, VIP) fica em sim.extra.
+        baseLuck(sim = this.sim) { return this.withHero(sim, () => ProgressionSystem.computeStats().luck); },
+        luck(sim = this.sim) { return this.baseLuck(sim) + sim.extra; },
+
+        odds(source, sim = this.sim) {
+          const luck = this.luck(sim);
+          return this.withHero(sim, () => OddsModal.compute(source, {
+            luck, diff: GameData.difficulties[sim.difficulty], amulet: sim.amulet, level: sim.level
+          }).sections);
+        },
+
+        useHero() {
+          if (!playerState) return;
+          const sim = { classId: playerState.classId, level: playerState.level, extra: 0, difficulty: playerState.world.difficulty || 'normal', amulet: MonetizationSystem.hasLuckBoost() };
+          sim.extra = Math.max(0, ProgressionSystem.computeStats().luck - this.baseLuck(sim));
+          this.sim = sim;
+        },
+
+        // Chance de uma raridade em uma vitória, já contando a chance de cair um item
+        perWin(section, rarityId) {
+          const r = section.rarities.find(x => x.id === rarityId);
+          return r ? r.pct * section.dropPct / 100 : 0;
+        },
+        // Pelo menos uma vez na caçada inteira: os monstros que liberam o Chefe e o próprio Chefe
+        perHunt(pMob, pBoss, kills) { return 100 * (1 - Math.pow(1 - pMob / 100, kills) * (1 - pBoss / 100)); },
+
+        cell(pct) {
+          if (!pct) return '<td>–</td>';
+          const n = 100 / pct;
+          const every = pct < 50 ? `<small>1 em ${n.toLocaleString('pt-BR', { maximumFractionDigits: n < 10 ? 1 : 0 })}</small>` : '';
+          return `<td>${OddsModal.fmt(pct)}${every}</td>`;
+        },
+        table(head, rows) {
+          return `<div class="guide-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+        },
+        rarityName(id) { return `<strong style="color:var(--${id});">${GameData.rarities[id].name}</strong>`; },
+
+        // Colunas do mundo escolhido. value(f) aplica f a cada sorteio e devolve as células da linha.
+        columns() {
+          const tower = this.world === 'tower';
+          const sections = this.odds(tower ? 'tower' : `zone:${this.world}`);
+          if (tower) return { sections, head: sections.map(s => s.title.replace(/^\S+ /, '')), value: f => sections.map(s => this.cell(f(s))).join('') };
+          const kills = GameData.zones[this.world].killsToBoss;
+          return {
+            sections, head: ['Monstro comum', 'Chefe', `Caçada completa (${kills} + Chefe)`],
+            value: f => { const [a, b] = sections.map(f); return this.cell(a) + this.cell(b) + this.cell(this.perHunt(a, b, kills)); }
+          };
+        },
+
+        worldHtml(cols) {
+          const row = (name, f) => `<tr><td>${name}</td>${cols.value(f)}</tr>`;
+          const rows = [
+            row('<strong>Qualquer item</strong>', s => s.dropPct),
+            ...Object.keys(GameData.rarities).reverse().map(id => row(this.rarityName(id), s => this.perWin(s, id))),
+            row('Peça de Conjunto', s => s.setPct * s.dropPct / 100),
+            ...[...new Set(cols.sections.flatMap(s => Object.keys(s.gem.tiers)))].map(t => row(`Gema Tier ${t}`, s => s.gem.pct * (s.gem.tiers[t] || 0) / 100))
+          ];
+          let title = 'Torre Infinita', intro = 'A Torre não tem caçada: cada andar é uma luta, e a cada 5 andares há um Guardião. O nível do item acompanha o andar.';
+          if (this.world !== 'tower') {
+            const z = GameData.zones[this.world], band = ProgressionSystem.zoneBand(z.id), lv = this.sim.level;
+            const mat = cols.sections[0].material;
+            rows.push(row(mat.name, s => s.material.pct));
+            title = z.name;
+            intro = `Os monstros largam itens de nível ${band.min} a ${band.max - 1}. ${z.boss.name} sempre larga um item de nível ${band.max}, ${GameData.rarities[LootTables.zoneMinRarity(true, z.id)].name} ou melhor${LootTables.zoneForceSet(true, z.id) ? ', e sempre de Conjunto' : ''}.`;
+            if (lv < band.min) intro += ` Com nível ${lv} você ainda está abaixo deste mundo (nível ${band.min} a ${band.max}).`;
+            else if (lv > band.max) intro += ` Com nível ${lv} você já passou deste mundo: a chance de item não cai, mas o XP sim.`;
+          }
+          const boss = this.world === 'tower' ? { id: 'astr_gua', color: '#a855f7' } : { id: GameData.zones[this.world].boss.id, color: GameData.zones[this.world].boss.eye };
+          return `<div class="guide-hero" style="--glow:${boss.color};"><img src="assets/sprites25d/monsters/${boss.id}.png" alt="" /><div><h2>${title}</h2><p>${intro}</p></div></div>${this.table(['Por vitória', ...cols.head], rows)}`;
+        },
+
+        // Resumo do mundo escolhido junto dos controles, para ver o efeito enquanto se mexe neles
+        liveHtml(cols) {
+          const tower = this.world === 'tower', mob = cols.sections[0], boss = cols.sections[cols.sections.length - 1];
+          const where = tower ? 'no Guardião do andar 35+' : 'no Chefe deste mundo';
+          const big = (pct, label, id) => `<div><strong style="color:var(--${id});">${OddsModal.fmt(pct)}</strong>${label}</div>`;
+          return big(mob.dropPct, tower ? 'Item em andar comum' : 'Item por monstro comum', 'text-main') +
+            big(this.perWin(mob, 'legendary'), tower ? 'Lendário em andar comum' : 'Lendário por monstro comum', 'legendary') +
+            big(this.perWin(boss, 'legendary'), `Lendário ${where}`, 'legendary') +
+            big(this.perWin(boss, 'mythic'), `Mítico ${where}`, 'mythic');
+        },
+
+        // Parte do item sorteado que é deste tipo. Peça de Conjunto tem tipo fixo em cada parte, e a arma segue a classe.
+        typeShare(section, slot, sub) {
+          const setPct = section.forceSetPct === 100 ? 100 : (LootTables.SET_CHANCE[this.rarity] || 0);
+          const ids = Object.keys(GameData.sets), hits = id => InventorySystem.getSetPiece(id, slot.id, this.sim.classId)[0] === sub ? 1 : 0;
+          const any = ids.reduce((sum, id) => sum + hits(id), 0) / ids.length;
+          const feat = section.featuredSet ? LootTables.FEATURED_SET / 100 : 0;
+          const inSet = feat ? feat * hits(section.featuredSet) + (1 - feat) * any : any;
+          return ((100 - setPct) / slot.subtypes.length + setPct * inSet) / 100 / Object.keys(GameData.slots).length;
+        },
+
+        itemsHtml(cols) {
+          const slots = Object.values(GameData.slots);
+          const rows = slots.flatMap(slot => slot.subtypes.map(sub => {
+            const v = AssetManager.getItemVisual({ slot: slot.id, subtype: sub, rarity: this.rarity, upgrade: 0, sockets: [] });
+            return `<tr><td><span class="guide-item"><img src="${v.src}" style="filter:${v.filter};" alt="" loading="lazy" /><span>${SUBTYPE_NAMES[sub] || sub}${SUBTYPE_NAMES[sub] === slot.name ? '' : `<small>${slot.name}</small>`}</span></span></td>${cols.value(s => this.perWin(s, this.rarity) * this.typeShare(s, slot, sub))}</tr>`;
+          }));
+          return `<h2>Chance de cada item</h2>
+            <p>Primeiro o jogo sorteia a parte do corpo, com a mesma chance para todas, e depois o tipo. Por isso anel e amuleto, que só têm um tipo, saem mais que cada arma. De Épico para cima o item pode vir como peça de Conjunto, com tipo fixo (a arma segue a sua classe), e a conta já inclui isso. Escolha a raridade:</p>
+            <div class="guide-seg" style="margin-top:10px;">${Object.values(GameData.rarities).map(r => `<button class="${r.id === this.rarity ? 'btn-gold' : ''}" data-guide-set="rarity:${r.id}" aria-pressed="${r.id === this.rarity}">${r.name}</button>`).join('')}</div>
+            ${this.table([GameData.rarities[this.rarity].name, ...cols.head], rows)}`;
+        },
+
+        worldsHtml() {
+          const rows = GameData.zones.map(z => {
+            const [mob, boss] = this.odds(`zone:${z.id}`), band = ProgressionSystem.zoneBand(z.id);
+            const hunt = id => this.cell(this.perHunt(this.perWin(mob, id), this.perWin(boss, id), z.killsToBoss));
+            return `<tr class="${String(z.id) === this.world ? 'now' : ''}"><td>${z.name}<small>Nível ${band.min} a ${band.max}</small></td>${this.cell(this.perWin(boss, 'legendary'))}${this.cell(this.perWin(boss, 'mythic'))}${hunt('legendary')}${hunt('mythic')}</tr>`;
+          });
+          return `<h2>Todos os mundos lado a lado</h2>
+            <p>Nos monstros comuns a chance é a mesma em todos os mundos. O que muda de um mundo para outro é o nível dos itens, o material, o tamanho da caçada e o Chefe.</p>
+            ${this.table(['Mundo', 'Lendário no Chefe', 'Mítico no Chefe', 'Lendário na caçada', 'Mítico na caçada'], rows)}`;
+        },
+
+        growthHtml() {
+          const source = this.world === 'tower' ? 'tower' : `zone:${this.world}`;
+          const line = (label, sim, now) => {
+            const mob = this.odds(source, sim)[0];
+            return `<tr class="${now ? 'now' : ''}"><td>${label}</td>${this.cell(mob.dropPct)}${this.cell(this.perWin(mob, 'legendary'))}${this.cell(this.perWin(mob, 'mythic'))}</tr>`;
+          };
+          const withNow = (list, now) => [...new Set([...list, now])].sort((a, b) => a - b);
+          const levels = withNow([1, 25, 50, 75, MAX_LEVEL], this.sim.level).map(level => {
+            const sim = { ...this.sim, level };
+            return line(`Nível ${level}<small>Sorte ${this.luck(sim)}</small>`, sim, level === this.sim.level);
+          });
+          const current = this.luck(), base = this.baseLuck();
+          const lucks = withNow([0, 50, 100, 200, 400, 800], current).map(l => line(`Sorte ${l}`, { ...this.sim, extra: l - base }, l === current));
+          const head = ['Qualquer item', 'Lendário', 'Mítico'];
+          return `<h2>Quanto o nível e a Sorte ajudam</h2>
+            <p>O nível não entra direto no sorteio. Ele aumenta a sua Sorte, e a Sorte aumenta a chance. Valores por monstro comum${this.world === 'tower' ? ' da Torre, onde a chance de cair um item é fixa e a Sorte só melhora a raridade' : ''}; a linha dourada é a sua situação.</p>
+            <div class="guide-pair"><div><h3>Subindo de nível</h3>${this.table(['Nível', ...head], levels)}</div><div><h3>Juntando Sorte</h3>${this.table(['Sorte', ...head], lucks)}</div></div>`;
+        },
+
+        shopHtml() {
+          const sources = [['buy_chest', 'Baú do Mercador'], ['buy_epic_chest', 'Baú Relíquia'], ...GameData.recipes.filter(r => r.type === 'gear').map(r => [r.id, r.name])];
+          const ids = Object.keys(GameData.rarities).slice(1);
+          const rows = sources.map(([id, name]) => {
+            const [s] = this.odds(id);
+            return `<tr><td>${name}</td>${ids.map(r => this.cell(this.perWin(s, r))).join('')}</tr>`;
+          });
+          return `<h2>Mercador e Forja</h2><p>Aqui o item é garantido, e a Sorte decide a raridade.</p><div class="guide-shop">${this.table(['Origem', ...ids.map(id => GameData.rarities[id].name)], rows)}</div>`;
+        },
+
+        render() {
+          const { sim } = this;
+          const focused = document.activeElement && document.activeElement.dataset.guideSet;
+          const btn = (key, label, on) => `<button class="${on ? 'btn-gold' : ''}" data-guide-set="${key}" aria-pressed="${on}">${label}</button>`;
+          document.getElementById('guide-class').innerHTML = Object.values(GameData.classes).map(c => btn(`classId:${c.id}`, `${c.icon} ${c.name}`, c.id === sim.classId)).join('');
+          document.getElementById('guide-diff').innerHTML = Object.values(GameData.difficulties).map(d => btn(`difficulty:${d.id}`, `${d.icon} ${d.name}`, d.id === sim.difficulty)).join('');
+          document.getElementById('guide-extra').innerHTML = btn('amulet:', `🍀 Amuleto da Fortuna: ${sim.amulet ? 'ligado' : 'desligado'}`, sim.amulet) +
+            (playerState ? '<button data-guide-set="hero:">↺ Usar meu herói</button>' : '');
+
+          const luck = this.luck(), base = this.baseLuck();
+          const put = (id, value) => { const el = document.getElementById(id); if (el !== document.activeElement || el.type === 'range') el.value = value; };
+          document.getElementById('guide-level').max = document.getElementById('guide-level-range').max = MAX_LEVEL;
+          put('guide-level', sim.level); put('guide-level-range', sim.level);
+          put('guide-luck', luck); put('guide-luck-range', luck);
+          document.getElementById('guide-luck-hint').textContent = `${base} vêm da classe e do nível${sim.amulet ? ' e do Amuleto' : ''}, ${sim.extra} de itens, gemas e bônus.`;
+
+          document.getElementById('guide-worlds').innerHTML = [...GameData.zones.map(z => {
+            const band = ProgressionSystem.zoneBand(z.id);
+            const mine = sim.level >= band.min && (sim.level < band.max || band.max === MAX_LEVEL);
+            return { id: String(z.id), name: z.name, img: z.boss.id, note: mine ? '<small class="mine">Seu nível</small>' : `<small>Nível ${band.min} a ${band.max}</small>` };
+          }), { id: 'tower', name: 'Torre Infinita', img: 'astr_gua', note: '<small>Sem limite</small>' }].map(w =>
+            `<button class="guide-world" data-guide-set="world:${w.id}" aria-pressed="${w.id === this.world}"><img src="assets/sprites25d/monsters/${w.img}.png" alt="" />${w.name}${w.note}</button>`).join('');
+
+          const cols = this.columns();
+          document.getElementById('guide-live').innerHTML = this.liveHtml(cols);
+          document.getElementById('guide-results').innerHTML = this.worldHtml(cols) + this.itemsHtml(cols) + this.worldsHtml() + this.growthHtml() + this.shopHtml() + `
+            <h2>Bom saber</h2>
+            <ul>
+              <li>“1 em 200” é a média de muitas lutas. Cada sorteio é independente: 200 vitórias não garantem o item.</li>
+              <li>A Sorte vem do nível, dos atributos dos itens, das gemas de ${GameData.gems.onyx.name}, da constelação ${GameData.constellations.find(c => c.id === 'fortune').name}, do Amuleto da Fortuna e do VIP.</li>
+              <li>A dificuldade soma Sorte ao sorteio de raridade e dá peso extra a Épicos, Lendários e Míticos. Ela não muda a chance de cair um item.</li>
+              <li>Com o jogo fechado o herói junta Ouro, XP e material, mas não itens.</li>
+              <li>Com a mochila cheia, o item que cair vira Ouro.</li>
+            </ul>`;
+          if (focused) { const el = document.querySelector(`[data-guide-set="${focused}"]`); if (el) el.focus({ preventScroll: true }); }
+        },
+
+        set(key, value) {
+          if (key === 'hero') this.useHero();
+          else if (key === 'amulet') this.sim.amulet = !this.sim.amulet;
+          else if (key === 'world' || key === 'rarity') this[key] = value;
+          else this.sim[key] = value;
+          this.render();
+        },
+
+        // O endereço manda, como nas páginas legais: #guia abre, outro endereço fecha.
+        sync() {
+          const view = document.getElementById('guide');
+          const open = location.hash === '#guia';
+          if (open === this.isOpen()) return;
+          view.classList.toggle('open', open);
+          document.body.style.overflow = open ? 'hidden' : '';
+          if (!open) {
+            if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus();
+            return;
+          }
+          this.lastFocus = document.activeElement;
+          this.useHero();
+          this.render();
+          view.scrollTop = 0;
+          document.getElementById('btn-close-guide').focus();
+        },
+
+        close() {
+          history.replaceState(null, '', location.pathname + location.search);
+          this.sync();
+        },
+
+        bind() {
+          window.addEventListener('hashchange', () => this.sync());
+          document.addEventListener('click', e => {
+            const btn = e.target.closest('[data-guide]');
+            if (btn) { this.world = btn.dataset.guide; location.hash = 'guia'; }
+          });
+          document.getElementById('btn-close-guide').addEventListener('click', () => this.close());
+          const view = document.getElementById('guide');
+          view.addEventListener('click', e => {
+            const btn = e.target.closest('[data-guide-set]');
+            if (btn) this.set(...btn.dataset.guideSet.split(':'));
+          });
+          view.addEventListener('keydown', e => {
+            e.stopPropagation(); // não aciona os atalhos de combate
+            if (e.key === 'Escape') this.close();
+          });
+          const number = (id, apply) => ['', '-range'].forEach(suffix => {
+            const el = document.getElementById(id + suffix);
+            el.addEventListener('input', () => { if (el.value !== '') { apply(Math.floor(Number(el.value)) || 0); this.render(); } });
+            // Só acerta o número digitado: redesenhar aqui engoliria o clique que tirou o foco do campo.
+            el.addEventListener('change', () => { el.value = id === 'guide-level' ? this.sim.level : this.luck(); });
+          });
+          number('guide-level', v => { this.sim.level = Math.min(MAX_LEVEL, Math.max(1, v)); });
+          number('guide-luck', v => { this.sim.extra = Math.max(0, Math.min(9999, v) - this.baseLuck()); });
+          this.sync();
         }
       };
 
@@ -6876,10 +7855,64 @@
       /* =======================================================================
          12. EVENTOS, ATALHOS DE TECLADO & INICIALIZAÇÃO
          ======================================================================= */
+      /* =======================================================================
+         APP INSTALÁVEL — INSTALAÇÃO, SERVICE WORKER E VOLTA DO SEGUNDO PLANO
+         ======================================================================= */
+      const AppShell = {
+        installPrompt: null, hiddenAt: 0, lastBeat: Date.now(),
+
+        isInstalled() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
+        isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+        updateButton() {
+          document.getElementById('btn-install').style.display = !this.isInstalled() && (this.installPrompt || this.isIOS()) ? 'inline-block' : 'none';
+        },
+        async install() {
+          const modal = document.getElementById('modal-install');
+          if (!this.installPrompt) { modal.classList.add('open'); return; }
+          const prompt = this.installPrompt;
+          this.installPrompt = null; // o navegador só deixa usar uma vez
+          prompt.prompt();
+          await prompt.userChoice;
+          this.updateButton();
+        },
+        // No celular o sistema congela o jogo em segundo plano. Na volta, esse tempo conta como progresso offline.
+        onVisibility() {
+          if (!playerState || !CloudService.isLoggedIn()) return;
+          if (document.hidden) {
+            this.hiddenAt = Date.now();
+            SaveManager.save('Saída', true);
+            return;
+          }
+          const frozen = Date.now() - this.lastBeat;
+          this.lastBeat = Date.now();
+          if (this.hiddenAt && frozen > 5 * 60000) {
+            playerState.lastLoginTimestamp = Math.max(this.hiddenAt, Date.now() - frozen);
+            SaveManager.processOfflineProgress();
+            UIRenderer.renderAll();
+          }
+          WorldBoss.refresh();
+        },
+        bind() {
+          window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.installPrompt = e; this.updateButton(); });
+          window.addEventListener('appinstalled', () => { this.installPrompt = null; this.updateButton(); UIRenderer.toast('📲 Grimhold instalado!'); });
+          document.getElementById('btn-install').addEventListener('click', () => this.install());
+          document.getElementById('btn-close-install').addEventListener('click', () => document.getElementById('modal-install').classList.remove('open'));
+          document.addEventListener('visibilitychange', () => this.onVisibility());
+          setInterval(() => { if (Date.now() - this.lastBeat < 5 * 60000 || !document.hidden) this.lastBeat = Date.now(); }, 5000);
+          this.updateButton();
+          if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker:', err.message || err));
+          }
+        }
+      };
+
       function bindEvents() {
+        AppShell.bind();
         OddsModal.bind();
         WardrobeSystem.bind();
+        ItemViewer.bind();
         LegalPages.bind();
+        DropGuide.bind();
         document.getElementById('nav-tabs').addEventListener('click', e => {
           const btn = e.target.closest('.nav-tab');
           if (!btn) return;
@@ -7014,6 +8047,11 @@
 
         document.getElementById('mode-world').addEventListener('click', () => WorldMap.setSubView('world'));
         document.getElementById('mode-tower').addEventListener('click', () => WorldMap.setSubView('tower'));
+        document.getElementById('mode-titan').addEventListener('click', () => WorldMap.setSubView('titan'));
+        document.getElementById('titan-details').addEventListener('click', e => {
+          if (e.target.closest('[data-titan-claim]')) WorldBoss.claim();
+          else if (e.target.closest('[data-titan-refresh]')) WorldBoss.refresh();
+        });
         document.getElementById('mode-bestiary').addEventListener('click', () => WorldMap.setSubView('bestiary'));
         document.getElementById('zone-list').addEventListener('click', e => {
           const card = e.target.closest('.zone-card');
@@ -7168,7 +8206,7 @@
           const reader = new FileReader();
           reader.onload = () => {
             try {
-              const parsed = SaveManager.migrate(JSON.parse(reader.result));
+              const parsed = SaveManager.migrate(stripHtmlDeep(JSON.parse(reader.result)));
               if (!parsed || !GameData.classes[parsed.classId]) throw new Error();
               playerState = parsed; CombatEngine.enemy = null;
               SaveManager.save('Import JSON'); UIRenderer.toast('✅ .JSON carregado!'); UIRenderer.renderAll();
