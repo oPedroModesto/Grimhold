@@ -997,16 +997,17 @@
               retention: '🔥🔥 Alto',
               revenue: '💰 Médio',
               highRevenue: false,
-              summary: 'Tabela leve de eventos para medir jogadores por dia, quem volta no dia 1, 7 e 30 e a conversão da loja.',
-              desc: 'Registra eventos enxutos (login diário, abertura da loja, checkout iniciado) para enxergar quantas pessoas jogam por dia, quantas voltam e onde travam.',
+              summary: 'Registro leve de dias jogados para medir jogadores por dia, quem volta no dia 1, 7 e 30 e a conversão da loja.',
+              desc: 'Registra um dia jogado por conta e se abriu a Loja VIP, e cruza com os pedidos de pagamento, para enxergar quantas pessoas jogam por dia, quantas voltam e onde travam.',
               why: 'Sem medir quem volta e quantos concluem o PIX, você otimiza no escuro.',
               checklist: [
-                { done: false, text: 'Criar tabela public.analytics_events leve (login, shop_open, checkout_start)' },
-                { done: false, text: 'Registrar os eventos no jogo' },
-                { done: false, text: 'Consulta de retenção no dia 1, 7 e 30' },
-                { done: false, text: 'Consulta SQL pronta para ver DAU, cadastros/dia e funil de conversão' }
+                { done: true, text: 'Tabela public.player_days: uma linha por conta e dia jogado, com a abertura da Loja VIP' },
+                { done: true, text: 'Registrar a visita do dia no jogo' },
+                { done: true, text: 'Consulta de retenção no dia 1, 7 e 30: SELECT * FROM public.player_report()' },
+                { done: true, text: 'Jogadores por dia, cadastros por dia e funil de conversão na mesma consulta' },
+                { done: false, text: 'Aplicar supabase/migrations/20261230_retorno_dos_jogadores.sql no Supabase e publicar o site' }
               ],
-              tech: ['public.analytics_events']
+              tech: ['public.player_days', 'record_visit', 'player_report']
             },
             {
               id: 'm_auth_emails',

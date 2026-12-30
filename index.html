@@ -2741,6 +2741,7 @@
             if (error) throw error;
             if (data && data.session && data.session.user) {
               this.user = data.session.user;
+              VisitLog.record();
               const loaded = await this.pullAccountFromCloud();
               await MonetizationSystem.loadAll();
               this.fetchLeaderboard();
@@ -3090,6 +3091,7 @@
               UIRenderer.toast('⚔️ Login realizado! Carregando seus heróis...');
             }
 
+            VisitLog.record();
             const loaded = await this.pullAccountFromCloud();
             await MonetizationSystem.loadAll();
             await this.fetchLeaderboard();
@@ -8215,8 +8217,34 @@
         }
       };
 
+      // Conta o dia jogado, para medir quantos voltam. Guarda só conta, dia e se abriu a Loja VIP.
+      // Só conta com alguém presente: jogo aberto sozinho de um dia para o outro não vale como retorno.
+      const VisitLog = {
+        sent: {},      // o que já foi registrado: conta + dia (e loja)
+        retryAt: 0,
+        async record(openedStore = false) {
+          if (!CloudService.isLoggedIn() || document.hidden) return;
+          const visit = CloudService.user.id + getSeasonDayKey(), key = openedStore ? visit + ':loja' : visit;
+          if (this.sent[key] || Date.now() < this.retryAt) return;
+          this.sent[key] = this.sent[visit] = true;
+          try {
+            const { error } = await CloudService.client.rpc('record_visit', { p_opened_store: openedStore });
+            if (error) throw error;
+          } catch (err) {
+            delete this.sent[key]; delete this.sent[visit];
+            this.retryAt = Date.now() + 10 * 60000; // banco sem a função ou sem conexão: o jogo segue e tenta mais tarde
+          }
+        },
+        bind() {
+          document.addEventListener('pointerdown', () => this.record());
+          document.addEventListener('keydown', () => this.record());
+          document.addEventListener('visibilitychange', () => this.record());
+        }
+      };
+
       function bindEvents() {
         AppShell.bind();
+        VisitLog.bind();
         OddsModal.bind();
         WardrobeSystem.bind();
         InventoryUI.bind();
@@ -8231,6 +8259,7 @@
           document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
           btn.classList.add('active');
           document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'premium') VisitLog.record(true);
         });
 
         document.getElementById('btn-cloud-auth').addEventListener('click', () => CloudService.openModal(CloudService.isLoggedIn() && Boolean(playerState)));

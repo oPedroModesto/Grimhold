@@ -15,6 +15,13 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 - **`ferramentas/cavaleiro/`**: scripts que geram os quadros do cavaleiro (`mundo/arte/cavaleiro.webp`). O cavalo é modelado em 3D no Blender e o Guerreiro vem da arte da arena.
 - **`ferramentas/mundo/`**: scripts que geram o cenário pintado. `mundo.py` modela e renderiza cada peça no Blender (módulo `bpy`) e `acabar.py` dá o acabamento e monta os atlas em `mundo/arte/` e o índice `mundo/pecas.js`. As cores de cada terra são aplicadas no navegador, por `mundo/cena.js`.
 
+## Retorno dos jogadores
+O jogo registra um dia jogado por conta (`player_days`). Para ver jogadores por dia, quantos voltaram depois de 1, 7 e 30 dias e quantos abriram a loja e pagaram, rode no SQL Editor do Supabase:
+
+```sql
+SELECT * FROM public.player_report();
+```
+
 ## Artes dos itens
 Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`.
 Para mudar ou criar peças, edite `ferramentas/itens/temas.py` (cores e lista) e `modelar.py` (formas), e rode:
