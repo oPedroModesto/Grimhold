@@ -1,174 +1,377 @@
 -- =============================================================================
--- GRIMHOLD: CRÔNICAS DA CINZA (2.5D) — SUPABASE SCHEMA (LOGIN + SAVES + RANKING)
--- Projeto: Grimhold (vnnldzmeoajwwslvsupw)
--- Aplicado via migração: create_aethelgard_profiles_characters_and_leaderboard
+-- GRIMHOLD: CRÔNICAS DA CINZA (2.5D) — BANCO COMPLETO
+-- Contas, saves, ranking, loja, pagamentos, passe de temporada e cupons.
+--
+-- Fonte: exportação do schema public do projeto Supabase em 30/12/2026, feita com
+-- supabase/tools/exportar_esquema.sql. O conteúdo entre BEGIN e COMMIT é a saída
+-- da exportação, sem edição: nada aqui foi deduzido.
+--
+-- PARA QUE SERVE: recriar o banco em um projeto Supabase NOVO e VAZIO (Postgres 17).
+-- Cole no SQL Editor e rode uma vez. Em um banco que já tem as tabelas, o script
+-- para no primeiro CREATE TABLE e a transação é desfeita: ele não atualiza bancos.
+--
+-- NÃO INCLUI DADOS: o catálogo (store_products) e os cupons (promo_codes) nascem
+-- vazios. Também ficam fora os segredos das Edge Functions (ASAAS_API_KEY,
+-- ASAAS_WEBHOOK_TOKEN) e as configurações de Auth.
+--
+-- AO MUDAR O BANCO: rode a exportação de novo e troque o conteúdo entre BEGIN e COMMIT.
 -- =============================================================================
 
--- 1. Tabela de Perfis de Conta (vinculada ao Supabase Auth: auth.users)
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  display_name TEXT NOT NULL DEFAULT 'Aventureiro',
-  active_slot_id TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+BEGIN;
+
+-- Exportado do schema public (Postgres 17.12)
+SET check_function_bodies = off;
+
+-- extensão instalada: pg_stat_statements (schema extensions)
+
+-- extensão instalada: pgcrypto (schema extensions)
+
+-- extensão instalada: plpgsql (schema pg_catalog)
+
+-- extensão instalada: supabase_vault (schema vault)
+
+-- extensão instalada: uuid-ossp (schema extensions)
+
+CREATE TABLE public.account_entitlements (
+  user_id uuid NOT NULL,
+  grimshards integer DEFAULT 0 NOT NULL,
+  is_founder boolean DEFAULT false NOT NULL,
+  first_shard_bonus_used boolean DEFAULT false NOT NULL,
+  vip_until timestamp with time zone,
+  season_id text DEFAULT 's1_cinzas'::text NOT NULL,
+  season_pass_premium boolean DEFAULT false NOT NULL,
+  season_xp integer DEFAULT 0 NOT NULL,
+  owned_auras text[] DEFAULT ARRAY[]::text[] NOT NULL,
+  equipped_aura text,
+  extra_bag_slots integer DEFAULT 0 NOT NULL,
+  extra_char_slots integer DEFAULT 0 NOT NULL,
+  boost_xp_until timestamp with time zone,
+  boost_luck_until timestamp with time zone,
+  forge_protectors integer DEFAULT 0 NOT NULL,
+  pending_chests integer DEFAULT 0 NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
--- 2. Tabela de Personagens & Saves (até 6 personagens por conta)
-CREATE TABLE IF NOT EXISTS public.characters (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  slot_id TEXT NOT NULL,
-  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 24),
-  class_id TEXT NOT NULL CHECK (class_id IN ('warrior', 'mage', 'rogue')),
-  level INTEGER NOT NULL DEFAULT 1 CHECK (level >= 1 AND level <= 200),
-  elo INTEGER NOT NULL DEFAULT 150,
-  power INTEGER NOT NULL DEFAULT 100,
-  max_tower_floor INTEGER NOT NULL DEFAULT 0,
-  rebirths INTEGER NOT NULL DEFAULT 0,
-  difficulty TEXT NOT NULL DEFAULT 'normal' CHECK (difficulty IN ('normal', 'nightmare', 'inferno')),
-  weapon_rarity TEXT NOT NULL DEFAULT 'common',
-  armor_rarity TEXT NOT NULL DEFAULT 'common',
-  save_version INTEGER NOT NULL DEFAULT 4,
-  save_data JSONB NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT characters_user_slot_unique UNIQUE (user_id, slot_id)
+CREATE TABLE public.characters (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  user_id uuid NOT NULL,
+  slot_id text NOT NULL,
+  name text NOT NULL,
+  class_id text NOT NULL,
+  level integer DEFAULT 1 NOT NULL,
+  elo integer DEFAULT 150 NOT NULL,
+  power integer DEFAULT 100 NOT NULL,
+  max_tower_floor integer DEFAULT 0 NOT NULL,
+  rebirths integer DEFAULT 0 NOT NULL,
+  difficulty text DEFAULT 'normal'::text NOT NULL,
+  weapon_rarity text DEFAULT 'common'::text NOT NULL,
+  armor_rarity text DEFAULT 'common'::text NOT NULL,
+  save_version integer DEFAULT 4 NOT NULL,
+  save_data jsonb NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
--- Índices para carregamento rápido da conta e ordenação do Ranking Global
-CREATE INDEX IF NOT EXISTS idx_characters_user_id ON public.characters(user_id);
-CREATE INDEX IF NOT EXISTS idx_characters_elo_desc ON public.characters(elo DESC, power DESC);
-CREATE INDEX IF NOT EXISTS idx_characters_power_desc ON public.characters(power DESC);
-CREATE INDEX IF NOT EXISTS idx_characters_tower_desc ON public.characters(max_tower_floor DESC);
+CREATE TABLE public.payment_orders (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  user_id uuid NOT NULL,
+  product_id text NOT NULL,
+  asaas_payment_id text,
+  billing_type text DEFAULT 'PIX'::text NOT NULL,
+  amount_brl numeric(10,2) NOT NULL,
+  status text DEFAULT 'PENDING'::text NOT NULL,
+  invoice_url text,
+  pix_payload text,
+  pix_qr_base64 text,
+  paid_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
 
--- 3. Trigger para atualizar updated_at automaticamente (search_path imutável)
-CREATE OR REPLACE FUNCTION public.set_updated_at()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SET search_path = ''
-AS $$
+CREATE TABLE public.profiles (
+  id uuid NOT NULL,
+  display_name text DEFAULT 'Aventureiro'::text NOT NULL,
+  active_slot_id text,
+  created_at timestamp with time zone DEFAULT now() NOT NULL,
+  updated_at timestamp with time zone DEFAULT now() NOT NULL,
+  asaas_customer_id text
+);
+
+CREATE TABLE public.promo_codes (
+  code text NOT NULL,
+  description text NOT NULL,
+  reward_shards integer DEFAULT 0 NOT NULL,
+  reward_gold integer DEFAULT 0 NOT NULL,
+  reward_chests integer DEFAULT 0 NOT NULL,
+  reward_vip_days integer DEFAULT 0 NOT NULL,
+  max_uses integer DEFAULT 1000 NOT NULL,
+  used_count integer DEFAULT 0 NOT NULL,
+  expires_at timestamp with time zone,
+  active boolean DEFAULT true NOT NULL,
+  created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public.promo_redemptions (
+  user_id uuid NOT NULL,
+  code text NOT NULL,
+  redeemed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public.season_pass_claims (
+  user_id uuid NOT NULL,
+  season_id text DEFAULT 's1_cinzas'::text NOT NULL,
+  tier integer NOT NULL,
+  track text NOT NULL,
+  claimed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public.store_products (
+  id text NOT NULL,
+  title text NOT NULL,
+  description text NOT NULL,
+  category text NOT NULL,
+  price_brl numeric(10,2) NOT NULL,
+  shards_amount integer DEFAULT 0 NOT NULL,
+  vip_days integer DEFAULT 0 NOT NULL,
+  grants_founder boolean DEFAULT false NOT NULL,
+  grants_season_pass boolean DEFAULT false NOT NULL,
+  grants_chests integer DEFAULT 0 NOT NULL,
+  badge text,
+  sort_order integer DEFAULT 0 NOT NULL,
+  active boolean DEFAULT true NOT NULL
+);
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_extra_bag_slots_check CHECK (((extra_bag_slots >= 0) AND (extra_bag_slots <= 100)));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_extra_char_slots_check CHECK (((extra_char_slots >= 0) AND (extra_char_slots <= 6)));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_forge_protectors_check CHECK ((forge_protectors >= 0));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_grimshards_check CHECK ((grimshards >= 0));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_pending_chests_check CHECK ((pending_chests >= 0));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_pkey PRIMARY KEY (user_id);
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_season_xp_check CHECK ((season_xp >= 0));
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_class_id_check CHECK ((class_id = ANY (ARRAY['warrior'::text, 'mage'::text, 'rogue'::text])));
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_difficulty_check CHECK ((difficulty = ANY (ARRAY['normal'::text, 'nightmare'::text, 'inferno'::text])));
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_level_check CHECK (((level >= 1) AND (level <= 200)));
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_name_check CHECK (((char_length(name) >= 1) AND (char_length(name) <= 24)));
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_user_slot_unique UNIQUE (user_id, slot_id);
+
+ALTER TABLE public.payment_orders ADD CONSTRAINT payment_orders_asaas_payment_id_key UNIQUE (asaas_payment_id);
+
+ALTER TABLE public.payment_orders ADD CONSTRAINT payment_orders_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.payment_orders ADD CONSTRAINT payment_orders_status_check CHECK ((status = ANY (ARRAY['PENDING'::text, 'PAID'::text, 'FAILED'::text, 'CANCELLED'::text, 'REFUNDED'::text])));
+
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.promo_codes ADD CONSTRAINT promo_codes_pkey PRIMARY KEY (code);
+
+ALTER TABLE public.promo_redemptions ADD CONSTRAINT promo_redemptions_pkey PRIMARY KEY (user_id, code);
+
+ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_pkey PRIMARY KEY (user_id, season_id, tier, track);
+
+ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_tier_check CHECK (((tier >= 1) AND (tier <= 20)));
+
+ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_track_check CHECK ((track = ANY (ARRAY['free'::text, 'premium'::text])));
+
+ALTER TABLE public.store_products ADD CONSTRAINT store_products_category_check CHECK ((category = ANY (ARRAY['bundle'::text, 'vip'::text, 'pass'::text, 'shards'::text])));
+
+ALTER TABLE public.store_products ADD CONSTRAINT store_products_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.store_products ADD CONSTRAINT store_products_price_brl_check CHECK ((price_brl >= 5.00));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE public.characters ADD CONSTRAINT characters_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE public.payment_orders ADD CONSTRAINT payment_orders_product_id_fkey FOREIGN KEY (product_id) REFERENCES store_products(id);
+
+ALTER TABLE public.payment_orders ADD CONSTRAINT payment_orders_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE public.promo_redemptions ADD CONSTRAINT promo_redemptions_code_fkey FOREIGN KEY (code) REFERENCES promo_codes(code) ON DELETE CASCADE;
+
+ALTER TABLE public.promo_redemptions ADD CONSTRAINT promo_redemptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+CREATE INDEX idx_characters_elo_desc ON public.characters USING btree (elo DESC, power DESC);
+
+CREATE INDEX idx_characters_power_desc ON public.characters USING btree (power DESC);
+
+CREATE INDEX idx_characters_tower_desc ON public.characters USING btree (max_tower_floor DESC);
+
+CREATE INDEX idx_characters_user_id ON public.characters USING btree (user_id);
+
+CREATE INDEX idx_payment_orders_user ON public.payment_orders USING btree (user_id, created_at DESC);
+
+CREATE OR REPLACE FUNCTION public.add_season_xp(p_delta integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_safe INTEGER := LEAST(GREATEST(p_delta, 1), 350);
+  v_ent public.account_entitlements%ROWTYPE;
 BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+  UPDATE public.account_entitlements SET season_xp = LEAST(season_xp + v_safe, 20000) WHERE user_id = v_uid RETURNING * INTO v_ent;
+  RETURN to_jsonb(v_ent);
 END;
-$$;
+$function$
+;
 
-REVOKE ALL ON FUNCTION public.set_updated_at() FROM PUBLIC, anon, authenticated;
-
-DROP TRIGGER IF EXISTS trg_profiles_updated_at ON public.profiles;
-CREATE TRIGGER trg_profiles_updated_at
-  BEFORE UPDATE ON public.profiles
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
-
-DROP TRIGGER IF EXISTS trg_characters_updated_at ON public.characters;
-CREATE TRIGGER trg_characters_updated_at
-  BEFORE UPDATE ON public.characters
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
-
--- 4. Trigger automático para criar perfil em public.profiles ao cadastrar usuário
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
+CREATE OR REPLACE FUNCTION public.claim_season_reward(p_tier integer, p_track text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+  v_level INTEGER;
+  v_shards INTEGER := 0;
+  v_gold INTEGER := 0;
+  v_frag INTEGER := 0;
+  v_chest BOOLEAN := FALSE;
+  v_aura TEXT := NULL;
 BEGIN
-  INSERT INTO public.profiles (id, display_name)
-  VALUES (
-    NEW.id,
-    COALESCE(
-      NULLIF(TRIM(NEW.raw_user_meta_data ->> 'display_name'), ''),
-      SPLIT_PART(NEW.email, '@', 1),
-      'Aventureiro'
-    )
-  )
-  ON CONFLICT (id) DO NOTHING;
-  RETURN NEW;
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  IF p_tier < 1 OR p_tier > 20 OR p_track NOT IN ('free', 'premium') THEN RAISE EXCEPTION 'Recompensa inválida.'; END IF;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+  v_level := LEAST(20, 1 + FLOOR(v_ent.season_xp / 500));
+  IF v_level < p_tier THEN RAISE EXCEPTION 'Alcance o Nível % do Passe primeiro (atual: %).', p_tier, v_level; END IF;
+  IF p_track = 'premium' AND NOT v_ent.season_pass_premium THEN RAISE EXCEPTION 'Ative o Passe de Temporada Premium para resgatar esta recompensa!'; END IF;
+
+  INSERT INTO public.season_pass_claims (user_id, season_id, tier, track) VALUES (v_uid, v_ent.season_id, p_tier, p_track);
+
+  IF p_track = 'free' THEN
+    IF p_tier % 5 = 0 THEN v_shards := 25; v_frag := 3;
+    ELSE v_gold := 250 * p_tier; v_frag := CASE WHEN p_tier % 2 = 0 THEN 1 ELSE 0 END; END IF;
+  ELSE
+    IF p_tier = 20 THEN v_shards := 120; v_chest := TRUE; v_aura := 'aura_solar';
+    ELSIF p_tier = 10 THEN v_shards := 80; v_chest := TRUE; v_aura := 'aura_astral';
+    ELSIF p_tier % 4 = 0 THEN v_shards := 45; v_chest := TRUE;
+    ELSE v_shards := 30; v_gold := 450 * p_tier; v_frag := 2; END IF;
+  END IF;
+
+  UPDATE public.account_entitlements SET
+    grimshards = grimshards + v_shards,
+    owned_auras = CASE WHEN v_aura IS NOT NULL AND NOT (v_aura = ANY(owned_auras)) THEN array_append(owned_auras, v_aura) ELSE owned_auras END
+  WHERE user_id = v_uid RETURNING * INTO v_ent;
+
+  RETURN jsonb_build_object('ok', TRUE, 'shards', v_shards, 'gold', v_gold, 'astral_shards', v_frag, 'grant_chest', v_chest, 'aura', v_aura, 'entitlements', to_jsonb(v_ent));
 END;
-$$;
+$function$
+;
 
-REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+CREATE OR REPLACE FUNCTION public.consume_entitlement_item(p_kind text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+  IF p_kind = 'forge_protector' THEN
+    IF v_ent.forge_protectors <= 0 THEN RAISE EXCEPTION 'Sem Martelo Protetor disponível.'; END IF;
+    UPDATE public.account_entitlements SET forge_protectors = forge_protectors - 1 WHERE user_id = v_uid RETURNING * INTO v_ent;
+  ELSIF p_kind = 'pending_chest' THEN
+    IF v_ent.pending_chests <= 0 THEN RAISE EXCEPTION 'Sem Baú Mítico pendente.'; END IF;
+    UPDATE public.account_entitlements SET pending_chests = pending_chests - 1 WHERE user_id = v_uid RETURNING * INTO v_ent;
+  ELSE RAISE EXCEPTION 'Tipo inválido.'; END IF;
+  RETURN to_jsonb(v_ent);
+END;
+$function$
+;
 
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+CREATE OR REPLACE FUNCTION public.equip_aura(p_aura_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+  IF p_aura_id IS NOT NULL AND NOT (p_aura_id = ANY(v_ent.owned_auras)) THEN RAISE EXCEPTION 'Aura não desbloqueada.'; END IF;
+  UPDATE public.account_entitlements SET equipped_aura = p_aura_id WHERE user_id = v_uid RETURNING * INTO v_ent;
+  RETURN to_jsonb(v_ent);
+END;
+$function$
+;
 
--- 5. Permissões explícitas de Data API + Row Level Security (RLS) com (select auth.uid())
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.characters TO authenticated;
+CREATE OR REPLACE FUNCTION public.fulfill_asaas_payment(p_asaas_payment_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_ord public.payment_orders%ROWTYPE;
+  v_prod public.store_products%ROWTYPE;
+  v_ent public.account_entitlements%ROWTYPE;
+  v_shards_credit INTEGER;
+BEGIN
+  SELECT * INTO v_ord FROM public.payment_orders WHERE asaas_payment_id = p_asaas_payment_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', FALSE, 'reason', 'order_not_found'); END IF;
+  IF v_ord.status = 'PAID' THEN RETURN jsonb_build_object('ok', TRUE, 'already_paid', TRUE); END IF;
 
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.characters ENABLE ROW LEVEL SECURITY;
+  SELECT * INTO v_prod FROM public.store_products WHERE id = v_ord.product_id;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_ord.user_id) ON CONFLICT (user_id) DO NOTHING;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_ord.user_id FOR UPDATE;
 
--- Políticas de profiles
-DROP POLICY IF EXISTS "profiles_select_own" ON public.profiles;
-CREATE POLICY "profiles_select_own"
-  ON public.profiles FOR SELECT
-  TO authenticated
-  USING ((select auth.uid()) = id);
+  v_shards_credit := v_prod.shards_amount;
+  IF v_prod.category = 'shards' AND NOT v_ent.first_shard_bonus_used THEN v_shards_credit := v_prod.shards_amount * 2; END IF;
 
-DROP POLICY IF EXISTS "profiles_insert_own" ON public.profiles;
-CREATE POLICY "profiles_insert_own"
-  ON public.profiles FOR INSERT
-  TO authenticated
-  WITH CHECK ((select auth.uid()) = id);
+  UPDATE public.account_entitlements SET
+    grimshards = grimshards + v_shards_credit,
+    first_shard_bonus_used = CASE WHEN v_prod.category = 'shards' THEN TRUE ELSE first_shard_bonus_used END,
+    is_founder = is_founder OR v_prod.grants_founder,
+    owned_auras = CASE WHEN v_prod.grants_founder AND NOT ('aura_founder' = ANY(owned_auras)) THEN array_append(owned_auras, 'aura_founder') ELSE owned_auras END,
+    equipped_aura = CASE WHEN v_prod.grants_founder AND equipped_aura IS NULL THEN 'aura_founder' ELSE equipped_aura END,
+    extra_bag_slots = CASE WHEN v_prod.grants_founder AND NOT v_ent.is_founder THEN LEAST(extra_bag_slots + 10, 100) ELSE extra_bag_slots END,
+    vip_until = CASE WHEN v_prod.vip_days > 0 THEN GREATEST(COALESCE(vip_until, NOW()), NOW()) + (v_prod.vip_days || ' days')::INTERVAL ELSE vip_until END,
+    season_pass_premium = season_pass_premium OR v_prod.grants_season_pass,
+    pending_chests = pending_chests + v_prod.grants_chests
+  WHERE user_id = v_ord.user_id;
 
-DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
-CREATE POLICY "profiles_update_own"
-  ON public.profiles FOR UPDATE
-  TO authenticated
-  USING ((select auth.uid()) = id)
-  WITH CHECK ((select auth.uid()) = id);
+  UPDATE public.payment_orders SET status = 'PAID', paid_at = NOW() WHERE id = v_ord.id;
+  RETURN jsonb_build_object('ok', TRUE, 'credited_shards', v_shards_credit, 'product_id', v_prod.id);
+END;
+$function$
+;
 
--- Políticas de characters (somente o dono lê/grava seu save_data completo)
-DROP POLICY IF EXISTS "characters_select_own" ON public.characters;
-CREATE POLICY "characters_select_own"
-  ON public.characters FOR SELECT
-  TO authenticated
-  USING ((select auth.uid()) = user_id);
-
-DROP POLICY IF EXISTS "characters_insert_own" ON public.characters;
-CREATE POLICY "characters_insert_own"
-  ON public.characters FOR INSERT
-  TO authenticated
-  WITH CHECK ((select auth.uid()) = user_id);
-
-DROP POLICY IF EXISTS "characters_update_own" ON public.characters;
-CREATE POLICY "characters_update_own"
-  ON public.characters FOR UPDATE
-  TO authenticated
-  USING ((select auth.uid()) = user_id)
-  WITH CHECK ((select auth.uid()) = user_id);
-
-DROP POLICY IF EXISTS "characters_delete_own" ON public.characters;
-CREATE POLICY "characters_delete_own"
-  ON public.characters FOR DELETE
-  TO authenticated
-  USING ((select auth.uid()) = user_id);
-
--- 6. Função RPC segura para o Ranking Global (expõe apenas estatísticas públicas de arena)
-CREATE OR REPLACE FUNCTION public.get_global_leaderboard(p_limit INTEGER DEFAULT 50)
-RETURNS TABLE (
-  id TEXT,
-  user_id UUID,
-  slot_id TEXT,
-  name TEXT,
-  guild TEXT,
-  class_id TEXT,
-  lv INTEGER,
-  elo INTEGER,
-  power INTEGER,
-  tower INTEGER,
-  rebirths INTEGER,
-  rar TEXT,
-  arm_rar TEXT
-)
-LANGUAGE sql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
+CREATE OR REPLACE FUNCTION public.get_global_leaderboard(p_limit integer DEFAULT 50)
+ RETURNS TABLE(id text, user_id uuid, slot_id text, name text, guild text, class_id text, lv integer, elo integer, power integer, tower integer, rebirths integer, rar text, arm_rar text)
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
   SELECT
     'cloud_' || c.id::TEXT AS id,
     c.user_id,
@@ -187,7 +390,317 @@ AS $$
   LEFT JOIN public.profiles p ON p.id = c.user_id
   ORDER BY c.elo DESC, c.power DESC
   LIMIT LEAST(GREATEST(p_limit, 1), 100);
-$$;
+$function$
+;
 
-REVOKE ALL ON FUNCTION public.get_global_leaderboard(INTEGER) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_global_leaderboard(INTEGER) TO anon, authenticated;
+CREATE OR REPLACE FUNCTION public.get_global_leaderboard_v2(p_limit integer DEFAULT 50)
+ RETURNS TABLE(id text, user_id uuid, slot_id text, name text, guild text, class_id text, lv integer, elo integer, power integer, tower integer, rebirths integer, rar text, arm_rar text, is_founder boolean, is_vip boolean, equipped_aura text)
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT
+    'cloud_' || c.id::TEXT AS id, c.user_id, c.slot_id, c.name,
+    COALESCE(NULLIF(p.display_name, ''), 'Nuvem') AS guild,
+    c.class_id, c.level AS lv, c.elo, c.power, c.max_tower_floor AS tower, c.rebirths,
+    c.weapon_rarity AS rar, c.armor_rarity AS arm_rar,
+    COALESCE(e.is_founder, FALSE) AS is_founder,
+    COALESCE(e.vip_until > NOW(), FALSE) AS is_vip,
+    e.equipped_aura
+  FROM public.characters c
+  LEFT JOIN public.profiles p ON p.id = c.user_id
+  LEFT JOIN public.account_entitlements e ON e.user_id = c.user_id
+  ORDER BY c.elo DESC, c.power DESC
+  LIMIT LEAST(GREATEST(p_limit, 1), 100);
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.get_my_monetization_state()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+  v_claims JSONB;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid;
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('tier', tier, 'track', track)), '[]'::jsonb)
+    INTO v_claims FROM public.season_pass_claims WHERE user_id = v_uid AND season_id = v_ent.season_id;
+  RETURN jsonb_build_object('entitlements', to_jsonb(v_ent), 'season_claims', v_claims, 'server_now', NOW());
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  INSERT INTO public.profiles (id, display_name)
+  VALUES (NEW.id, COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data ->> 'display_name'), ''), SPLIT_PART(NEW.email, '@', 1), 'Aventureiro'))
+  ON CONFLICT (id) DO NOTHING;
+  INSERT INTO public.account_entitlements (user_id) VALUES (NEW.id) ON CONFLICT (user_id) DO NOTHING;
+  RETURN NEW;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.redeem_promo_code(p_code text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_norm TEXT := UPPER(TRIM(COALESCE(p_code, '')));
+  v_promo public.promo_codes%ROWTYPE;
+  v_ent public.account_entitlements%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  IF v_norm = '' THEN RAISE EXCEPTION 'Digite um código promocional.'; END IF;
+  SELECT * INTO v_promo FROM public.promo_codes WHERE code = v_norm FOR UPDATE;
+  IF NOT FOUND OR NOT v_promo.active THEN RAISE EXCEPTION 'Código promocional inválido ou desativado.'; END IF;
+  IF v_promo.expires_at IS NOT NULL AND v_promo.expires_at < NOW() THEN RAISE EXCEPTION 'Este cupom já expirou.'; END IF;
+  IF v_promo.used_count >= v_promo.max_uses THEN RAISE EXCEPTION 'Este cupom atingiu o limite máximo de resgates.'; END IF;
+  IF EXISTS (SELECT 1 FROM public.promo_redemptions WHERE user_id = v_uid AND code = v_norm) THEN RAISE EXCEPTION 'Você já resgatou este cupom nesta conta!'; END IF;
+
+  INSERT INTO public.promo_redemptions (user_id, code) VALUES (v_uid, v_norm);
+  UPDATE public.promo_codes SET used_count = used_count + 1 WHERE code = v_norm;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+
+  UPDATE public.account_entitlements SET
+    grimshards = grimshards + v_promo.reward_shards,
+    pending_chests = pending_chests + v_promo.reward_chests,
+    vip_until = CASE WHEN v_promo.reward_vip_days > 0 THEN GREATEST(COALESCE(vip_until, NOW()), NOW()) + (v_promo.reward_vip_days || ' days')::INTERVAL ELSE vip_until END
+  WHERE user_id = v_uid RETURNING * INTO v_ent;
+
+  RETURN jsonb_build_object('ok', TRUE, 'description', v_promo.description, 'shards', v_promo.reward_shards, 'gold', v_promo.reward_gold, 'chests', v_promo.reward_chests, 'vip_days', v_promo.reward_vip_days, 'entitlements', to_jsonb(v_ent));
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.spend_grimshards(p_item_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+  v_cost INTEGER;
+  v_grant_chest BOOLEAN := FALSE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+
+  IF p_item_id = 'aura_crimson' THEN v_cost := 200; IF 'aura_crimson' = ANY(v_ent.owned_auras) THEN RAISE EXCEPTION 'Você já possui esta aura!'; END IF;
+  ELSIF p_item_id = 'aura_astral' THEN v_cost := 300; IF 'aura_astral' = ANY(v_ent.owned_auras) THEN RAISE EXCEPTION 'Você já possui esta aura!'; END IF;
+  ELSIF p_item_id = 'aura_solar' THEN v_cost := 450; IF 'aura_solar' = ANY(v_ent.owned_auras) THEN RAISE EXCEPTION 'Você já possui esta aura!'; END IF;
+  ELSIF p_item_id = 'boost_xp_2h' THEN v_cost := 60;
+  ELSIF p_item_id = 'boost_luck_2h' THEN v_cost := 80;
+  ELSIF p_item_id = 'qol_bag_20' THEN v_cost := 120; IF v_ent.extra_bag_slots >= 60 THEN RAISE EXCEPTION 'Limite máximo de expansão de mochila atingido!'; END IF;
+  ELSIF p_item_id = 'qol_char_slot' THEN v_cost := 180; IF v_ent.extra_char_slots >= 4 THEN RAISE EXCEPTION 'Limite máximo de slots extras de herói atingido!'; END IF;
+  ELSIF p_item_id = 'item_mythic_chest' THEN v_cost := 150; v_grant_chest := TRUE;
+  ELSIF p_item_id = 'item_forge_shield' THEN v_cost := 90;
+  ELSE RAISE EXCEPTION 'Item inválido na Loja de Cristais.'; END IF;
+
+  IF v_ent.grimshards < v_cost THEN RAISE EXCEPTION 'Cristais insuficientes (necessário: % 💠).', v_cost; END IF;
+
+  UPDATE public.account_entitlements SET
+    grimshards = grimshards - v_cost,
+    owned_auras = CASE WHEN p_item_id IN ('aura_crimson', 'aura_astral', 'aura_solar') THEN array_append(owned_auras, p_item_id) ELSE owned_auras END,
+    equipped_aura = CASE WHEN p_item_id IN ('aura_crimson', 'aura_astral', 'aura_solar') THEN p_item_id ELSE equipped_aura END,
+    boost_xp_until = CASE WHEN p_item_id = 'boost_xp_2h' THEN GREATEST(COALESCE(boost_xp_until, NOW()), NOW()) + INTERVAL '2 hours' ELSE boost_xp_until END,
+    boost_luck_until = CASE WHEN p_item_id = 'boost_luck_2h' THEN GREATEST(COALESCE(boost_luck_until, NOW()), NOW()) + INTERVAL '2 hours' ELSE boost_luck_until END,
+    extra_bag_slots = CASE WHEN p_item_id = 'qol_bag_20' THEN extra_bag_slots + 20 ELSE extra_bag_slots END,
+    extra_char_slots = CASE WHEN p_item_id = 'qol_char_slot' THEN extra_char_slots + 1 ELSE extra_char_slots END,
+    forge_protectors = CASE WHEN p_item_id = 'item_forge_shield' THEN forge_protectors + 1 ELSE forge_protectors END
+  WHERE user_id = v_uid RETURNING * INTO v_ent;
+
+  RETURN jsonb_build_object('ok', TRUE, 'grant_chest', v_grant_chest, 'entitlements', to_jsonb(v_ent));
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.validate_character_save()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_max_power INTEGER;
+BEGIN
+  NEW.level := LEAST(GREATEST(NEW.level, 1), 100);
+  NEW.rebirths := LEAST(GREATEST(NEW.rebirths, 0), 50);
+  NEW.max_tower_floor := LEAST(GREATEST(NEW.max_tower_floor, 0), 500);
+  NEW.elo := LEAST(GREATEST(NEW.elo, 0), 15000);
+  v_max_power := (NEW.level * 1200 + 8000) * (1 + NEW.rebirths * 2);
+  NEW.power := LEAST(GREATEST(NEW.power, 50), v_max_power);
+  RETURN NEW;
+END;
+$function$
+;
+
+CREATE TRIGGER trg_entitlements_updated_at BEFORE UPDATE ON public.account_entitlements FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+
+CREATE TRIGGER trg_characters_anticheat BEFORE INSERT OR UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION validate_character_save();
+
+CREATE TRIGGER trg_characters_updated_at BEFORE UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER trg_payment_orders_updated_at BEFORE UPDATE ON public.payment_orders FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER trg_profiles_updated_at BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+ALTER TABLE public.account_entitlements ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.characters ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.payment_orders ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.promo_codes ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.promo_redemptions ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.season_pass_claims ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.store_products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY entitlements_select_own ON public.account_entitlements AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY characters_delete_own ON public.characters AS PERMISSIVE FOR DELETE TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY characters_insert_own ON public.characters AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY characters_select_own ON public.characters AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY characters_update_own ON public.characters AS PERMISSIVE FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY payment_orders_select_own ON public.payment_orders AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY profiles_insert_own ON public.profiles AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = id));
+
+CREATE POLICY profiles_select_own ON public.profiles AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = id));
+
+CREATE POLICY profiles_update_own ON public.profiles AS PERMISSIVE FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = id)) WITH CHECK ((( SELECT auth.uid() AS uid) = id));
+
+CREATE POLICY season_claims_select_own ON public.season_pass_claims AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY store_products_public_read ON public.store_products AS PERMISSIVE FOR SELECT TO anon, authenticated USING ((active = true));
+
+REVOKE ALL ON TABLE public.account_entitlements FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.account_entitlements TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.account_entitlements TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.account_entitlements TO service_role;
+
+REVOKE ALL ON TABLE public.characters FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.characters TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.characters TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.characters TO service_role;
+
+REVOKE ALL ON TABLE public.payment_orders FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.payment_orders TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.payment_orders TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.payment_orders TO service_role;
+
+REVOKE ALL ON TABLE public.profiles FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.profiles TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.profiles TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.profiles TO service_role;
+
+REVOKE ALL ON TABLE public.promo_codes FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.promo_codes TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.promo_codes TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.promo_codes TO service_role;
+
+REVOKE ALL ON TABLE public.promo_redemptions FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.promo_redemptions TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.promo_redemptions TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.promo_redemptions TO service_role;
+
+REVOKE ALL ON TABLE public.season_pass_claims FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.season_pass_claims TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.season_pass_claims TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.season_pass_claims TO service_role;
+
+REVOKE ALL ON TABLE public.store_products FROM PUBLIC, anon, authenticated, service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.store_products TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.store_products TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.store_products TO service_role;
+
+REVOKE ALL ON ROUTINE public.add_season_xp(p_delta integer) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.add_season_xp(p_delta integer) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.add_season_xp(p_delta integer) TO service_role;
+
+REVOKE ALL ON ROUTINE public.claim_season_reward(p_tier integer, p_track text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.claim_season_reward(p_tier integer, p_track text) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.claim_season_reward(p_tier integer, p_track text) TO service_role;
+
+REVOKE ALL ON ROUTINE public.consume_entitlement_item(p_kind text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.consume_entitlement_item(p_kind text) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.consume_entitlement_item(p_kind text) TO service_role;
+
+REVOKE ALL ON ROUTINE public.equip_aura(p_aura_id text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.equip_aura(p_aura_id text) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.equip_aura(p_aura_id text) TO service_role;
+
+REVOKE ALL ON ROUTINE public.fulfill_asaas_payment(p_asaas_payment_id text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.fulfill_asaas_payment(p_asaas_payment_id text) TO service_role;
+
+REVOKE ALL ON ROUTINE public.get_global_leaderboard(p_limit integer) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.get_global_leaderboard(p_limit integer) TO anon;
+GRANT EXECUTE ON ROUTINE public.get_global_leaderboard(p_limit integer) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.get_global_leaderboard(p_limit integer) TO service_role;
+
+REVOKE ALL ON ROUTINE public.get_global_leaderboard_v2(p_limit integer) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.get_global_leaderboard_v2(p_limit integer) TO anon;
+GRANT EXECUTE ON ROUTINE public.get_global_leaderboard_v2(p_limit integer) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.get_global_leaderboard_v2(p_limit integer) TO service_role;
+
+REVOKE ALL ON ROUTINE public.get_my_monetization_state() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.get_my_monetization_state() TO authenticated;
+GRANT EXECUTE ON ROUTINE public.get_my_monetization_state() TO service_role;
+
+REVOKE ALL ON ROUTINE public.handle_new_user() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.handle_new_user() TO service_role;
+
+REVOKE ALL ON ROUTINE public.redeem_promo_code(p_code text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.redeem_promo_code(p_code text) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.redeem_promo_code(p_code text) TO service_role;
+
+REVOKE ALL ON ROUTINE public.set_updated_at() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.set_updated_at() TO service_role;
+
+REVOKE ALL ON ROUTINE public.spend_grimshards(p_item_id text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.spend_grimshards(p_item_id text) TO authenticated;
+GRANT EXECUTE ON ROUTINE public.spend_grimshards(p_item_id text) TO service_role;
+
+REVOKE ALL ON ROUTINE public.validate_character_save() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.validate_character_save() TO service_role;
+
+COMMIT;
