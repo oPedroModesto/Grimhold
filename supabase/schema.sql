@@ -4,7 +4,9 @@
 --
 -- Fonte: exportação do schema public do projeto Supabase em 30/12/2026, feita com
 -- supabase/tools/exportar_esquema.sql. O conteúdo entre BEGIN e COMMIT é a saída
--- da exportação, sem edição: nada aqui foi deduzido.
+-- da exportação, só com as quebras de linha padronizadas: nada aqui foi deduzido.
+-- Já inclui supabase/migrations/20261230_bloquear_baus_pagos.sql, que não precisa ser
+-- executado de novo em um banco criado por este arquivo.
 --
 -- PARA QUE SERVE: recriar o banco em um projeto Supabase NOVO e VAZIO (Postgres 17).
 -- Cole no SQL Editor e rode uma vez. Em um banco que já tem as tabelas, o script
@@ -251,6 +253,7 @@ DECLARE
   v_gold INTEGER := 0;
   v_frag INTEGER := 0;
   v_chest BOOLEAN := FALSE;
+  v_chest_held BOOLEAN := FALSE;
   v_aura TEXT := NULL;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
@@ -272,12 +275,17 @@ BEGIN
     ELSE v_shards := 30; v_gold := 450 * p_tier; v_frag := 2; END IF;
   END IF;
 
+  -- Com os baús bloqueados, o baú do nível vai para a conta em vez de ser aberto na hora
+  v_chest_held := v_chest AND NOT public.paid_chests_enabled();
+  v_chest := v_chest AND NOT v_chest_held;
+
   UPDATE public.account_entitlements SET
     grimshards = grimshards + v_shards,
+    pending_chests = pending_chests + CASE WHEN v_chest_held THEN 1 ELSE 0 END,
     owned_auras = CASE WHEN v_aura IS NOT NULL AND NOT (v_aura = ANY(owned_auras)) THEN array_append(owned_auras, v_aura) ELSE owned_auras END
   WHERE user_id = v_uid RETURNING * INTO v_ent;
 
-  RETURN jsonb_build_object('ok', TRUE, 'shards', v_shards, 'gold', v_gold, 'astral_shards', v_frag, 'grant_chest', v_chest, 'aura', v_aura, 'entitlements', to_jsonb(v_ent));
+  RETURN jsonb_build_object('ok', TRUE, 'shards', v_shards, 'gold', v_gold, 'astral_shards', v_frag, 'grant_chest', v_chest, 'chest_held', v_chest_held, 'aura', v_aura, 'entitlements', to_jsonb(v_ent));
 END;
 $function$
 ;
@@ -298,6 +306,7 @@ BEGIN
     IF v_ent.forge_protectors <= 0 THEN RAISE EXCEPTION 'Sem Martelo Protetor disponível.'; END IF;
     UPDATE public.account_entitlements SET forge_protectors = forge_protectors - 1 WHERE user_id = v_uid RETURNING * INTO v_ent;
   ELSIF p_kind = 'pending_chest' THEN
+    IF NOT public.paid_chests_enabled() THEN RAISE EXCEPTION 'Os baús estão bloqueados no momento. O seu continua guardado.'; END IF;
     IF v_ent.pending_chests <= 0 THEN RAISE EXCEPTION 'Sem Baú Mítico pendente.'; END IF;
     UPDATE public.account_entitlements SET pending_chests = pending_chests - 1 WHERE user_id = v_uid RETURNING * INTO v_ent;
   ELSE RAISE EXCEPTION 'Tipo inválido.'; END IF;
@@ -452,6 +461,14 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.paid_chests_enabled()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$ SELECT FALSE $function$
+;
+
 CREATE OR REPLACE FUNCTION public.redeem_promo_code(p_code text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -522,7 +539,9 @@ BEGIN
   ELSIF p_item_id = 'boost_luck_2h' THEN v_cost := 80;
   ELSIF p_item_id = 'qol_bag_20' THEN v_cost := 120; IF v_ent.extra_bag_slots >= 60 THEN RAISE EXCEPTION 'Limite máximo de expansão de mochila atingido!'; END IF;
   ELSIF p_item_id = 'qol_char_slot' THEN v_cost := 180; IF v_ent.extra_char_slots >= 4 THEN RAISE EXCEPTION 'Limite máximo de slots extras de herói atingido!'; END IF;
-  ELSIF p_item_id = 'item_mythic_chest' THEN v_cost := 150; v_grant_chest := TRUE;
+  ELSIF p_item_id = 'item_mythic_chest' THEN
+    IF NOT public.paid_chests_enabled() THEN RAISE EXCEPTION 'Baú indisponível no momento. Nenhum Cristal foi gasto.'; END IF;
+    v_cost := 150; v_grant_chest := TRUE;
   ELSIF p_item_id = 'item_forge_shield' THEN v_cost := 90;
   ELSE RAISE EXCEPTION 'Item inválido na Loja de Cristais.'; END IF;
 
@@ -688,6 +707,8 @@ GRANT EXECUTE ON ROUTINE public.get_my_monetization_state() TO service_role;
 
 REVOKE ALL ON ROUTINE public.handle_new_user() FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON ROUTINE public.handle_new_user() TO service_role;
+
+REVOKE ALL ON ROUTINE public.paid_chests_enabled() FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON ROUTINE public.redeem_promo_code(p_code text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON ROUTINE public.redeem_promo_code(p_code text) TO authenticated;
