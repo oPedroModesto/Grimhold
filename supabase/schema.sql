@@ -7,6 +7,8 @@
 -- da exportação, só com as quebras de linha padronizadas: nada aqui foi deduzido.
 -- Já inclui supabase/migrations/20261230_bloquear_baus_pagos.sql, que não precisa ser
 -- executado de novo em um banco criado por este arquivo.
+-- Ainda NÃO inclui 20261230_reembolso_retira_beneficios.sql: em um banco novo, rode-o
+-- depois deste arquivo. A próxima exportação passa a incluí-lo.
 --
 -- PARA QUE SERVE: recriar o banco em um projeto Supabase NOVO e VAZIO (Postgres 17).
 -- Cole no SQL Editor e rode uma vez. Em um banco que já tem as tabelas, o script
