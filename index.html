@@ -1461,12 +1461,12 @@
         },
 
         rarities: {
-          common:    { id: 'common',    name: 'Comum',    mult: 1.0,  affixCount: 0, sockets: 0, weight: 48,  sellMult: 1.0 },
-          uncommon:  { id: 'uncommon',  name: 'Incomum',  mult: 1.28, affixCount: 1, sockets: 0, weight: 28,  sellMult: 1.8 },
-          rare:      { id: 'rare',      name: 'Raro',     mult: 1.62, affixCount: 2, sockets: 1, weight: 14,  sellMult: 3.5 },
-          epic:      { id: 'epic',      name: 'Épico',    mult: 2.12, affixCount: 3, sockets: 1, weight: 6.8, sellMult: 6.8 },
-          legendary: { id: 'legendary', name: 'Lendário', mult: 2.90, affixCount: 4, sockets: 2, weight: 2.6, sellMult: 14.0 },
-          mythic:    { id: 'mythic',    name: 'Mítico',   mult: 3.95, affixCount: 5, sockets: 2, weight: 0.6, sellMult: 28.0 }
+          common:    { id: 'common',    name: 'Comum',    mult: 1.00, affixCount: 0, sockets: 0, weight: 62.0,  sellMult: 1.0 },
+          uncommon:  { id: 'uncommon',  name: 'Incomum',  mult: 1.18, affixCount: 1, sockets: 0, weight: 25.0,  sellMult: 1.8 },
+          rare:      { id: 'rare',      name: 'Raro',     mult: 1.38, affixCount: 2, sockets: 1, weight: 9.5,   sellMult: 3.6 },
+          epic:      { id: 'epic',      name: 'Épico',    mult: 1.65, affixCount: 3, sockets: 1, weight: 2.8,   sellMult: 7.5 },
+          legendary: { id: 'legendary', name: 'Lendário', mult: 2.00, affixCount: 4, sockets: 2, weight: 0.62,  sellMult: 16.0 },
+          mythic:    { id: 'mythic',    name: 'Mítico',   mult: 2.45, affixCount: 5, sockets: 2, weight: 0.08,  sellMult: 35.0 }
         },
 
         slots: {
@@ -1666,10 +1666,10 @@
         recipes: [
           { id: 'craft_hp_pot', name: 'Poção de Vida Maior (x3)', desc: 'Restaura 45% HP em combate.', type: 'potion', potion: 'hp', qty: 3, gold: 70, mats: { iron_ore: 2 } },
           { id: 'craft_mp_pot', name: 'Elixir de Mana (x3)', desc: 'Restaura 45% MP em combate.', type: 'potion', potion: 'mp', qty: 3, gold: 70, mats: { shadow_essence: 1 } },
-          { id: 'craft_rare_weapon', name: 'Forjar Arma Rara+', desc: 'Arma com socket (Rara ou superior).', type: 'gear', slot: 'weapon', minRarity: 'rare', gold: 380, mats: { iron_ore: 6, shadow_essence: 3 } },
-          { id: 'craft_epic_set', name: 'Forjar Peça de Conjunto Épica+', desc: 'Cria equipamento Épico+ com bônus de Set garantido!', type: 'gear', slot: 'random', minRarity: 'epic', forceSet: true, gold: 1350, mats: { shadow_essence: 7, arcane_crystal: 4 } },
-          { id: 'craft_leg_relic', name: 'Relíquia Lendária (2 Sockets)', desc: 'Equipamento Lendário+ com Passiva Única e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'legendary', forceSet: true, gold: 4800, mats: { arcane_crystal: 9, abyss_heart: 4 } },
-          { id: 'craft_mythic_relic', name: 'Artefato Mítico Primordial', desc: 'Forja um item MÍTICO garantido com Set, Passiva e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'mythic', forceSet: true, gold: 18500, mats: { abyss_heart: 8, void_prism: 5 } }
+          { id: 'craft_rare_weapon', name: 'Forjar Arma Rara+', desc: 'Arma com socket (Rara ou superior).', type: 'gear', slot: 'weapon', minRarity: 'rare', gold: 520, mats: { iron_ore: 10, shadow_essence: 5 } },
+          { id: 'craft_epic_set', name: 'Forjar Peça de Conjunto Épica+', desc: 'Cria equipamento Épico+ com bônus de Set garantido!', type: 'gear', slot: 'random', minRarity: 'epic', forceSet: true, gold: 2400, mats: { shadow_essence: 14, arcane_crystal: 8 } },
+          { id: 'craft_leg_relic', name: 'Relíquia Lendária (2 Sockets)', desc: 'Equipamento Lendário+ com Passiva Única e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'legendary', forceSet: true, gold: 12000, mats: { arcane_crystal: 22, abyss_heart: 12 } },
+          { id: 'craft_mythic_relic', name: 'Artefato Mítico Primordial', desc: 'Forja um item MÍTICO garantido com Set, Passiva e 2 Sockets!', type: 'gear', slot: 'random', minRarity: 'mythic', forceSet: true, gold: 48000, mats: { abyss_heart: 25, void_prism: 18 } }
         ],
 
         achievements: [
@@ -3341,7 +3341,7 @@
             gold: (1 + r * 0.30) * (1 + (c.fortune || 0) * 0.15) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * vipMult * xpElixir,
             luckBonus: (c.fortune || 0) * 6 + vipLuck + boostLuck,
             upgradeCostMult: Math.max(0.35, 1 - (c.forge || 0) * 0.04),
-            upgradePowerStep: 0.14 + (c.forge || 0) * 0.02
+            upgradePowerStep: 0.09 + (c.forge || 0) * 0.015
           };
         },
 
@@ -3538,13 +3538,19 @@
           const order = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
           const minIdx = minRarity ? order.indexOf(minRarity) : 0;
           const diff = GameData.difficulties[(playerState && playerState.world && playerState.world.difficulty) || 'normal'] || GameData.difficulties.normal;
-          const totalLuck = luck + (diff.luckBonus || 0);
-          const mythicBoost = (diff.id === 'inferno' ? 2.1 : diff.id === 'nightmare' ? 1.45 : 1.0) * (MonetizationSystem.hasLuckBoost() ? 2.0 : 1.0);
+          const totalLuck = Math.max(0, luck + (diff.luckBonus || 0));
+          // Escala multiplicativa com retorno decrescente: Sorte ajuda muito, mas nunca inverte a pirâmide de raridade!
+          const luckMult = 1 + (totalLuck / (totalLuck + 160)) * 1.9;
+          const diffRareBoost = diff.id === 'inferno' ? 1.85 : diff.id === 'nightmare' ? 1.35 : 1.0;
+          const elixirBoost = MonetizationSystem.hasLuckBoost() ? 1.75 : 1.0;
           const pool = order.slice(minIdx).map(id => {
             const r = GameData.rarities[id];
-            const tier = order.indexOf(id);
-            let w = r.weight + (tier === 0 ? 0 : totalLuck * (tier * 0.14));
-            if (id === 'mythic' || id === 'legendary') w *= mythicBoost;
+            let w = r.weight;
+            if (id === 'uncommon') w *= (1 + (luckMult - 1) * 0.25);
+            else if (id === 'rare') w *= (1 + (luckMult - 1) * 0.55);
+            else if (id === 'epic') w *= luckMult * (1 + (diffRareBoost - 1) * 0.5);
+            else if (id === 'legendary') w *= luckMult * diffRareBoost * elixirBoost;
+            else if (id === 'mythic') w *= luckMult * diffRareBoost * elixirBoost;
             return { id, w };
           });
           const total = pool.reduce((a, b) => a + b.w, 0);
@@ -3582,15 +3588,16 @@
 
           const name = `${subtypeNames[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
           const mainStat = GameData.slots[slotId].mainStat;
-          const baseScale = mainStat === 'maxHp' ? 21 : mainStat === 'maxMp' ? 11 : mainStat === 'crit' ? 1.1 : mainStat === 'spd' ? 1.8 : 3.8;
-          const mainVal = Math.max(2, Math.floor((baseScale * (1 + level * 0.65)) * rarity.mult));
+          const baseScale = mainStat === 'maxHp' ? 14.5 : mainStat === 'maxMp' ? 8.0 : mainStat === 'crit' ? 0.8 : mainStat === 'spd' ? 1.25 : 2.55;
+          const mainVal = Math.max(2, Math.floor((baseScale * (1 + level * 0.46)) * rarity.mult));
 
           const baseStats = { [mainStat]: mainVal };
           const affixes = this.rollAffixes(level, rarity);
 
-          // Conjuntos (Sets) para Épico+
+          // Conjuntos (Sets) mais raros para valorizar o grind de endgame
           let setId = null;
-          if (forceSet || ((rarityId === 'epic' || rarityId === 'legendary' || rarityId === 'mythic') && Math.random() < 0.42)) {
+          const setChance = rarityId === 'mythic' ? 0.65 : rarityId === 'legendary' ? 0.38 : rarityId === 'epic' ? 0.22 : 0;
+          if (forceSet || (setChance > 0 && Math.random() < setChance)) {
             const setKeys = Object.keys(GameData.sets);
             setId = setKeys[Math.floor(Math.random() * setKeys.length)];
           }
@@ -3616,9 +3623,10 @@
         rollAffixes(level, rarity) {
           const affixes = {};
           const shuffled = [...GameData.affixes].sort(() => Math.random() - 0.5);
+          const affixMult = 0.72 + rarity.mult * 0.42;
           for (let i = 0; i < rarity.affixCount; i++) {
             const af = shuffled[i];
-            const val = Math.max(1, Math.floor((af.scale * (1 + level * 0.4)) * rarity.mult));
+            const val = Math.max(1, Math.floor((af.scale * (1 + level * 0.28)) * affixMult));
             affixes[af.stat] = (affixes[af.stat] || 0) + val;
           }
           return affixes;
@@ -4930,9 +4938,9 @@
                 this.log(`🌌 NOVO RECORDE NA TORRE (Andar ${e.floor})! +${sh} Frag. Astrais!`, 'mythic');
                 UIRenderer.toast(`🗼 Andar ${e.floor} conquistado! +${sh}🌌`);
               }
-              if (e.isBoss || Math.random() < 0.34) {
-                const minRar = e.isBoss ? (e.floor >= 30 ? 'epic' : 'rare') : null;
-                const drop = InventorySystem.generateItem(Math.max(playerState.level, Math.floor(e.floor * 1.4)), null, minRar, e.isBoss);
+              if (e.isBoss || Math.random() < 0.22) {
+                const minRar = e.isBoss ? (e.floor >= 35 ? 'epic' : 'rare') : null;
+                const drop = InventorySystem.generateItem(Math.max(playerState.level, Math.floor(e.floor * 1.3)), null, minRar, e.isBoss && e.floor >= 15);
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot da Torre: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) playerState.stats.bossesKilled++;
@@ -4946,9 +4954,9 @@
                 playerState.materials[zone.dropMat] = (playerState.materials[zone.dropMat] || 0) + qty;
                 this.log(`${GameData.materials[zone.dropMat].icon} Coletado: +${qty} ${GameData.materials[zone.dropMat].name}`, 'loot');
               }
-              if (Math.random() * 100 < (e.isBoss ? 100 : 26 + st.luck * 0.45)) {
+              if (Math.random() * 100 < (e.isBoss ? 100 : 16 + Math.min(22, st.luck * 0.22))) {
                 const minRar = e.isBoss ? (zone.id >= 5 ? 'epic' : 'rare') : null;
-                const drop = InventorySystem.generateItem(Math.max(1, zone.recLv + (e.isBoss ? 3 : 0)), null, minRar, e.isBoss && zone.id >= 2);
+                const drop = InventorySystem.generateItem(Math.max(1, zone.recLv + (e.isBoss ? 2 : 0)), null, minRar, e.isBoss && zone.id >= 3);
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) {
