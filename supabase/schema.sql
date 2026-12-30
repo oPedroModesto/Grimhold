@@ -52,9 +52,7 @@ CREATE TABLE public.account_entitlements (
   forge_protectors integer DEFAULT 0 NOT NULL,
   pending_chests integer DEFAULT 0 NOT NULL,
   created_at timestamp with time zone DEFAULT now() NOT NULL,
-  updated_at timestamp with time zone DEFAULT now() NOT NULL,
-  season_xp_today integer DEFAULT 0 NOT NULL,
-  season_xp_day date
+  updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public.characters (
@@ -124,6 +122,26 @@ CREATE TABLE public.promo_redemptions (
   redeemed_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public.season_mission_claims (
+  user_id uuid NOT NULL,
+  season_id text NOT NULL,
+  mission_id text NOT NULL,
+  period text NOT NULL,
+  claimed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public.season_missions (
+  id text NOT NULL,
+  season_id text NOT NULL,
+  kind text NOT NULL,
+  title text NOT NULL,
+  metric text NOT NULL,
+  target integer NOT NULL,
+  xp integer NOT NULL,
+  week_parity integer,
+  sort_order integer DEFAULT 0 NOT NULL
+);
+
 CREATE TABLE public.season_pass_claims (
   user_id uuid NOT NULL,
   season_id text DEFAULT 's1_cinzas'::text NOT NULL,
@@ -191,10 +209,6 @@ ALTER TABLE public.promo_codes ADD CONSTRAINT promo_codes_pkey PRIMARY KEY (code
 
 ALTER TABLE public.promo_redemptions ADD CONSTRAINT promo_redemptions_pkey PRIMARY KEY (user_id, code);
 
-ALTER TABLE public.seasons ADD CONSTRAINT seasons_pkey PRIMARY KEY (id);
-
-ALTER TABLE public.seasons ADD CONSTRAINT seasons_period_check CHECK ((ends_at > starts_at));
-
 ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_pkey PRIMARY KEY (user_id, season_id, tier, track);
 
 ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_tier_check CHECK (((tier >= 1) AND (tier <= 20)));
@@ -223,6 +237,20 @@ ALTER TABLE public.promo_redemptions ADD CONSTRAINT promo_redemptions_user_id_fk
 
 ALTER TABLE public.season_pass_claims ADD CONSTRAINT season_pass_claims_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
+ALTER TABLE public.seasons ADD CONSTRAINT seasons_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.seasons ADD CONSTRAINT seasons_period_check CHECK ((ends_at > starts_at));
+
+ALTER TABLE public.season_missions ADD CONSTRAINT season_missions_pkey PRIMARY KEY (season_id, id);
+
+ALTER TABLE public.season_missions ADD CONSTRAINT season_missions_kind_check CHECK ((kind = ANY (ARRAY['daily'::text, 'weekly'::text, 'season'::text])));
+
+ALTER TABLE public.season_missions ADD CONSTRAINT season_missions_season_id_fkey FOREIGN KEY (season_id) REFERENCES public.seasons(id) ON DELETE CASCADE;
+
+ALTER TABLE public.season_mission_claims ADD CONSTRAINT season_mission_claims_pkey PRIMARY KEY (user_id, season_id, mission_id, period);
+
+ALTER TABLE public.season_mission_claims ADD CONSTRAINT season_mission_claims_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
 CREATE INDEX idx_characters_elo_desc ON public.characters USING btree (elo DESC, power DESC);
 
 CREATE INDEX idx_characters_power_desc ON public.characters USING btree (power DESC);
@@ -240,28 +268,13 @@ CREATE OR REPLACE FUNCTION public.add_season_xp(p_delta integer)
  SET search_path TO ''
 AS $function$
 DECLARE
-  c_daily_cap CONSTANT INTEGER := 1000; -- par do SEASON_DAILY_CAP em index.html
-  c_max_xp CONSTANT INTEGER := 60000;
   v_uid UUID := auth.uid();
-  v_today DATE := (NOW() AT TIME ZONE 'America/Sao_Paulo')::date;
-  v_used INTEGER;
-  v_gain INTEGER;
   v_ent public.account_entitlements%ROWTYPE;
 BEGIN
+  -- Desativada: o XP do passe vem só das missões (complete_season_missions). Mantida para páginas antigas ainda abertas.
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
   INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
-  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
-  -- Fora do período da temporada o passe não ganha XP, mas o que já foi conquistado continua resgatável
-  IF NOT EXISTS (SELECT 1 FROM public.seasons s WHERE s.id = v_ent.season_id AND NOW() >= s.starts_at AND NOW() < s.ends_at) THEN
-    RETURN to_jsonb(v_ent);
-  END IF;
-  v_used := CASE WHEN v_ent.season_xp_day = v_today THEN v_ent.season_xp_today ELSE 0 END;
-  v_gain := GREATEST(LEAST(COALESCE(p_delta, 0), 350, c_daily_cap - v_used, c_max_xp - v_ent.season_xp), 0);
-  UPDATE public.account_entitlements SET
-    season_xp = season_xp + v_gain,
-    season_xp_today = v_used + v_gain,
-    season_xp_day = v_today
-  WHERE user_id = v_uid RETURNING * INTO v_ent;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid;
   RETURN to_jsonb(v_ent);
 END;
 $function$
@@ -314,6 +327,46 @@ BEGIN
   WHERE user_id = v_uid RETURNING * INTO v_ent;
 
   RETURN jsonb_build_object('ok', TRUE, 'shards', v_shards, 'gold', v_gold, 'astral_shards', v_frag, 'grant_chest', v_chest, 'chest_held', v_chest_held, 'aura', v_aura, 'entitlements', to_jsonb(v_ent));
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.complete_season_missions(p_ids text[])
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+  v_xp INTEGER;
+  v_done JSONB;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+
+  -- Cada missão vale uma vez por dia, semana ou temporada. As que não valem agora são ignoradas.
+  -- Nível e andar da Torre são conferidos no herói salvo na nuvem.
+  WITH novas AS (
+    INSERT INTO public.season_mission_claims (user_id, season_id, mission_id, period)
+    SELECT v_uid, m.season_id, m.id, public.season_mission_period(m.kind)
+    FROM public.season_missions m JOIN public.seasons s ON s.id = m.season_id
+    WHERE m.season_id = v_ent.season_id AND m.id = ANY(p_ids)
+      AND NOW() >= s.starts_at AND NOW() < s.ends_at
+      AND (m.week_parity IS NULL OR m.week_parity = MOD(EXTRACT(week FROM NOW() AT TIME ZONE 'America/Sao_Paulo')::integer, 2))
+      AND (m.metric <> 'level' OR EXISTS (SELECT 1 FROM public.characters c WHERE c.user_id = v_uid AND (c.level >= m.target OR c.rebirths > 0)))
+      AND (m.metric <> 'tower_floor' OR EXISTS (SELECT 1 FROM public.characters c WHERE c.user_id = v_uid AND c.max_tower_floor >= m.target))
+    ON CONFLICT DO NOTHING
+    RETURNING season_id, mission_id, period
+  )
+  SELECT COALESCE(SUM(m.xp), 0)::integer, COALESCE(jsonb_agg(jsonb_build_object('id', n.mission_id, 'period', n.period)), '[]'::jsonb)
+    INTO v_xp, v_done
+    FROM novas n JOIN public.season_missions m ON m.season_id = n.season_id AND m.id = n.mission_id;
+
+  UPDATE public.account_entitlements SET season_xp = LEAST(season_xp + v_xp, 60000) WHERE user_id = v_uid RETURNING * INTO v_ent;
+  RETURN jsonb_build_object('entitlements', to_jsonb(v_ent), 'completed', v_done, 'xp', v_xp);
 END;
 $function$
 ;
@@ -470,7 +523,12 @@ BEGIN
   SELECT COALESCE(jsonb_agg(jsonb_build_object('tier', tier, 'track', track)), '[]'::jsonb)
     INTO v_claims FROM public.season_pass_claims WHERE user_id = v_uid AND season_id = v_ent.season_id;
   RETURN jsonb_build_object('entitlements', to_jsonb(v_ent), 'season_claims', v_claims, 'server_now', NOW(),
-    'season', (SELECT to_jsonb(s) FROM public.seasons s WHERE s.id = v_ent.season_id));
+    'season', (SELECT to_jsonb(s) FROM public.seasons s WHERE s.id = v_ent.season_id),
+    'missions', (SELECT COALESCE(jsonb_agg(to_jsonb(m) || jsonb_build_object('period', public.season_mission_period(m.kind)) ORDER BY m.sort_order), '[]'::jsonb)
+      FROM public.season_missions m WHERE m.season_id = v_ent.season_id
+        AND (m.week_parity IS NULL OR m.week_parity = MOD(EXTRACT(week FROM NOW() AT TIME ZONE 'America/Sao_Paulo')::integer, 2))),
+    'mission_claims', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', c.mission_id, 'period', c.period)), '[]'::jsonb)
+      FROM public.season_mission_claims c WHERE c.user_id = v_uid AND c.season_id = v_ent.season_id));
 END;
 $function$
 ;
@@ -636,6 +694,20 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.season_mission_period(p_kind text)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  -- Dia, semana (segunda-feira) ou temporada em que a missão vale, no horário de Brasília
+  SELECT CASE p_kind
+    WHEN 'daily' THEN to_char(NOW() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')
+    WHEN 'weekly' THEN to_char(date_trunc('week', NOW() AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM-DD')
+    ELSE 'season' END
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.season_pass_level(p_xp integer)
  RETURNS integer
  LANGUAGE sql
@@ -751,6 +823,10 @@ ALTER TABLE public.promo_redemptions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.season_pass_claims ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE public.season_mission_claims ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.season_missions ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE public.seasons ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.store_products ENABLE ROW LEVEL SECURITY;
@@ -774,6 +850,10 @@ CREATE POLICY profiles_select_own ON public.profiles AS PERMISSIVE FOR SELECT TO
 CREATE POLICY profiles_update_own ON public.profiles AS PERMISSIVE FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = id)) WITH CHECK ((( SELECT auth.uid() AS uid) = id));
 
 CREATE POLICY season_claims_select_own ON public.season_pass_claims AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY season_mission_claims_select_own ON public.season_mission_claims AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+CREATE POLICY season_missions_public_read ON public.season_missions AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
 
 CREATE POLICY seasons_public_read ON public.seasons AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
 
@@ -819,9 +899,23 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.store_products TO authenticated;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.store_products TO service_role;
 
+REVOKE ALL ON TABLE public.season_mission_claims FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON TABLE public.season_mission_claims TO authenticated;
+GRANT ALL ON TABLE public.season_mission_claims TO service_role;
+
+REVOKE ALL ON TABLE public.season_missions FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON TABLE public.season_missions TO anon, authenticated;
+GRANT ALL ON TABLE public.season_missions TO service_role;
+
 REVOKE ALL ON TABLE public.seasons FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT ON TABLE public.seasons TO anon, authenticated;
 GRANT ALL ON TABLE public.seasons TO service_role;
+
+REVOKE ALL ON ROUTINE public.complete_season_missions(p_ids text[]) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.complete_season_missions(p_ids text[]) TO authenticated, service_role;
+
+REVOKE ALL ON ROUTINE public.season_mission_period(p_kind text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.season_mission_period(p_kind text) TO service_role;
 
 REVOKE ALL ON ROUTINE public.season_pass_level(p_xp integer) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON ROUTINE public.season_pass_level(p_xp integer) TO service_role;
