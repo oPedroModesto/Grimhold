@@ -399,6 +399,18 @@
       border-radius: 4px;
       border: 1px solid rgba(240, 194, 84, 0.5);
     }
+    .ward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+    .ward-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .ward-card.worn { border-color: var(--gold); }
+    .ward-card.locked { border-style: dashed; align-items: center; justify-content: center; text-align: center; }
+    .ward-name { font-weight: 700; font-size: 0.9rem; color: var(--gold); padding: 3px 0; }
+    input.ward-name { width: 100%; margin: 0; background: transparent; border: 0; border-bottom: 1px dashed var(--border); border-radius: 0; }
+    .ward-pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .ward-pieces.catalog { grid-template-columns: repeat(4, 1fr); }
+    .ward-piece { position: relative; aspect-ratio: 1; padding: 0; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; background: #080a10; }
+    .ward-piece img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ward-piece.empty { display: grid; place-items: center; font-size: 1.4rem; opacity: 0.32; border-style: dashed; }
+    .ward-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--text-muted); margin-top: auto; }
     .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 5px; font-weight: 700; font-size: 0.86rem; }
     .item-stats { font-size: 0.76rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1000,6 +1012,16 @@
           <div class="list-stack" id="inventory-list" style="max-height:485px; overflow-y:auto;"></div>
         </div>
       </div>
+
+      <div class="panel" style="margin-top:12px;">
+        <div class="panel-title"><span>🗄️ Armário de Sets</span></div>
+        <p style="font-size:0.79rem; color:var(--text-muted); margin-bottom:9px;">Monte sets com o botão <strong>🗄️ Guardar</strong> dos itens da mochila e troque tudo de uma vez. O que está no Armário não ocupa a mochila.</p>
+        <div class="ward-grid" id="wardrobe-grid"></div>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer; color:var(--gold); font-weight:700; font-size:0.88rem;">📖 Ver todos os conjuntos e suas peças</summary>
+          <div class="ward-grid" id="set-catalog" style="margin-top:9px;"></div>
+        </details>
+      </div>
     </section>
 
     <!-- ABA 3: LOJA, FORJA & JOALHERIA DE GEMAS -->
@@ -1324,6 +1346,17 @@
     </div>
   </div>
 
+  <!-- MODAL: GUARDAR ITEM NO ARMÁRIO -->
+  <div class="modal-backdrop" id="modal-wardrobe">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:var(--gold);">🗄️ Guardar no Armário</h3>
+        <button class="btn-sm" id="btn-close-wardrobe">✕ Fechar</button>
+      </div>
+      <div id="wardrobe-modal-content"></div>
+    </div>
+  </div>
+
   <!-- MODAL: CHECKOUT ASAAS (PIX QR CODE + CARTÃO) -->
   <div class="modal-backdrop" id="modal-checkout">
     <div class="modal-box auth-card" style="max-width:480px;">
@@ -1501,7 +1534,7 @@
       // Publishable Key pública oficial do projeto Grimhold (segura para frontend com RLS ativo)
       const SUPABASE_ANON_KEY = 'sb_publishable_U9wPcvLYsEUyJLLAMU--yQ_c5A6BF7z';
       const SUPABASE_KEY_STORAGE = 'grimhold_supabase_anon_key';
-      const CURRENT_SAVE_VERSION = 5;
+      const CURRENT_SAVE_VERSION = 6;
       const MAX_CHARS = 6;
       const MAX_LEVEL = 100;
       const MAX_INVENTORY = 60;
@@ -1601,11 +1634,30 @@
           amulet: { id: 'amulet', name: 'Amuleto',  icon: '📿', mainStat: 'maxMp', subtypes: ['pendant'] }
         },
 
+        // Cada peça de conjunto tem nome e arte próprios (assets/items/<subtipo>_<conjunto>.webp). A arma acompanha a classe do herói.
         sets: {
-          ash:     { id: 'ash',     name: 'Cinza Eterna',    b2: '+20% Ataque Total', b4: '25% chance de Explosão de Cinza (+60% dano)' },
-          bastion: { id: 'bastion', name: 'Bastião Abissal', b2: '+25% HP e Defesa',  b4: 'Reflete 18% do dano recebido ao inimigo' },
-          astral:  { id: 'astral',  name: 'Sombra Astral',   b2: '+14% Crítico e +25% Vel.', b4: 'Críticos restauram 8% HP e 10% MP' }
+          ash: { id: 'ash', name: 'Cinza Eterna', color: '#fb923c', b2: '+20% Ataque Total', b4: '25% chance de Explosão de Cinza (+60% dano)',
+            weapon: { warrior: ['sword', 'Espada da Última Brasa'], mage: ['staff', 'Cajado do Sol Extinto'], rogue: ['dagger', 'Adaga de Borralho'] },
+            pieces: { armor: ['plate', 'Couraça da Cinza Eterna'], helm: ['helm', 'Elmo do Rei Queimado'], boots: ['greaves', 'Grevas do Braseiro'], ring: ['signet', 'Anel do Carvão Vivo'], amulet: ['pendant', 'Coração da Fornalha'] } },
+          bastion: { id: 'bastion', name: 'Bastião Abissal', color: '#2dd4bf', b2: '+25% HP e Defesa', b4: 'Reflete 18% do dano recebido ao inimigo',
+            weapon: { warrior: ['axe', 'Machado da Muralha'], mage: ['staff', 'Farol das Profundezas'], rogue: ['dagger', 'Adaga da Ameia'] },
+            pieces: { armor: ['plate', 'Couraça do Bastião'], helm: ['helm', 'Elmo da Torre Submersa'], boots: ['greaves', 'Grevas do Alicerce'], ring: ['signet', 'Anel do Castelão'], amulet: ['pendant', 'Brasão Abissal'] } },
+          astral: { id: 'astral', name: 'Sombra Astral', color: '#c084fc', b2: '+14% Crítico e +25% Vel.', b4: 'Críticos restauram 8% HP e 10% MP',
+            weapon: { warrior: ['sword', 'Sabre da Meia-Lua'], mage: ['scythe', 'Foice do Eclipse'], rogue: ['dagger', 'Presa da Lua Nova'] },
+            pieces: { armor: ['robe', 'Manto da Sombra Astral'], helm: ['hood', 'Capuz do Firmamento'], boots: ['treads', 'Botas do Andarilho Estelar'], ring: ['signet', 'Anel das Duas Luas'], amulet: ['pendant', 'Lágrima do Crescente'] } },
+          frost: { id: 'frost', name: 'Vigília Gélida', color: '#7dd3fc', b2: '+18% HP e +20% MP', b4: '15% de chance de congelar o inimigo, que perde o ataque',
+            weapon: { warrior: ['axe', 'Machado da Geleira'], mage: ['staff', 'Cajado do Inverno Sem Fim'], rogue: ['dagger', 'Estilete de Gelo Negro'] },
+            pieces: { armor: ['robe', 'Manto da Nevasca'], helm: ['crown', 'Coroa da Vigília Gélida'], boots: ['greaves', 'Grevas do Permafrost'], ring: ['signet', 'Anel da Geada Eterna'], amulet: ['pendant', 'Floco Primordial'] } },
+          crimson: { id: 'crimson', name: 'Praga Carmesim', color: '#fb7185', b2: '+12% Ataque e +12% HP', b4: 'Todo golpe drena 6% do dano como HP',
+            weapon: { warrior: ['axe', 'Machado do Carniceiro'], mage: ['scythe', 'Foice da Peste'], rogue: ['dagger', 'Ferrão Carmesim'] },
+            pieces: { armor: ['leather', 'Gibão de Ossos'], helm: ['hood', 'Capuz do Flagelo'], boots: ['treads', 'Botas do Rastro Rubro'], ring: ['signet', 'Anel de Espinhos'], amulet: ['pendant', 'Presas da Praga'] } },
+          gilded: { id: 'gilded', name: 'Pacto Dourado', color: '#fbbf24', b2: '+15% Ouro e +20% Sorte', b4: '+25% chance de itens de monstros comuns',
+            weapon: { warrior: ['sword', 'Lâmina do Serafim'], mage: ['staff', 'Cetro das Asas Douradas'], rogue: ['dagger', 'Pena Afiada'] },
+            pieces: { armor: ['plate', 'Couraça do Pacto Dourado'], helm: ['crown', 'Coroa do Tesouro Alado'], boots: ['treads', 'Botas do Mensageiro'], ring: ['signet', 'Anel do Juramento'], amulet: ['pendant', 'Relicário Alado'] } }
         },
+
+        // Itens sem conjunto: um visual por tipo e raridade (os Épicos usam as artes originais)
+        itemArtTiers: { common: 'comum', uncommon: 'incomum', rare: 'raro', legendary: 'lendario', mythic: 'mitico' },
 
         uniquePassives: [
           { id: 'lifesteal', name: 'Sede de Sangue', desc: 'Drena +8% de todo dano causado como HP.' },
@@ -1678,7 +1730,7 @@
 
         zones: [
           {
-            id: 0, name: 'Floresta Sombria', theme: 'forest', recLv: 1, killsToBoss: 20,
+            id: 0, name: 'Floresta Sombria', theme: 'forest', featuredSet: 'gilded', recLv: 1, killsToBoss: 20,
             desc: 'Árvores retorcidas sob um luar esmeralda, lar de feras corrompidas.',
             dropMat: 'iron_ore', offlineGoldRate: 30, offlineXpRate: 36,
             enemies: [
@@ -1692,7 +1744,7 @@
             }
           },
           {
-            id: 1, name: 'Catacumbas de Cinza', theme: 'catacombs', recLv: 10, killsToBoss: 24,
+            id: 1, name: 'Catacumbas de Cinza', theme: 'catacombs', featuredSet: 'ash', recLv: 10, killsToBoss: 24,
             desc: 'Salões subterrâneos iluminados por tochas espectrais.',
             dropMat: 'shadow_essence', offlineGoldRate: 95, offlineXpRate: 145,
             enemies: [
@@ -1706,7 +1758,7 @@
             }
           },
           {
-            id: 2, name: 'Pântano Pestilento', theme: 'swamp', recLv: 22, killsToBoss: 28,
+            id: 2, name: 'Pântano Pestilento', theme: 'swamp', featuredSet: 'crimson', recLv: 22, killsToBoss: 28,
             desc: 'Brejos tóxicos habitados por hidras e bruxas da praga.',
             dropMat: 'shadow_essence', offlineGoldRate: 270, offlineXpRate: 480,
             enemies: [
@@ -1720,7 +1772,7 @@
             }
           },
           {
-            id: 3, name: 'Cidadela de Obsidiana', theme: 'citadel', recLv: 36, killsToBoss: 32,
+            id: 3, name: 'Cidadela de Obsidiana', theme: 'citadel', featuredSet: 'bastion', recLv: 36, killsToBoss: 32,
             desc: 'Fortaleza vulcânica de cavaleiros demoníacos e forjas profanas.',
             dropMat: 'arcane_crystal', offlineGoldRate: 720, offlineXpRate: 1450,
             enemies: [
@@ -1734,7 +1786,7 @@
             }
           },
           {
-            id: 4, name: 'Picos do Gelo Eterno', theme: 'glacier', recLv: 52, killsToBoss: 36,
+            id: 4, name: 'Picos do Gelo Eterno', theme: 'glacier', featuredSet: 'frost', recLv: 52, killsToBoss: 36,
             desc: 'Cordilheiras congeladas onde dragões glaciais hibernam.',
             dropMat: 'arcane_crystal', offlineGoldRate: 1850, offlineXpRate: 3900,
             enemies: [
@@ -1748,7 +1800,7 @@
             }
           },
           {
-            id: 5, name: 'Trono do Abismo', theme: 'abyss', recLv: 68, killsToBoss: 42,
+            id: 5, name: 'Trono do Abismo', theme: 'abyss', featuredSet: 'astral', recLv: 68, killsToBoss: 42,
             desc: 'Fenda dimensional pulsando energia cósmica entre mundos.',
             dropMat: 'abyss_heart', offlineGoldRate: 4400, offlineXpRate: 9800,
             enemies: [
@@ -1943,7 +1995,15 @@
           return this.files['hero_' + classId] || this.files.hero_warrior;
         },
 
+        getItemArt(item) {
+          if (item.setId) return `assets/items/${item.subtype}_${item.setId}.webp`;
+          const tier = GameData.itemArtTiers[item.rarity];
+          return tier && item.subtype ? `assets/items/${item.subtype}_${tier}.webp` : null;
+        },
+
         getItemVisual(item) {
+          const art = this.getItemArt(item);
+          if (art) return { src: art, fallback: ArtForge.getItemImage(item), filter: 'none', isReal: true };
           const sub = item.subtype || (GameData.slots[item.slot] && GameData.slots[item.slot].subtypes[0]);
           const subKey = sub ? ('sub_' + sub) : null;
           const fileKey = (subKey && this.files[subKey]) ? subKey : ('item_' + item.slot);
@@ -2842,6 +2902,7 @@
           { id: 'item_mythic_chest', icon: '🎁', name: 'Baú das Relíquias Míticas', desc: 'Abre imediatamente 1 equipamento Épico até MÍTICO do seu nível (com Set!).', cost: 150 },
           { id: 'item_forge_shield', icon: '🛡️', name: 'Martelo Protetor +25', desc: 'Reduz em 50% o custo de ouro e dobra bônus do próximo aprimoramento.', cost: 90 },
           { id: 'qol_bag_20', icon: '🎒', name: 'Expansão de Mochila (+20)', desc: 'Aumenta permanentemente a capacidade da mochila em +20 slots (até +60).', cost: 120 },
+          { id: 'qol_wardrobe_slot', icon: '🗄️', name: 'Espaço no Armário (+1)', desc: 'Guarda mais um set montado em cada herói da conta. Permanente, até +3 espaços.', cost: 100 },
           { id: 'qol_char_slot', icon: '👥', name: 'Slot Extra de Herói (+1)', desc: 'Libera +1 vaga permanente de personagem na sua conta (até +4).', cost: 180 }
         ],
 
@@ -3123,12 +3184,20 @@
         // Baús da conta (servidor) + baús do Passe resgatados durante o bloqueio (save do herói)
         getStoredChests() { return (this.entitlements.pending_chests || 0) + ((playerState && playerState.heldChests) || 0); },
 
+        // Motivo que impede a compra de um espaço do Armário, ou null
+        crystalItemBlock(itemId) {
+          if (itemId !== 'qol_wardrobe_slot') return null;
+          if (!WardrobeSystem.canBuy()) return '🔒 Em breve';
+          return (this.entitlements.extra_wardrobe_slots || 0) >= WardrobeSystem.MAX_EXTRA ? '✅ Armário completo' : null;
+        },
+
         async buyCrystalItem(itemId) {
           if (!CloudService.isLoggedIn()) return;
           if (itemId === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) {
             UIRenderer.toast('🔒 Baú indisponível no momento. Nenhum Cristal foi gasto.');
             return;
           }
+          if (this.crystalItemBlock(itemId)) { UIRenderer.toast(`${this.crystalItemBlock(itemId)}. Nenhum Cristal foi gasto.`); return; }
           try {
             const { data, error } = await CloudService.client.rpc('spend_grimshards', { p_item_id: itemId });
             if (error) throw error;
@@ -3385,6 +3454,7 @@
           skillLevels,
           equipment: { weapon: null, armor: null, helm: null, boots: null, ring: null, amulet: null },
           inventory: [],
+          wardrobe: [], // [{ name, items: { weapon, armor, helm, boots, ring, amulet } }]
           gems: [], // [{ uid, type, tier }]
           potions: { hp: 4, mp: 3 },
           materials: { iron_ore: 4, shadow_essence: 1, arcane_crystal: 0, abyss_heart: 0, void_prism: 0 },
@@ -3450,6 +3520,12 @@
             data.skillLevels = {};
             GameData.classes[data.classId].skills.forEach(sk => { data.skillLevels[sk.id] = 1; });
             data.skillPoints = data.level || 1;
+          }
+
+          WardrobeSystem.migrate(data);
+          // v6: as peças de conjunto ganharam nome e arte próprios. Atributos, gemas e nível continuam iguais.
+          if ((data.saveVersion || 0) < 6) {
+            [...Object.values(data.equipment), ...(data.inventory || [])].forEach(it => { if (it && it.setId) InventorySystem.toSetPiece(it); });
           }
 
           data.saveVersion = CURRENT_SAVE_VERSION;
@@ -3619,6 +3695,7 @@
           const c = playerState.prestige.constellations || {};
           const lg = this.getCurrentLeague();
           const passives = this.getActivePassives();
+          const sets = this.getActiveSets();
           const vipMult = MonetizationSystem.isVip() ? 1.30 : 1.0;
           const xpElixir = MonetizationSystem.hasXpBoost() ? 1.50 : 1.0;
           const vipLuck = MonetizationSystem.isVip() ? 20 : 0;
@@ -3628,7 +3705,7 @@
             defHp:(1 + r * 0.20) * (1 + (c.bastion || 0) * 0.12) * (1 + lg.atkPct / 120),
             base: (1 + r * 0.20),
             xp:   (1 + r * 0.30) * (1 + (c.wisdom || 0) * 0.15) * vipMult * xpElixir,
-            gold: (1 + r * 0.30) * (1 + (c.fortune || 0) * 0.15) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * vipMult * xpElixir,
+            gold: (1 + r * 0.30) * (1 + (c.fortune || 0) * 0.15) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * ((sets.gilded || 0) >= 2 ? 1.15 : 1) * vipMult * xpElixir,
             luckBonus: (c.fortune || 0) * 6 + vipLuck + boostLuck,
             upgradeCostMult: Math.max(0.35, 1 - (c.forge || 0) * 0.04),
             upgradePowerStep: 0.09 + (c.forge || 0) * 0.015
@@ -3661,6 +3738,9 @@
           if ((sets.ash || 0) >= 2) s.atk = Math.floor(s.atk * 1.20);
           if ((sets.bastion || 0) >= 2) { s.maxHp = Math.floor(s.maxHp * 1.25); s.def = Math.floor(s.def * 1.25); }
           if ((sets.astral || 0) >= 2) { s.crit += 14; s.spd = Math.floor(s.spd * 1.25); }
+          if ((sets.frost || 0) >= 2) { s.maxHp = Math.floor(s.maxHp * 1.18); s.maxMp = Math.floor(s.maxMp * 1.20); }
+          if ((sets.crimson || 0) >= 2) { s.atk = Math.floor(s.atk * 1.12); s.maxHp = Math.floor(s.maxHp * 1.12); }
+          if ((sets.gilded || 0) >= 2) s.luck = Math.floor(s.luck * 1.20);
 
           // Passivas de Classe
           if (playerState.classId === 'warrior') { s.maxHp = Math.floor(s.maxHp * 1.20); s.def = Math.floor(s.def * 1.15); }
@@ -3791,7 +3871,7 @@
         performRebirth() {
           if (playerState.level < MAX_LEVEL) return;
           const shardGain = 15 + Math.floor((playerState.world.maxTowerFloor || 0) / 3);
-          if (!confirm(`Renascimento resetará Nível, Zonas e Equipamentos, mantendo Conquistas, Liga/Ranking, Bestiário, Gemas e Constelações. Ganho: +${shardGain}🌌 e +20% Stats / +30% XP & Ouro permanentes. Confirmar?`)) return;
+          if (!confirm(`Renascimento resetará Nível, Zonas e Equipamentos (incluindo Mochila e Armário), mantendo Conquistas, Liga/Ranking, Bestiário, Gemas e Constelações. Ganho: +${shardGain}🌌 e +20% Stats / +30% XP & Ouro permanentes. Confirmar?`)) return;
 
           CombatEngine.stopAutoBattle();
           CombatEngine.enemy = null;
@@ -3829,6 +3909,7 @@
       // Chances em porcentagem (0 a 100).
       const LootTables = {
         SET_CHANCE: { epic: 22, legendary: 38, mythic: 65 },
+        FEATURED_SET: 50, // peça de conjunto achada numa zona: chance de ser do conjunto da zona; senão, qualquer um dos seis
         CHESTS: {
           buy_chest:      { minRarity: 'uncommon', forceSet: 0 },
           buy_epic_chest: { minRarity: 'rare',     forceSet: 35 },
@@ -3844,7 +3925,7 @@
           return entries[entries.length - 1][0];
         },
 
-        zoneItemChance(isBoss, luck) { return isBoss ? 100 : (4 + Math.min(5, luck * 0.04)) * this.classLootMult(); },
+        zoneItemChance(isBoss, luck) { return isBoss ? 100 : (4 + Math.min(5, luck * 0.04)) * this.commonLootMult(); },
         zoneMaterialChance(isBoss, luck) { return isBoss ? 100 : Math.min(45, 20 + luck * 0.1); },
         zoneMinRarity(isBoss, zoneId) { return isBoss ? (zoneId >= 5 ? 'epic' : 'rare') : null; },
         zoneForceSet(isBoss, zoneId) { return isBoss && zoneId >= 3; },
@@ -3864,8 +3945,8 @@
           if (id === 'buy_epic_chest') return Math.floor(1800 + 28 * base);
           return Math.floor(300 + 1.5 * base); // buy_gem_box
         },
-        towerItemChance(isBoss) { return isBoss ? 100 : 6 * this.classLootMult(); },
-        classLootMult() { return GameData.classes[playerState.classId].lootMult || 1; },
+        towerItemChance(isBoss) { return isBoss ? 100 : 6 * this.commonLootMult(); },
+        commonLootMult() { return (GameData.classes[playerState.classId].lootMult || 1) * ((ProgressionSystem.getActiveSets().gilded || 0) >= 4 ? 1.25 : 1); },
         towerMinRarity(isBoss, floor) { return isBoss ? (floor >= 35 ? 'epic' : 'rare') : null; },
         towerForceSet(isBoss, floor) { return isBoss && floor >= 15; },
         gemChance(isBoss, diff) { return Math.min(95, (isBoss ? 65 : 4) * diff.gemMult); },
@@ -3919,7 +4000,7 @@
           return this.generateItem(level, null, chest.minRarity, LootTables.hit(chest.forceSet));
         },
 
-        generateItem(level, slotOverride = null, minRarity = null, forceSet = false) {
+        generateItem(level, slotOverride = null, minRarity = null, forceSet = false, featuredSet = null) {
           const st = ProgressionSystem.computeStats();
           const rarityId = this.rollRarity(st.luck, minRarity);
           const rarity = GameData.rarities[rarityId];
@@ -3929,7 +4010,7 @@
             : slotKeys[Math.floor(Math.random() * slotKeys.length)];
 
           const subtypes = GameData.slots[slotId].subtypes;
-          const subtype = subtypes[Math.floor(Math.random() * subtypes.length)];
+          let subtype = subtypes[Math.floor(Math.random() * subtypes.length)];
 
           const subtypeNames = {
             sword: 'Espada', axe: 'Machado', staff: 'Cajado', dagger: 'Adaga', scythe: 'Foice',
@@ -3946,7 +4027,7 @@
             mythic: ['dos Deuses Caídos', 'do Vazio Absoluto', 'Transcendente']
           };
 
-          const name = `${subtypeNames[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
+          let name = `${subtypeNames[subtype]} ${prefixes[rarityId][Math.floor(Math.random() * prefixes[rarityId].length)]}`;
           const mainStat = GameData.slots[slotId].mainStat;
           const baseScale = mainStat === 'maxHp' ? 14.5 : mainStat === 'maxMp' ? 8.0 : mainStat === 'crit' ? 0.8 : mainStat === 'spd' ? 1.25 : 2.55;
           const mainVal = Math.max(2, Math.floor((baseScale * (1 + level * 0.46)) * rarity.mult));
@@ -3958,7 +4039,8 @@
           let setId = null;
           if (forceSet || LootTables.hit(LootTables.SET_CHANCE[rarityId] || 0)) {
             const setKeys = Object.keys(GameData.sets);
-            setId = setKeys[Math.floor(Math.random() * setKeys.length)];
+            setId = featuredSet && LootTables.hit(LootTables.FEATURED_SET) ? featuredSet : setKeys[Math.floor(Math.random() * setKeys.length)];
+            [subtype, name] = this.getSetPiece(setId, slotId, playerState.classId);
           }
 
           // Passiva Única para Lendário/Mítico
@@ -3977,6 +4059,18 @@
             baseStats, affixes, setId, passiveId, sockets,
             sellValue: Math.floor((20 + level * 14) * rarity.sellMult)
           };
+        },
+
+        // [subtipo, nome] da peça do conjunto em cada slot
+        getSetPiece(setId, slotId, classId) {
+          const set = GameData.sets[setId];
+          return slotId === 'weapon' ? set.weapon[classId] : set.pieces[slotId];
+        },
+
+        // Converte um item de conjunto antigo na peça correspondente, mantendo a arma do mesmo estilo
+        toSetPiece(item) {
+          const cls = ['staff', 'scythe'].includes(item.subtype) ? 'mage' : item.subtype === 'dagger' ? 'rogue' : 'warrior';
+          if (GameData.sets[item.setId]) [item.subtype, item.name] = this.getSetPiece(item.setId, item.slot, cls);
         },
 
         rollAffixes(level, rarity) {
@@ -4256,6 +4350,130 @@
           }
           SaveManager.save('Forja');
           UIRenderer.renderAll();
+        }
+      };
+
+      /* =======================================================================
+         6b. ARMÁRIO — SETS MONTADOS, GUARDADOS FORA DA MOCHILA
+         ======================================================================= */
+      const WardrobeSystem = {
+        BASE_SPACES: 2,
+        MAX_EXTRA: 3,
+
+        emptyItems() { return Object.fromEntries(Object.keys(GameData.slots).map(sl => [sl, null])); },
+
+        migrate(data) {
+          if (!Array.isArray(data.wardrobe)) data.wardrobe = [];
+          data.wardrobe = data.wardrobe.map((sp, i) => ({ name: String((sp && sp.name) || `Set ${i + 1}`).slice(0, 24), items: { ...this.emptyItems(), ...((sp && sp.items) || {}) } }));
+          while (data.wardrobe.length < this.BASE_SPACES) data.wardrobe.push({ name: `Set ${data.wardrobe.length + 1}`, items: this.emptyItems() });
+        },
+
+        canBuy() { return typeof MonetizationSystem.entitlements.extra_wardrobe_slots === 'number'; },
+        maxSpaces() { return this.BASE_SPACES + (MonetizationSystem.entitlements.extra_wardrobe_slots || 0); },
+
+        // Cria os espaços comprados. Um espaço com peças nunca some da tela, mesmo se a conta ainda não carregou.
+        spaces() {
+          const list = playerState.wardrobe;
+          while (list.length < this.maxSpaces()) list.push({ name: `Set ${list.length + 1}`, items: this.emptyItems() });
+          return list.map((space, idx) => ({ space, idx, open: idx < this.maxSpaces() })).filter(e => e.open || this.count(e.space) > 0);
+        },
+        isOpen(idx) { return Boolean(playerState.wardrobe[idx]) && idx < this.maxSpaces(); },
+        count(space) { return Object.values(space.items).filter(Boolean).length; },
+
+        setCounts(items) {
+          const counts = {};
+          Object.values(items).forEach(it => { if (it && it.setId) counts[it.setId] = (counts[it.setId] || 0) + 1; });
+          return counts;
+        },
+
+        commit(reason, msg) {
+          const st = ProgressionSystem.computeStats();
+          playerState.currentHp = Math.min(playerState.currentHp, st.maxHp);
+          playerState.currentMp = Math.min(playerState.currentMp, st.maxMp);
+          SoundEngine.play('ui');
+          SaveManager.save(reason);
+          if (msg) UIRenderer.toast(msg);
+          UIRenderer.renderAll();
+        },
+
+        // Com peças guardadas: troca só os slots preenchidos, para o herói nunca ficar sem a peça que o set não tem.
+        // Vazio: guarda tudo o que o herói está usando.
+        swap(idx) {
+          const space = playerState.wardrobe[idx];
+          if (!space) return;
+          const wear = this.count(space) > 0;
+          if (!wear && !this.isOpen(idx)) return;
+          if (!wear && !Object.values(playerState.equipment).some(Boolean)) { UIRenderer.toast('Você não está usando nenhuma peça para guardar.'); return; }
+          Object.keys(space.items).forEach(sl => {
+            if (wear && !space.items[sl]) return;
+            [space.items[sl], playerState.equipment[sl]] = [playerState.equipment[sl], space.items[sl]];
+          });
+          this.commit('Armário', wear ? `🗄️ ${space.name} vestido. As peças que você usava ficaram no lugar dele.` : `🗄️ Equipamento guardado em ${space.name}.`);
+        },
+
+        store(uid, idx) {
+          const i = playerState.inventory.findIndex(it => it.uid === uid);
+          if (i === -1 || !this.isOpen(idx)) return;
+          const [item] = playerState.inventory.splice(i, 1);
+          const space = playerState.wardrobe[idx];
+          const prev = space.items[item.slot];
+          if (prev) playerState.inventory.push(prev);
+          space.items[item.slot] = item;
+          this.closeModal();
+          this.commit('Armário', `🗄️ ${item.name} guardado em ${space.name}.${prev ? ` ${prev.name} voltou para a mochila.` : ''}`);
+        },
+
+        takeOut(idx, slotId) {
+          const space = playerState.wardrobe[idx];
+          const item = space && space.items[slotId];
+          if (!item) return;
+          if (playerState.inventory.length >= MonetizationSystem.getMaxInventory()) { UIRenderer.toast('Mochila cheia!'); return; }
+          space.items[slotId] = null;
+          playerState.inventory.push(item);
+          this.commit('Armário', `🎒 ${item.name} voltou para a mochila.`);
+        },
+
+        rename(idx, name) {
+          const space = playerState.wardrobe[idx];
+          if (!space) return;
+          space.name = name.trim().slice(0, 24) || `Set ${idx + 1}`;
+          SaveManager.save('Armário');
+          UIRenderer.renderWardrobe();
+        },
+
+        openStoreModal(uid) {
+          const item = playerState.inventory.find(it => it.uid === uid);
+          if (!item) return;
+          document.getElementById('wardrobe-modal-content').innerHTML = `
+            <p style="font-size:0.84rem; margin-bottom:10px;">Onde guardar <strong class="text-${item.rarity}">${item.name}</strong>?</p>
+            <div class="list-stack">${this.spaces().filter(e => e.open).map(({ space, idx }) => {
+              const prev = space.items[item.slot];
+              return `<div class="ach-card">
+                <div><strong>${UIRenderer.escape(space.name)}</strong><div style="font-size:0.77rem; color:var(--text-muted);">${prev ? `Troca com ${prev.name}, que volta para a mochila` : `${GameData.slots[item.slot].name}: vazio`}</div></div>
+                <button class="btn-sm btn-success" data-store-in="${idx}" data-uid="${uid}">Guardar aqui</button>
+              </div>`;
+            }).join('')}</div>`;
+          document.getElementById('modal-wardrobe').classList.add('open');
+        },
+        closeModal() { document.getElementById('modal-wardrobe').classList.remove('open'); },
+
+        bind() {
+          document.getElementById('wardrobe-grid').addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            if (b.dataset.wardSwap) this.swap(Number(b.dataset.wardSwap));
+            else if (b.dataset.wardTake) { const [idx, slot] = b.dataset.wardTake.split(':'); this.takeOut(Number(idx), slot); }
+            else if (b.dataset.wardBuy) MonetizationSystem.buyCrystalItem('qol_wardrobe_slot');
+          });
+          document.getElementById('wardrobe-grid').addEventListener('change', e => {
+            if (e.target.dataset.wardName) { const { wardName } = e.target.dataset; const v = e.target.value; e.target.blur(); this.rename(Number(wardName), v); }
+          });
+          document.getElementById('modal-wardrobe').addEventListener('click', e => {
+            const b = e.target.closest('[data-store-in]');
+            if (b) this.store(b.dataset.uid, Number(b.dataset.storeIn));
+            else if (e.target.closest('#btn-close-wardrobe') || e.target.id === 'modal-wardrobe') this.closeModal();
+          });
+          UIRenderer.renderSetCatalog();
         }
       };
 
@@ -5177,6 +5395,10 @@
             playerState.currentHp = Math.min(st.maxHp, playerState.currentHp + h);
             playerState.currentMp = Math.min(st.maxMp, playerState.currentMp + mp);
           }
+          // Set 4p Praga Carmesim: drena 6% do dano
+          if ((sets.crimson || 0) >= 4) {
+            playerState.currentHp = Math.min(st.maxHp, playerState.currentHp + Math.max(1, Math.floor(dmg * 0.06)));
+          }
           // Passiva Sede de Sangue (+8% lifesteal)
           if (passives.has('lifesteal')) {
             playerState.currentHp = Math.min(st.maxHp, playerState.currentHp + Math.max(1, Math.floor(dmg * 0.08)));
@@ -5192,6 +5414,16 @@
         enemyTurn(st) {
           if (!this.enemy) return;
           const sets = ProgressionSystem.getActiveSets();
+          // Set 4p Vigília Gélida: 15% de chance de o inimigo perder o ataque
+          if ((sets.frost || 0) >= 4 && Math.random() < 0.15) {
+            this.guarding = false;
+            SoundEngine.play('magic');
+            BattleRenderer.spawnBurst(690, 290, '#7dd3fc', 24);
+            BattleRenderer.addFloat(690, 205, 'CONGELADO!', '#7dd3fc', 1.15);
+            this.log(`❄️ VIGÍLIA GÉLIDA! ${this.enemy.name} congelou e perdeu o ataque!`, 'crit');
+            playerState.currentMp = Math.min(st.maxMp, playerState.currentMp + Math.max(2, Math.floor(st.maxMp * 0.045)));
+            return;
+          }
           const defBoost = this.playerBuff ? (1 + this.playerBuff.defBonus) : 1;
           let playerDef = Math.floor(st.def * defBoost);
 
@@ -5321,7 +5553,7 @@
               }
               if (LootTables.hit(LootTables.zoneItemChance(e.isBoss, st.luck))) {
                 const minRar = LootTables.zoneMinRarity(e.isBoss, zone.id);
-                const drop = InventorySystem.generateItem(LootTables.zoneItemLevel(e.isBoss, zone.id), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id));
+                const drop = InventorySystem.generateItem(LootTables.zoneItemLevel(e.isBoss, zone.id), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id), zone.featuredSet);
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) {
@@ -5765,6 +5997,7 @@
           } else {
             actionsHtml = `
               <button class="btn-sm btn-success" data-equip="${item.uid}">Equipar</button>
+              <button class="btn-sm" data-wardrobe="${item.uid}">🗄️ Guardar</button>
               <button class="btn-sm btn-danger" data-sell="${item.uid}">Vender (${item.sellValue.toLocaleString('pt-BR')}🪙)</button>`;
           }
 
@@ -5782,7 +6015,7 @@
                   <span class="badge">${rar.name} Nv.${item.level}</span>
                 </div>
                 <div class="item-stats">${this.formatItemStats(item)} ${deltaHtml}</div>
-                ${setInfo ? `<div class="item-set-tag">🌿 Conjunto: ${setInfo.name}</div>` : ''}
+                ${setInfo ? `<div class="item-set-tag" style="color:${setInfo.color};">🌿 Conjunto: ${setInfo.name}</div>` : ''}
                 ${passive ? `<div class="item-passive">★ ${passive.name}: ${passive.desc}</div>` : ''}
                 ${socketsHtml}
                 <div class="item-actions">${actionsHtml}</div>
@@ -5808,7 +6041,7 @@
             ? '<em>Equipe 2 ou 4 peças do mesmo Conjunto (Épico+) para ativar bônus lendários.</em>'
             : setEntries.map(([id, cnt]) => {
                 const s = GameData.sets[id];
-                return `<div style="margin-top:3px;"><strong style="color:#86efac;">🌿 ${s.name} (${cnt}/4):</strong>
+                return `<div style="margin-top:3px;"><strong style="color:${s.color};">🌿 ${s.name} (${Math.min(cnt, 4)}/4):</strong>
                   <span style="color:${cnt >= 2 ? 'var(--gold)' : 'var(--text-muted)'};">(2p) ${s.b2}</span> •
                   <span style="color:${cnt >= 4 ? 'var(--mythic)' : 'var(--text-muted)'};">(4p) ${s.b4}</span></div>`;
               }).join('');
@@ -5834,6 +6067,64 @@
           list.innerHTML = playerState.inventory.length === 0
             ? `<div style="color:var(--text-muted); font-size:0.85rem; padding:10px;">Mochila vazia. Caçe monstros, desafie Chefes ou forje equipamentos!</div>`
             : playerState.inventory.map(it => this.renderItemCard(it, false)).join('');
+          this.renderWardrobe();
+        },
+
+        escape(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML.replace(/"/g, '&quot;'); },
+
+        renderWardrobePieces(items, idx = null) {
+          return `<div class="ward-pieces">${Object.values(GameData.slots).map(slot => {
+            const it = items[slot.id];
+            if (!it) return `<div class="ward-piece empty" title="${slot.name}: vazio">${slot.icon}</div>`;
+            const vis = AssetManager.getItemVisual(it);
+            const img = `<img src="${vis.src}" style="filter:${vis.filter};" onerror="this.onerror=null;this.src='${vis.fallback}';" alt="${it.name}" />${it.upgrade > 0 ? `<span class="item-up-tag">+${it.upgrade}</span>` : ''}`;
+            const tip = `${it.name} (${GameData.rarities[it.rarity].name} Nv.${it.level})`;
+            return idx === null
+              ? `<div class="ward-piece rarity-${it.rarity}" title="${tip}">${img}</div>`
+              : `<button class="ward-piece rarity-${it.rarity}" data-ward-take="${idx}:${slot.id}" title="${tip}. Clique para devolver à mochila" aria-label="Devolver ${it.name} à mochila">${img}</button>`;
+          }).join('')}</div>`;
+        },
+
+        renderWardrobe() {
+          const grid = document.getElementById('wardrobe-grid');
+          // Não redesenha enquanto o jogador digita o nome do set (o Auto redesenha a cada turno)
+          if (!playerState || (document.activeElement && document.activeElement.dataset.wardName && grid.contains(document.activeElement))) return;
+          const bonus = items => Object.entries(WardrobeSystem.setCounts(items)).filter(([, c]) => c >= 2)
+            .map(([id, c]) => `<span style="color:${GameData.sets[id].color};">${GameData.sets[id].name} (${Math.min(c, 4)}/4)</span>`).join(' • ') || 'Sem bônus de conjunto';
+          const power = items => Object.values(items).reduce((sum, it) => sum + InventorySystem.getItemPowerScore(it), 0).toLocaleString('pt-BR');
+          const foot = items => `<div class="ward-foot"><span>${bonus(items)}</span><span>⚡ ${power(items)}</span></div>`;
+
+          const cards = [`<div class="ward-card worn"><div class="ward-name">🧍 Vestindo agora</div>${this.renderWardrobePieces(playerState.equipment)}${foot(playerState.equipment)}</div>`];
+          WardrobeSystem.spaces().forEach(({ space, idx, open }) => {
+            const full = WardrobeSystem.count(space) > 0;
+            cards.push(`<div class="ward-card">
+              <input class="ward-name" data-ward-name="${idx}" maxlength="24" value="${this.escape(space.name)}" aria-label="Nome do set ${idx + 1}" />
+              ${this.renderWardrobePieces(space.items, idx)}${foot(space.items)}
+              <button class="btn-sm ${full ? 'btn-success' : ''}" data-ward-swap="${idx}" ${!full && !open ? 'disabled' : ''}>${full ? '🔄 Vestir este set' : '🗄️ Guardar o que estou usando'}</button>
+            </div>`);
+          });
+          const left = WardrobeSystem.MAX_EXTRA - (MonetizationSystem.entitlements.extra_wardrobe_slots || 0);
+          if (left > 0) {
+            const cost = MonetizationSystem.CRYSTAL_ITEMS.find(i => i.id === 'qol_wardrobe_slot').cost;
+            const ready = WardrobeSystem.canBuy();
+            cards.push(`<div class="ward-card locked"><div style="font-size:1.5rem;">🔒</div><strong>Mais espaço no Armário</strong>
+              <div style="font-size:0.77rem; color:var(--text-muted);">${left === 1 ? 'Falta 1 espaço' : `Você pode abrir mais ${left} espaços`}. Vale para todos os seus heróis.</div>
+              <button class="btn-sm btn-arcane" data-ward-buy="1" ${!ready || (MonetizationSystem.entitlements.grimshards || 0) < cost ? 'disabled' : ''}>${ready ? `💠 Abrir espaço (${cost} Cristais)` : 'Em breve'}</button></div>`);
+          }
+          grid.innerHTML = cards.join('');
+        },
+
+        // Catálogo fixo: todas as peças dos conjuntos e onde procurar cada um
+        renderSetCatalog() {
+          document.getElementById('set-catalog').innerHTML = Object.values(GameData.sets).map(set => {
+            const zone = GameData.zones.find(z => z.featuredSet === set.id);
+            const pieces = [...Object.values(set.weapon), ...Object.values(set.pieces)];
+            return `<div class="ward-card">
+              <div class="ward-name" style="color:${set.color};">${set.name}</div>
+              <div class="ward-pieces catalog">${pieces.map(([sub, name]) => `<div class="ward-piece" title="${name}"><img loading="lazy" src="assets/items/${sub}_${set.id}.webp" alt="${name}" /></div>`).join('')}</div>
+              <div style="font-size:0.77rem; color:var(--text-muted);"><strong style="color:var(--gold);">2 peças:</strong> ${set.b2}<br><strong style="color:var(--gold);">4 peças:</strong> ${set.b4}<br>📍 Mais comum em ${zone.name}</div>
+            </div>`;
+          }).join('');
         },
 
         renderShopForgeGems() {
@@ -5992,7 +6283,7 @@
               <div style="font-weight:700; font-size:0.92rem;">${it.icon} ${it.name}</div>
               <div style="font-size:0.77rem; color:var(--text-muted); flex:1;">${it.desc}</div>
               ${['item_mythic_chest', 'boost_luck_2h'].includes(it.id) ? `<button class="btn-sm" data-odds="premium_chest">ℹ️ Ver Chances</button>` : ''}
-              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) ? 'disabled' : ''}>${it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED ? '🔒 Indisponível' : `💠 Comprar (${it.cost} Cristais)`}</button>
+              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) || MonetizationSystem.crystalItemBlock(it.id) ? 'disabled' : ''}>${MonetizationSystem.crystalItemBlock(it.id) || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED ? '🔒 Indisponível' : `💠 Comprar (${it.cost} Cristais)`)}</button>
             </div>`).join('');
 
           // 4. Passe de Temporada (20 níveis)
@@ -6284,6 +6575,7 @@
                 LootTables.zoneMinRarity(isBoss, zone.id), LootTables.zoneForceSet(isBoss, zone.id) ? 100 : 0,
                 LootTables.zoneItemChance(isBoss, ctx.luck)),
               material: { name: GameData.materials[zone.dropMat].name, pct: LootTables.zoneMaterialChance(isBoss, ctx.luck) },
+              featuredSet: zone.featuredSet,
               gem: this.gemOdds(isBoss, ctx)
             }));
           } else if (source === 'tower') {
@@ -6361,6 +6653,11 @@
               html += `<div style="overflow-x:auto;"><table class="odds-table"><thead><tr><th>Raridade</th>${head('Agora')}${simulating ? head('Simulação') : ''}</tr></thead><tbody>${
                 s.rarities.map((r, k) => `<tr data-rarity="${r.id}"><td style="color:var(--${r.id});">${GameData.rarities[r.id].name}</td>${cells(s, r)}${simulating ? cells(v, v.rarities[k]) : ''}</tr>`).join('')
               }</tbody></table></div><p>Item com Conjunto (Set): ${pair(this.fmt(s.setPct), this.fmt(v.setPct))}</p>`;
+              const setCount = Object.keys(GameData.sets).length;
+              const others = (100 - LootTables.FEATURED_SET) / setCount;
+              html += s.featuredSet
+                ? `<p>Entre os itens com Conjunto: <strong>${GameData.sets[s.featuredSet].name}</strong> ${this.fmt(LootTables.FEATURED_SET + others)}, cada um dos outros ${this.fmt(others)}</p>`
+                : `<p>Entre os itens com Conjunto: cada um dos ${setCount} conjuntos ${this.fmt(100 / setCount)}</p>`;
             }
             if (s.material) html += `<p>${s.material.name}: ${pair(this.fmt(s.material.pct), this.fmt(v.material.pct))}</p>`;
             if (s.gem) html += `<p>Gema: ${pair(gemText(s.gem), gemText(v.gem))}</p>`;
@@ -6581,6 +6878,7 @@
          ======================================================================= */
       function bindEvents() {
         OddsModal.bind();
+        WardrobeSystem.bind();
         LegalPages.bind();
         document.getElementById('nav-tabs').addEventListener('click', e => {
           const btn = e.target.closest('.nav-tab');
@@ -6748,6 +7046,8 @@
         document.getElementById('inventory-list').addEventListener('click', e => {
           const eq = e.target.closest('[data-equip]');
           const sl = e.target.closest('[data-sell]');
+          const ward = e.target.closest('[data-wardrobe]');
+          if (ward) WardrobeSystem.openStoreModal(ward.dataset.wardrobe);
           if (eq) InventorySystem.equip(eq.dataset.equip);
           if (sl) InventorySystem.sellItem(sl.dataset.sell);
         });

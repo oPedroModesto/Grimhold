@@ -6,10 +6,21 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 - **Arena 2.5D 60 FPS:** Sprites de corpo inteiro com poses de ataque e defesa, câmera dinâmica, hit-stop, partículas e Web Audio sintetizado.
 - **Conta na Nuvem Multi-Personagens:** Até 6 heróis por conta salvos automaticamente no PostgreSQL, com login obrigatório e sincronização entre dispositivos.
 - **7 Zonas + Torre Infinita + 3 Dificuldades:** Normal, Pesadelo e Inferno, defesa percentual, Chefes com Fase 2 (Fúria <40% HP) e Auto-Farm desbloqueado por zona após derrotar o Chefe.
-- **Progressão Endgame:** 6 slots de equipamentos, Conjuntos (Sets), Gemas e fusão, Forja (+25), Reforja, Bestiário, Contratos Diários, Constelações, Renascimento e Ranking Global PvP.
+- **Progressão Endgame:** 6 slots de equipamentos, 6 Conjuntos (Sets) com peças próprias, Armário de Sets (2 espaços grátis + até 3 compráveis), Gemas e fusão, Forja (+25), Reforja, Bestiário, Contratos Diários, Constelações, Renascimento e Ranking Global PvP.
 
 ## Roadmap
 - **`ROADMAP.html`**: o mundo para quem joga, com um cavaleiro que percorre os marcos. Textos e status ficam em `mundo/dados.js`.
 - **`ROADMAP-equipe.html`**: detalhes técnicos de cada marco. O status vem do mesmo `mundo/dados.js`. Em `ROADMAP.html?equipe`, cada estandarte tem um link para esses detalhes.
 - **`ferramentas/cavaleiro/`**: scripts que geram os quadros do cavaleiro (`mundo/arte/cavaleiro.webp`). O cavalo é modelado em 3D no Blender e o Guerreiro vem da arte da arena.
 - **`ferramentas/mundo/`**: scripts que geram o cenário pintado. `mundo.py` modela e renderiza cada peça no Blender (módulo `bpy`) e `acabar.py` dá o acabamento e monta os atlas em `mundo/arte/` e o índice `mundo/pecas.js`. As cores de cada terra são aplicadas no navegador, por `mundo/cena.js`.
+
+## Artes dos itens
+Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`; os Épicos sem conjunto usam as pinturas originais.
+Para mudar ou criar peças, edite `ferramentas/itens/temas.py` (cores e lista) e `modelar.py` (formas), e rode:
+
+```
+pip install bpy pillow scipy numpy
+python ferramentas/itens/modelar.py /tmp/itens sword_ash   # filtro opcional; pula o que já existe
+python ferramentas/itens/pintar.py /tmp/itens
+```
+Um conjunto novo também precisa da entrada em `GameData.sets`, no `index.html`.

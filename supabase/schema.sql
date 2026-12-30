@@ -47,6 +47,7 @@ CREATE TABLE public.account_entitlements (
   equipped_aura text,
   extra_bag_slots integer DEFAULT 0 NOT NULL,
   extra_char_slots integer DEFAULT 0 NOT NULL,
+  extra_wardrobe_slots integer DEFAULT 0 NOT NULL,
   boost_xp_until timestamp with time zone,
   boost_luck_until timestamp with time zone,
   forge_protectors integer DEFAULT 0 NOT NULL,
@@ -174,6 +175,8 @@ CREATE TABLE public.store_products (
 );
 
 ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_extra_bag_slots_check CHECK (((extra_bag_slots >= 0) AND (extra_bag_slots <= 100)));
+
+ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_extra_wardrobe_slots_check CHECK (((extra_wardrobe_slots >= 0) AND (extra_wardrobe_slots <= 3)));
 
 ALTER TABLE public.account_entitlements ADD CONSTRAINT account_entitlements_extra_char_slots_check CHECK (((extra_char_slots >= 0) AND (extra_char_slots <= 6)));
 
@@ -754,6 +757,7 @@ BEGIN
   ELSIF p_item_id = 'boost_luck_2h' THEN v_cost := 80;
   ELSIF p_item_id = 'qol_bag_20' THEN v_cost := 120; IF v_ent.extra_bag_slots >= 60 THEN RAISE EXCEPTION 'Limite máximo de expansão de mochila atingido!'; END IF;
   ELSIF p_item_id = 'qol_char_slot' THEN v_cost := 180; IF v_ent.extra_char_slots >= 4 THEN RAISE EXCEPTION 'Limite máximo de slots extras de herói atingido!'; END IF;
+  ELSIF p_item_id = 'qol_wardrobe_slot' THEN v_cost := 100; IF v_ent.extra_wardrobe_slots >= 3 THEN RAISE EXCEPTION 'Você já abriu todos os espaços do Armário!'; END IF;
   ELSIF p_item_id = 'item_mythic_chest' THEN
     IF NOT public.paid_chests_enabled() THEN RAISE EXCEPTION 'Baú indisponível no momento. Nenhum Cristal foi gasto.'; END IF;
     v_cost := 150; v_grant_chest := TRUE;
@@ -770,6 +774,7 @@ BEGIN
     boost_luck_until = CASE WHEN p_item_id = 'boost_luck_2h' THEN GREATEST(COALESCE(boost_luck_until, NOW()), NOW()) + INTERVAL '2 hours' ELSE boost_luck_until END,
     extra_bag_slots = CASE WHEN p_item_id = 'qol_bag_20' THEN extra_bag_slots + 20 ELSE extra_bag_slots END,
     extra_char_slots = CASE WHEN p_item_id = 'qol_char_slot' THEN extra_char_slots + 1 ELSE extra_char_slots END,
+    extra_wardrobe_slots = CASE WHEN p_item_id = 'qol_wardrobe_slot' THEN extra_wardrobe_slots + 1 ELSE extra_wardrobe_slots END,
     forge_protectors = CASE WHEN p_item_id = 'item_forge_shield' THEN forge_protectors + 1 ELSE forge_protectors END
   WHERE user_id = v_uid RETURNING * INTO v_ent;
 
