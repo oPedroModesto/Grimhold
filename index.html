@@ -1516,6 +1516,14 @@
         POTION_COOLDOWN: 5          // turnos entre poções do mesmo tipo durante a luta
       };
 
+      // Passe de Temporada: XP total de cada nível e limite por dia. Pares de season_pass_level e add_season_xp no Supabase.
+      const SEASON_LEVELS = [0, 700, 2050, 3750, 5800, 8100, 10650, 13400, 16400, 19550, 22900, 26450, 30100, 33950, 37950, 42100, 46350, 50800, 55350, 60000];
+      const SEASON_DAILY_CAP = 1000;
+      const SEASON_XP = { kill: 1, boss: 20, pvp: 15, contract: 150 };
+      // Enquanto o banco não recebe a migração da temporada de 3 meses, vale a regra antiga (500 XP por nível).
+      const SEASON_LEVELS_OLD = SEASON_LEVELS.map((_, i) => i * 500);
+      const SEASON_XP_OLD = { kill: 35, boss: 120, pvp: 90, contract: 0 };
+
       const RARITY_COLORS = {
         common: '#cbd5e1',
         uncommon: '#4ade80',
@@ -2800,6 +2808,7 @@
           owned_auras: [], equipped_aura: null, extra_bag_slots: 0, extra_char_slots: 0,
           boost_xp_until: null, boost_luck_until: null, forge_protectors: 0, pending_chests: 0
         },
+        season: null, // { id, name, starts_at, ends_at }
         seasonClaims: [],
         products: [],
         orders: [],
@@ -2831,7 +2840,19 @@
         hasLuckBoost() { return Boolean(this.entitlements.boost_luck_until && new Date(this.entitlements.boost_luck_until).getTime() > Date.now()); },
         getMaxInventory() { return MAX_INVENTORY + (this.entitlements.extra_bag_slots || 0) + (this.isVip() ? 30 : 0); },
         getMaxChars() { return MAX_CHARS + (this.entitlements.extra_char_slots || 0) + (this.isVip() ? 2 : 0); },
-        getSeasonLevel() { return Math.min(20, 1 + Math.floor((this.entitlements.season_xp || 0) / 500)); },
+        // O servidor novo devolve season_xp_day junto com a carteira.
+        hasLongSeason() { return 'season_xp_day' in this.entitlements; },
+        seasonLevels() { return this.hasLongSeason() ? SEASON_LEVELS : SEASON_LEVELS_OLD; },
+        getSeasonLevel() { return this.seasonLevels().filter(xp => (this.entitlements.season_xp || 0) >= xp).length; },
+        getSeasonProgress() {
+          const levels = this.seasonLevels(), lv = this.getSeasonLevel();
+          return lv >= 20 ? { cur: 0, need: 0 } : { cur: (this.entitlements.season_xp || 0) - levels[lv - 1], need: levels[lv] - levels[lv - 1] };
+        },
+        seasonXpToday() {
+          const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+          return this.entitlements.season_xp_day === today ? this.entitlements.season_xp_today || 0 : 0;
+        },
+        seasonEnded() { return Boolean(this.season && new Date(this.season.ends_at).getTime() <= Date.now()); },
         getEquippedAuraObj() { return this.entitlements.equipped_aura ? this.AURAS[this.entitlements.equipped_aura] || null : null; },
 
         formatRemaining(iso) {
@@ -2855,6 +2876,7 @@
             if (stateRes.data && stateRes.data.entitlements) {
               this.entitlements = stateRes.data.entitlements;
               this.seasonClaims = stateRes.data.season_claims || [];
+              this.season = stateRes.data.season || null;
             }
             if (prodRes.data) this.products = prodRes.data;
             if (ordRes.data) this.orders = ordRes.data;
@@ -2864,27 +2886,34 @@
           }
         },
 
-        grantSeasonXp(amount) {
-          if (!CloudService.isLoggedIn() || amount <= 0) return;
+        // Junta o XP do passe e envia em lotes, para não chamar o servidor a cada monstro.
+        grantSeasonXp(kind) {
+          const amount = (this.hasLongSeason() ? SEASON_XP : SEASON_XP_OLD)[kind];
+          if (!CloudService.isLoggedIn() || !amount || this.getSeasonLevel() >= 20) return;
+          if (this.hasLongSeason() && (this.seasonEnded() || this.seasonXpToday() >= SEASON_DAILY_CAP)) return;
           this.pendingSeasonXp += amount;
-          clearTimeout(this.seasonXpTimer);
-          this.seasonXpTimer = setTimeout(async () => {
-            const delta = Math.min(350, this.pendingSeasonXp);
-            this.pendingSeasonXp = 0;
-            if (delta <= 0) return;
-            try {
-              const { data } = await CloudService.client.rpc('add_season_xp', { p_delta: delta });
-              if (data) {
-                const prevLv = this.getSeasonLevel();
-                this.entitlements = data;
-                if (this.getSeasonLevel() > prevLv) {
-                  UIRenderer.toast(`🎫 Passe de Temporada subiu para o Nível ${this.getSeasonLevel()}!`);
-                }
-                UIRenderer.renderPremiumTab();
-                UIRenderer.renderHUD();
+          if (!this.seasonXpTimer) this.seasonXpTimer = setTimeout(() => this.flushSeasonXp(), 15000);
+        },
+
+        async flushSeasonXp() {
+          this.seasonXpTimer = null;
+          const delta = Math.min(350, this.pendingSeasonXp);
+          if (delta <= 0) return;
+          this.pendingSeasonXp -= delta;
+          try {
+            const { data } = await CloudService.client.rpc('add_season_xp', { p_delta: delta });
+            if (data) {
+              const prevLv = this.getSeasonLevel();
+              this.entitlements = data;
+              if (this.getSeasonLevel() > prevLv) {
+                UIRenderer.toast(`🎫 Passe de Temporada subiu para o Nível ${this.getSeasonLevel()}!`);
               }
-            } catch {}
-          }, 2200);
+              if (this.hasLongSeason() && this.seasonXpToday() >= SEASON_DAILY_CAP) this.pendingSeasonXp = 0;
+              UIRenderer.renderPremiumTab();
+              UIRenderer.renderHUD();
+            }
+          } catch {}
+          if (this.pendingSeasonXp > 0 && !this.seasonXpTimer) this.seasonXpTimer = setTimeout(() => this.flushSeasonXp(), 15000);
         },
 
         setView(view) {
@@ -3617,6 +3646,7 @@
           playerState.prestige.astralShards += task.shards;
           SoundEngine.play('loot');
           UIRenderer.toast(`📋 Contrato: +${goldReward.toLocaleString('pt-BR')}🪙 e +${task.shards}🌌!`);
+          MonetizationSystem.grantSeasonXp('contract');
           SaveManager.save('Contrato');
           UIRenderer.renderAll();
         },
@@ -5230,8 +5260,7 @@
           }
 
           // XP do Passe de Temporada (server-side!)
-          const bpXp = e.isPvP ? 90 : e.isBoss ? 120 : 35;
-          MonetizationSystem.grantSeasonXp(bpXp);
+          MonetizationSystem.grantSeasonXp(e.isPvP ? 'pvp' : e.isBoss ? 'boss' : 'kill');
 
           this.enemy = null;
           ProgressionSystem.gainXp(xpGain);
@@ -5779,7 +5808,11 @@
           const ent = MonetizationSystem.entitlements;
           const isVip = MonetizationSystem.isVip();
           const bpLv = MonetizationSystem.getSeasonLevel();
-          const bpProgress = (ent.season_xp || 0) % 500;
+          const bp = MonetizationSystem.getSeasonProgress();
+          const bpText = `${bp.cur.toLocaleString('pt-BR')} / ${bp.need.toLocaleString('pt-BR')} XP`;
+          const season = MonetizationSystem.season;
+          const seasonDaysLeft = season ? Math.max(0, Math.ceil((new Date(season.ends_at).getTime() - Date.now()) / 86400000)) : 0;
+          const seasonLastDay = season ? new Date(new Date(season.ends_at).getTime() - 1000).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
 
           document.getElementById('premium-status-banner').innerHTML = `
             <div>
@@ -5857,12 +5890,15 @@
             </div>`).join('');
 
           // 4. Passe de Temporada (20 níveis)
-          document.getElementById('bp-level-badge').textContent = `Nível ${bpLv}/20 (${bpProgress}/500 XP)`;
+          document.getElementById('bp-level-badge').textContent = bpLv >= 20 ? 'Nível 20/20' : `Nível ${bpLv}/20 (${bpText})`;
           document.getElementById('bp-header-box').innerHTML = `
             <div class="bar-wrap bar-xp" style="margin-bottom:8px;">
-              <div class="bar-label"><span>Progresso do Passe (Ganhe XP derrotando monstros, Chefes e PvP!)</span><span>${bpLv >= 20 ? 'NÍVEL MÁXIMO' : `${bpProgress} / 500 XP`}</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${bpLv >= 20 ? 100 : (bpProgress / 500) * 100}%;"></div></div>
+              <div class="bar-label"><span>Progresso do Passe (monstros, Chefes, PvP e contratos diários)</span><span>${bpLv >= 20 ? 'NÍVEL MÁXIMO' : bpText}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${bpLv >= 20 ? 100 : (bp.cur / bp.need) * 100}%;"></div></div>
             </div>
+            ${season ? `<p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${MonetizationSystem.seasonEnded()
+              ? `A temporada terminou em <strong>${seasonLastDay}</strong>. O que você conquistou ainda pode ser resgatado.`
+              : `XP do passe hoje: <strong>${MonetizationSystem.seasonXpToday().toLocaleString('pt-BR')} / ${SEASON_DAILY_CAP.toLocaleString('pt-BR')}</strong> • A temporada vai até <strong>${seasonLastDay}</strong> (${seasonDaysLeft === 1 ? 'último dia' : `faltam ${seasonDaysLeft} dias`}) • Cada contrato diário vale <strong>${SEASON_XP.contract} XP</strong>`}</p>` : ''}
             ${ent.season_pass_premium
               ? `<span class="badge badge-gold">✅ Trilha Premium ATIVA na Temporada 1!</span>`
               : `<button class="btn-gold btn-sm" data-buy-brl="season_pass_s1">👑 Ativar Trilha Premium (R$ 19,90 — libera todas as 20 recompensas${PAID_CHESTS_ENABLED ? '!' : '; baús ficam guardados'})</button>`}`;
