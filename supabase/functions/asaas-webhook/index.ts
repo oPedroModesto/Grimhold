@@ -8,8 +8,22 @@ Deno.serve(async (req: Request) => {
 
   try {
     const expectedToken = (Deno.env.get("ASAAS_WEBHOOK_TOKEN") || "").trim();
-    const receivedToken = (req.headers.get("asaas-access-token") || "").trim();
+    const receivedToken = (
+      req.headers.get("asaas-access-token") ||
+      req.headers.get("access_token") ||
+      req.headers.get("x-asaas-access-token") ||
+      ""
+    ).trim();
+
     if (!expectedToken || receivedToken !== expectedToken) {
+      console.warn("asaas-webhook 401 diag:", JSON.stringify({
+        expectedSet: Boolean(expectedToken),
+        expectedLen: expectedToken.length,
+        receivedSet: Boolean(receivedToken),
+        receivedLen: receivedToken.length,
+        prefixMatch: Boolean(expectedToken && receivedToken && expectedToken.slice(0, 3) === receivedToken.slice(0, 3)),
+        headers: [...req.headers.keys()].filter(k => !k.startsWith("x-forwarded") && !k.startsWith("cf-"))
+      }));
       return new Response(JSON.stringify({ error: "Unauthorized webhook token" }), { status: 401 });
     }
 

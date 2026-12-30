@@ -79,6 +79,10 @@ DECLARE
   v_lose_pass BOOLEAN;
   v_pass_shards INTEGER := 0;
   v_pass_chests INTEGER := 0;
+  v_vip_with TIMESTAMPTZ;
+  v_vip_without TIMESTAMPTZ;
+  v_vip_cut INTERVAL := INTERVAL '0';
+  v_grant RECORD;
 BEGIN
   SELECT * INTO v_ord FROM public.payment_orders WHERE asaas_payment_id = p_asaas_payment_id FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', FALSE, 'reason', 'order_not_found'); END IF;
@@ -99,6 +103,27 @@ BEGIN
     WHERE o.user_id = v_ord.user_id AND p.category = 'shards' AND o.paid_at < v_ord.paid_at);
   v_shards := COALESCE(v_ord.credited_shards, v_prod.shards_amount * CASE WHEN v_first THEN 2 ELSE 1 END);
   v_bonus := v_prod.category = 'shards' AND v_shards > v_prod.shards_amount;
+
+  -- VIP: refaz a linha do tempo com e sem este pedido e retira só a diferença. Assim, os dias
+  -- que o pedido reembolsado já usou não são descontados de outra compra ou de um cupom.
+  IF v_prod.vip_days > 0 THEN
+    FOR v_grant IN
+      SELECT o.paid_at AS at, p.vip_days AS days, o.id = v_ord.id AS refunded
+        FROM public.payment_orders o JOIN public.store_products p ON p.id = o.product_id
+        WHERE o.user_id = v_ord.user_id AND p.vip_days > 0 AND o.paid_at IS NOT NULL AND (o.status = 'PAID' OR o.id = v_ord.id)
+      UNION ALL
+      SELECT r.redeemed_at, c.reward_vip_days, FALSE
+        FROM public.promo_redemptions r JOIN public.promo_codes c ON c.code = r.code
+        WHERE r.user_id = v_ord.user_id AND c.reward_vip_days > 0
+      ORDER BY 1
+    LOOP
+      v_vip_with := GREATEST(COALESCE(v_vip_with, v_grant.at), v_grant.at) + make_interval(days => v_grant.days);
+      IF NOT v_grant.refunded THEN
+        v_vip_without := GREATEST(COALESCE(v_vip_without, v_grant.at), v_grant.at) + make_interval(days => v_grant.days);
+      END IF;
+    END LOOP;
+    v_vip_cut := COALESCE(v_vip_with - v_vip_without, make_interval(days => v_prod.vip_days));
+  END IF;
 
   -- Fundador e Passe só saem se nenhum outro pedido pago também os garantir
   v_lose_founder := v_prod.grants_founder AND NOT EXISTS (
@@ -128,7 +153,7 @@ BEGIN
     owned_auras = CASE WHEN v_lose_founder THEN array_remove(owned_auras, 'aura_founder') ELSE owned_auras END,
     equipped_aura = CASE WHEN v_lose_founder AND equipped_aura = 'aura_founder' THEN NULL ELSE equipped_aura END,
     extra_bag_slots = CASE WHEN v_lose_founder AND v_ent.is_founder THEN GREATEST(extra_bag_slots - 10, 0) ELSE extra_bag_slots END,
-    vip_until = CASE WHEN v_prod.vip_days > 0 THEN vip_until - (v_prod.vip_days || ' days')::INTERVAL ELSE vip_until END,
+    vip_until = vip_until - v_vip_cut,
     season_pass_premium = CASE WHEN v_lose_pass THEN FALSE ELSE season_pass_premium END,
     pending_chests = GREATEST(pending_chests - v_prod.grants_chests - v_pass_chests, 0)
   WHERE user_id = v_ord.user_id RETURNING * INTO v_ent;
