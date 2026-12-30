@@ -894,7 +894,7 @@
               checklist: [
                 { done: true, text: 'Tabela public.account_entitlements bloqueada contra escrita pelo DevTools' },
                 { done: true, text: 'Edge Functions asaas-checkout e asaas-webhook ativas no Supabase' },
-                { done: true, text: 'Passe de Temporada 1 (20 níveis Grátis + Premium) e Sistema de Cupons' },
+                { done: true, text: 'Passe de Temporada 1 (20 níveis Grátis + Premium), 3 meses por missões, e Sistema de Cupons' },
                 { done: true, text: 'Drop rates grindy rebalanceados (Mítico ~0,09% mob normal / ~2,8% Boss Z7 Inferno)' }
               ],
               tech: ['asaas-checkout', 'asaas-webhook', 'account_entitlements', 'RPCs transacionais']
@@ -906,9 +906,9 @@
           phaseLabel: 'FASE 1 • ONDE ESTAMOS AGORA',
           title: 'Portão Comercial & Lançamento Oficial',
           emblem: '🔥',
-          lore: 'O momento decisivo: ligar a chave do Asaas, polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
+          lore: 'O momento decisivo: polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
           state: 'current',
-          heroNote: 'Estamos exatamente aqui! O jogo e as Edge Functions já estão no ar — falta virar a chave comercial do Asaas e fechar os polimentos de vitrine para divulgar.',
+          heroNote: 'O PIX já funciona com crédito automático. Para divulgar, faltam publicar o site, conferir o cartão de compartilhamento, concluir as páginas legais e começar a medir quem joga.',
           items: [
             {
               id: 'm_asaas_live',
@@ -931,6 +931,25 @@
               tech: ['Supabase Secrets', 'Asaas Dashboard', 'asaas-checkout', 'asaas-webhook']
             },
             {
+              id: 'm_inventario_slots',
+              title: 'Mochila em Slots Integrada ao Armário',
+              icon: '🎒',
+              status: 'current',
+              effort: 'Médio',
+              retention: '🔥🔥 Alto',
+              revenue: '💰 Médio',
+              highRevenue: false,
+              summary: 'A mochila deixa de ser lista e vira uma grade de slots, com filtro e ordenação, para levar cada peça ao Armário de Sets.',
+              desc: 'Com o Armário de Sets e 138 artes de itens, a mochila em lista ficou ruim de usar. A grade mostra a arte de cada peça e facilita mandar armaduras e armas para os espaços do Armário.',
+              why: 'Montar e guardar sets só é gostoso se a mochila acompanhar.',
+              checklist: [
+                { done: true, text: 'Armário de Sets com espaços grátis e extras' },
+                { done: false, text: 'Mochila em grade de slots, com filtro e ordenação' },
+                { done: false, text: 'Mover peças entre a mochila, o herói e o Armário' }
+              ],
+              tech: ['index.html', 'InventorySystem']
+            },
+            {
               id: 'm_seo_og_favicon',
               title: 'Favicon, Open Graph & Cartão de Compartilhamento',
               icon: '🖼️',
@@ -945,7 +964,7 @@
               checklist: [
                 { done: true, text: 'Criar favicon 64x64 / 192x192 e og-banner.jpg (1200x630)' },
                 { done: true, text: 'Adicionar tags og:title, og:description, og:image e twitter:card em index.html' },
-                { done: false, text: 'Validar preview real no WhatsApp e Discord' }
+                { done: false, text: 'Publicar o site e validar o preview real no WhatsApp e Discord' }
               ],
               tech: ['index.html <head>', 'assets/og-banner.jpg', 'favicon.ico', 'assets/favicon.svg']
             },
@@ -964,7 +983,8 @@
               checklist: [
                 { done: true, text: 'Botão "ℹ️ Ver Drop Rates" na aba Loja VIP e na aba Combate/Zonas' },
                 { done: true, text: 'Modal dinâmico calculando chances reais com a Sorte e Dificuldade atuais do jogador' },
-                { done: false, text: 'Modal de Termos de Uso, Política de Reembolso de Bens Digitais e Privacidade (LGPD) — rascunho no jogo, falta revisar e preencher LEGAL_INFO' }
+                { done: true, text: 'Guia de Drops (#guia): chance por mundo, dificuldade, nível e Sorte, aberto a quem não tem conta' },
+                { done: false, text: 'Em pausa: Modal de Termos de Uso, Política de Reembolso de Bens Digitais e Privacidade (LGPD) — rascunho no jogo, falta revisar e preencher LEGAL_INFO' }
               ],
               tech: ['index.html UI', 'InventorySystem.rollRarity']
             },
@@ -1053,7 +1073,7 @@
                 { done: true, text: 'Funções no servidor com limite de 3 ataques por dia e teto de pontos por ataque' },
                 { done: true, text: 'Barra de vida global, placar de dano e prêmio na segunda-feira' },
                 { done: true, text: 'Aplicar a migração no Supabase' },
-                { done: false, text: 'Publicar o site' }
+                { done: false, text: 'Publicar o site (o mapa público sai na mesma publicação, por isso o marco já aparece como concluído)' }
               ],
               tech: ['PostgreSQL RPC', 'index.html Arena 2.5D', 'Supabase Realtime']
             },
@@ -1313,7 +1333,8 @@
               desc: 'A cada 3 meses inicia-se uma nova Temporada com novo Passe Premium (R$ 19,90), recompensas cosméticas inéditas e Hall da Fama eternizando os campeões da temporada anterior.',
               why: 'Cria receita recorrente previsível com os mesmos jogadores engajados sem precisar inflacionar preços.',
               checklist: [
-                { done: false, text: 'Tabela public.seasons com data de início/fim e premiação automática' },
+                { done: true, text: 'Tabela public.seasons com data de início e fim' },
+                { done: false, text: 'Virada automática para a Temporada 2 e premiação da anterior' },
                 { done: false, text: 'Hall da Fama exibindo Top 3 de cada Temporada encerrada' },
                 { done: false, text: 'Nova Aura Exclusiva e novo Conjunto (Set) temático por temporada' }
               ],
@@ -1432,7 +1453,7 @@
         document.getElementById('stat-planned').textContent = plan;
         document.getElementById('progress-pct').textContent = `${pct}%`;
         document.getElementById('progress-fill').style.width = `${pct}%`;
-        document.getElementById('progress-caption').textContent = `${done} de ${all.length} marcos conquistados • Próxima meta: Fase 1 (Ativação Comercial)`;
+        document.getElementById('progress-caption').textContent = `${done} de ${all.length} marcos conquistados • Próxima meta: fechar a Fase 1`;
       }
 
       function matchesFilter(item, territory) {

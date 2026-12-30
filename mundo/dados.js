@@ -12,7 +12,7 @@ window.MUNDO = [
       { id: 'm_supabase_cloud', marco: 'podio', status: 'feito', titulo: 'Heróis na nuvem e ranking',
         texto: 'Sua conta guarda vários heróis e abre em qualquer aparelho. O ranking global mostra quem manda em Grimhold, com duelos entre jogadores.' },
       { id: 'm_monetization_core', marco: 'mercado', status: 'feito', titulo: 'Loja e Passe de Temporada',
-        texto: 'O mercado abriu as portas, com VIP, cupons e a primeira temporada do Passe: 20 níveis, com trilha grátis e premium.' }
+        texto: 'O mercado abriu as portas, com VIP, cupons e o Passe da primeira temporada: três meses e 20 níveis, que sobem com missões diárias, semanais e da temporada.' }
     ]
   },
   {
@@ -23,11 +23,13 @@ window.MUNDO = [
         texto: 'Pagou, recebeu. A compra cai na sua conta sozinha, mesmo que você feche o jogo antes.' },
       { id: 'm_xp_por_zona', marco: 'degraus', status: 'feito', titulo: 'XP no ritmo de cada zona',
         texto: 'Cada zona rende XP completo na faixa de nível dela. Passou da faixa? O ganho cai, mesmo com o jogo fechado, e o caminho é encarar a próxima zona.' },
+      { id: 'm_inventario_slots', marco: 'armario', status: 'agora', titulo: 'Mochila em espaços',
+        texto: 'A mochila vira uma grade de espaços, com filtro e ordenação. Assim fica fácil levar cada peça para o Armário e montar seus conjuntos.' },
       { id: 'm_seo_og_favicon', marco: 'brasao', status: 'agora', titulo: 'O brasão de Grimhold',
-        texto: 'O jogo ganhou brasão na aba do navegador e um cartão próprio para quando você manda o link aos amigos. Faltam os últimos testes.' },
+        texto: 'O jogo ganhou brasão na aba do navegador e um cartão próprio para quando você manda o link aos amigos. Falta conferir o cartão no WhatsApp e no Discord.' },
       { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
-        texto: 'As chances de cada item já aparecem no jogo, calculadas com a sua sorte e a sua dificuldade. Estamos terminando os termos de uso e a privacidade.' },
-      { id: 'm_auth_emails_telemetry', marco: 'corvos', status: 'agora', titulo: 'Correio dos corvos',
+        texto: 'O Guia de Drops mostra a chance de cada item por mundo, dificuldade, nível e Sorte. Faltam os termos de uso e a política de privacidade.' },
+      { id: 'm_auth_emails_telemetry', marco: 'corvos', status: 'depois', titulo: 'Correio dos corvos',
         texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' }
     ]
   },
@@ -37,7 +39,7 @@ window.MUNDO = [
     marcos: [
       { id: 'm_7_biomes_bg', marco: 'portais', status: 'depois', titulo: 'Um cenário para cada zona',
         texto: 'Floresta, catacumbas, pântano, cidadela, gelo, abismo e santuário: cada zona com a sua própria paisagem.' },
-      { id: 'm_world_boss', marco: 'titan', status: 'agora', titulo: 'Chefe Mundial',
+      { id: 'm_world_boss', marco: 'titan', status: 'feito', titulo: 'Chefe Mundial',
         texto: 'De sexta a domingo, um titã com uma única barra de vida para todos os jogadores. Some o seu dano ao dos outros e receba o prêmio na segunda-feira.' },
       { id: 'm_pets_25d', marco: 'ninho', status: 'depois', titulo: 'Companheiros de batalha',
         texto: 'Um corvo das cinzas, um lobo espectral ou um pequeno dragão ao lado do seu herói, com bônus leves. Um deles você ganha jogando.' },
@@ -68,7 +70,7 @@ window.MUNDO = [
     lore: 'Muralhas forjadas em lava, para um jogo firme, justo e sempre à mão.',
     marcos: [
       { id: 'm_pwa_mobile', marco: 'monolito', status: 'agora', titulo: 'Grimhold no seu celular',
-        texto: 'Instale o jogo na tela inicial e jogue em tela cheia, com carregamento mais rápido e botões feitos para o polegar.' },
+        texto: 'Instale o jogo na tela inicial e jogue em tela cheia, com botões feitos para o polegar. Agora estamos conferindo a instalação em cada tipo de aparelho.' },
       { id: 'm_admin_panel', marco: 'forja', status: 'depois', titulo: 'Eventos do reino',
         texto: 'Uma sala de comando para a equipe ligar eventos especiais, como fins de semana com XP e drops em dobro.' },
       { id: 'm_server_pvp', marco: 'duelo', status: 'depois', titulo: 'Duelos ranqueados mais justos',

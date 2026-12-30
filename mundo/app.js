@@ -89,10 +89,10 @@
   const ondaY = px => 26 + Math.sin(px / 38) * 5;
   function desenharBarra() {
     tw = $('mapa').clientWidth; const linha = (a, b) => { let d = ''; for (let p = a; p <= b; p += 6) d += `${d ? 'L' : 'M'}${p.toFixed(1)} ${ondaY(p).toFixed(1)}`; return d; };
-    const pos = marcos.map((m, i) => 12 + i / (marcos.length - 1) * (tw - 24)), feitos = marcos.filter(m => m.status === 'feito').length;
+    const pos = marcos.map((m, i) => 12 + i / (marcos.length - 1) * (tw - 24)), seguidos = marcos.findIndex(m => m.status !== 'feito'), ate = seguidos < 0 ? marcos.length : seguidos; // a linha dourada para no primeiro marco em aberto
     const r = tw < 420 ? 3.6 : 6;
     $('mapa').innerHTML = `<path d="${linha(12, tw - 12)}" fill="none" stroke="#6d565f" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>`
-      + `<path d="${linha(12, pos[Math.max(0, feitos - 1)])}" fill="none" stroke="#f0c254" stroke-width="4" stroke-linecap="round"/>`
+      + `<path d="${linha(12, pos[Math.max(0, ate - 1)])}" fill="none" stroke="#f0c254" stroke-width="4" stroke-linecap="round"/>`
       + marcos.map((m, i) => { const p = pos[i], y = ondaY(p), f = { feito: '#f0c254', agora: '#e2542f', depois: '#160d14' }[m.status], s = m.status === 'depois' ? '#a58f94' : f; return `<rect x="${p - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" transform="rotate(45 ${p} ${y})" fill="${f}" stroke="${s}" stroke-width="2"/>`; }).join('');
     ficha = document.createElementNS(NS, 'g');
     ficha.innerHTML = '<path d="M-13 -9 L-13 -31 Q0 -36 13 -31 L13 -9 Q9 2 0 8 Q-9 2 -13 -9Z" fill="#a8232d" stroke="#f8efe0" stroke-width="2"/><path d="M-6 -4 Q-4 -13 -8 -17 Q-2 -26 4 -25 L4 -29 L7 -24 Q9 -19 9 -15 L5 -14 L1 -16 Q5 -10 6 -4Z" fill="#f8efe0"/>';
