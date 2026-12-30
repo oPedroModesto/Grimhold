@@ -1,0 +1,86 @@
+/* Roadmap público: textos para quem joga e status de cada marco.
+   status: 'feito' (já está no jogo) | 'agora' (em construção) | 'depois' (planejado)
+   ROADMAP.html desenha o mundo a partir daqui; ROADMAP-equipe.html usa o mesmo status.
+   Este arquivo é público: não escreva aqui metas de receita nem falhas de segurança. */
+window.MUNDO = [
+  {
+    id: 't0_foundation', nome: 'Cidadela de Grimhold', bioma: 'cidadela',
+    lore: 'Aqui tudo começou. Estas terras já foram conquistadas e estão abertas para você.',
+    marcos: [
+      { id: 'm_engine_25d', marco: 'arena', status: 'feito', titulo: 'Arena 2.5D',
+        texto: 'Combate com poses de ataque e defesa, 28 monstros para enfrentar, 15 artes de equipamento e 4 auras para o seu herói.' },
+      { id: 'm_supabase_cloud', marco: 'podio', status: 'feito', titulo: 'Heróis na nuvem e ranking',
+        texto: 'Sua conta guarda vários heróis e abre em qualquer aparelho. O ranking global mostra quem manda em Grimhold, com duelos entre jogadores.' },
+      { id: 'm_monetization_core', marco: 'mercado', status: 'feito', titulo: 'Loja e Passe de Temporada',
+        texto: 'O mercado abriu as portas, com VIP, cupons e a primeira temporada do Passe: 20 níveis, com trilha grátis e premium.' }
+    ]
+  },
+  {
+    id: 't1_launch', nome: 'Portão dos Aventureiros', bioma: 'portao',
+    lore: 'É aqui que estamos agora, preparando a entrada para receber os primeiros aventureiros.',
+    marcos: [
+      { id: 'm_asaas_live', marco: 'bau', status: 'feito', titulo: 'PIX com crédito automático',
+        texto: 'Pagou, recebeu. A compra cai na sua conta sozinha, mesmo que você feche o jogo antes.' },
+      { id: 'm_seo_og_favicon', marco: 'brasao', status: 'agora', titulo: 'O brasão de Grimhold',
+        texto: 'O jogo ganhou brasão na aba do navegador e um cartão próprio para quando você manda o link aos amigos. Faltam os últimos testes.' },
+      { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
+        texto: 'As chances de cada item já aparecem no jogo, calculadas com a sua sorte e a sua dificuldade. Estamos terminando os termos de uso e a privacidade.' },
+      { id: 'm_auth_emails_telemetry', marco: 'corvos', status: 'agora', titulo: 'Correio dos corvos',
+        texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' }
+    ]
+  },
+  {
+    id: 't2_content', nome: 'Terras Selvagens', bioma: 'selvagens',
+    lore: 'Sob o luar verde, algo enorme se mexe. Novos cenários, criaturas e sons nascem aqui.',
+    marcos: [
+      { id: 'm_7_biomes_bg', marco: 'portais', status: 'depois', titulo: 'Um cenário para cada zona',
+        texto: 'Floresta, catacumbas, pântano, cidadela, gelo, abismo e santuário: cada zona com a sua própria paisagem.' },
+      { id: 'm_world_boss', marco: 'titan', status: 'depois', titulo: 'Chefe Mundial',
+        texto: 'Um titã com uma única barra de vida para todos os jogadores. Some o seu dano ao dos outros e divida a recompensa quando ele cair.' },
+      { id: 'm_pets_25d', marco: 'ninho', status: 'depois', titulo: 'Companheiros de batalha',
+        texto: 'Um corvo das cinzas, um lobo espectral ou um pequeno dragão ao lado do seu herói, com bônus leves. Um deles você ganha jogando.' },
+      { id: 'm_audio_music', marco: 'sino', status: 'depois', titulo: 'Trilha sonora sombria',
+        texto: 'Música para explorar e um tema tenso para os chefes, com volume separado para música e efeitos.' },
+      { id: 'm_unique_boss_sprites', marco: 'chefes', status: 'depois', titulo: 'Chefes com arte própria',
+        texto: 'Cada um dos sete chefes terá uma pintura só sua, para você nunca confundir quem está prestes a te esmagar.' }
+    ]
+  },
+  {
+    id: 't3_social', nome: 'Cidade das Guildas', bioma: 'cidade',
+    lore: 'Ninguém atravessa Grimhold sozinho. Nesta cidade você encontra aliados e rivais.',
+    marcos: [
+      { id: 'm_realtime_chat', marco: 'taverna', status: 'depois', titulo: 'Chat na taverna',
+        texto: 'Converse com outros jogadores em tempo real. Quando alguém achar um item Mítico, a taverna inteira fica sabendo.' },
+      { id: 'm_referral_viral', marco: 'encruzilhada', status: 'depois', titulo: 'Convide um amigo',
+        texto: 'Um link só seu para chamar os amigos. Quando o convidado evoluir no jogo, os dois ganham recompensa.' },
+      { id: 'm_profile_inspect', marco: 'espelho', status: 'depois', titulo: 'Espie os campeões',
+        texto: 'Toque em um herói do ranking para ver equipamentos, conjuntos, gemas e aura, e descobrir como ele chegou lá.' },
+      { id: 'm_guilds', marco: 'salao', status: 'depois', titulo: 'Guildas',
+        texto: 'Funde uma guilda, crie um brasão, lute por bônus para o grupo todo e dispute o ranking das guildas.' }
+    ]
+  },
+  {
+    id: 't4_hardening', nome: 'Fortaleza de Obsidiana', bioma: 'obsidiana',
+    lore: 'Muralhas forjadas em lava, para um jogo firme, justo e sempre à mão.',
+    marcos: [
+      { id: 'm_pwa_mobile', marco: 'monolito', status: 'depois', titulo: 'Grimhold no seu celular',
+        texto: 'Instale o jogo na tela inicial e jogue em tela cheia, com carregamento mais rápido e botões feitos para o polegar.' },
+      { id: 'm_admin_panel', marco: 'forja', status: 'depois', titulo: 'Eventos do reino',
+        texto: 'Uma sala de comando para a equipe ligar eventos especiais, como fins de semana com XP e drops em dobro.' },
+      { id: 'm_server_pvp', marco: 'duelo', status: 'depois', titulo: 'Duelos ranqueados mais justos',
+        texto: 'As lutas do ranking passam a ser decididas no servidor. Você também verá quem te atacou enquanto estava fora.' }
+    ]
+  },
+  {
+    id: 't5_seasons', nome: 'Picos da Eternidade', bioma: 'picos',
+    lore: 'Além das nuvens, a crônica não termina. Ela recomeça a cada temporada.',
+    marcos: [
+      { id: 'm_seasons_loop', marco: 'trofeu', status: 'depois', titulo: 'Novas temporadas',
+        texto: 'Passe novo, aura exclusiva e um Hall da Fama para eternizar os campeões de cada temporada.' },
+      { id: 'm_new_classes', marco: 'estatuas', status: 'depois', titulo: 'Paladino e Necromante',
+        texto: 'Duas novas classes. Uma protege e cura com luz caída. A outra amaldiçoa, drena vida e invoca os mortos.' },
+      { id: 'm_growth_engine', marco: 'farol', status: 'depois', titulo: 'A fogueira da comunidade',
+        texto: 'Um Discord oficial para reunir os aventureiros, além de vídeos com chefes, novidades e drops raros.' }
+    ]
+  }
+];
