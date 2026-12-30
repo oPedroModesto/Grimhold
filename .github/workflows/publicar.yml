@@ -1,0 +1,35 @@
+# Publica o jogo em https://grimhold.modesto.pro/ somente quando alguém aperta o botão:
+# aba Actions > "Publicar site" > Run workflow.
+# Commits e merges no main não publicam nada sozinhos.
+name: Publicar site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Uma publicação por vez, sem interromper a que já começou.
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    # Só o main vai para o ar, mesmo que outro branch seja escolhido no botão.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5
