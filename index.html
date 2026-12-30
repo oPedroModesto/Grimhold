@@ -425,6 +425,13 @@
     .inv-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
     .inv-row.worn { border-color: var(--gold); }
     .inv-row.locked { border-style: dashed; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .set-lines { display: flex; flex-direction: column; gap: 3px; font-size: 0.75rem; color: var(--text-muted); }
+    .set-lines .on { color: var(--gold); }
+    .set-diff { display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.75rem; align-items: center; }
+    .set-diff > span { background: rgba(8, 10, 16, 0.55); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+    .set-diff > em { color: var(--text-muted); font-style: normal; }
+    .set-diff > .focus { border-color: var(--gold); font-size: 0.84rem; }
+    .inv-row.best { box-shadow: 0 0 0 1px var(--uncommon), 0 0 16px rgba(34, 197, 94, 0.22); }
     .inv-row-head { display: flex; align-items: center; gap: 9px; }
     .inv-row-head .ward-name { flex: 1; min-width: 0; }
     .inv-row-head .btn-sm { flex-shrink: 0; }
@@ -1184,6 +1191,7 @@
             <span class="badge badge-green" id="set-bonus-badge">Conjuntos: 0</span>
           </div>
           <p style="font-size:0.79rem; color:var(--text-muted); margin-bottom:9px;">Arraste cada peça para o herói ou para um set. No celular, segure a peça para arrastar, ou toque nela e depois no espaço vazio. O que está no Armário não ocupa a mochila.</p>
+          <div id="ward-stats" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px;" role="group" aria-label="Comparar os sets por bônus"></div>
           <div class="inv-sets">
             <div id="equipped-grid"></div>
             <div class="inv-sets" id="wardrobe-grid"></div>
@@ -1224,7 +1232,7 @@
 
       <div class="panel" style="margin-top:12px;">
         <details>
-          <summary style="cursor:pointer; color:var(--gold); font-weight:700; font-size:0.88rem;">📖 Ver todos os conjuntos e suas peças</summary>
+          <summary style="cursor:pointer; color:var(--gold); font-weight:700; font-size:0.88rem;">📖 <span id="set-catalog-title">Ver todos os conjuntos e suas peças</span></summary>
           <div class="ward-grid" id="set-catalog" style="margin-top:9px;"></div>
         </details>
       </div>
@@ -1905,22 +1913,22 @@
 
         // Cada peça de conjunto tem nome e arte próprios (assets/items/<subtipo>_<conjunto>.webp). A arma acompanha a classe do herói.
         sets: {
-          ash: { id: 'ash', name: 'Cinza Eterna', color: '#fb923c', b2: '+20% Ataque Total', b4: '25% chance de Explosão de Cinza (+60% dano)',
+          ash: { id: 'ash', name: 'Cinza Eterna', color: '#fb923c', stats: ['atk'], b2: '+20% Ataque Total', b4: '25% chance de Explosão de Cinza (+60% dano)',
             weapon: { warrior: ['sword', 'Espada da Última Brasa'], mage: ['staff', 'Cajado do Sol Extinto'], rogue: ['dagger', 'Adaga de Borralho'] },
             pieces: { armor: ['plate', 'Couraça da Cinza Eterna'], helm: ['helm', 'Elmo do Rei Queimado'], boots: ['greaves', 'Grevas do Braseiro'], ring: ['signet', 'Anel do Carvão Vivo'], amulet: ['pendant', 'Coração da Fornalha'] } },
-          bastion: { id: 'bastion', name: 'Bastião Abissal', color: '#2dd4bf', b2: '+25% HP e Defesa', b4: 'Reflete 18% do dano recebido ao inimigo',
+          bastion: { id: 'bastion', name: 'Bastião Abissal', color: '#2dd4bf', stats: ['maxHp', 'def'], b2: '+25% HP e Defesa', b4: 'Reflete 18% do dano recebido ao inimigo',
             weapon: { warrior: ['axe', 'Machado da Muralha'], mage: ['staff', 'Farol das Profundezas'], rogue: ['dagger', 'Adaga da Ameia'] },
             pieces: { armor: ['plate', 'Couraça do Bastião'], helm: ['helm', 'Elmo da Torre Submersa'], boots: ['greaves', 'Grevas do Alicerce'], ring: ['signet', 'Anel do Castelão'], amulet: ['pendant', 'Brasão Abissal'] } },
-          astral: { id: 'astral', name: 'Sombra Astral', color: '#c084fc', b2: '+14% Crítico e +25% Vel.', b4: 'Críticos restauram 8% HP e 10% MP',
+          astral: { id: 'astral', name: 'Sombra Astral', color: '#c084fc', stats: ['crit', 'spd'], b2: '+14% Crítico e +25% Vel.', b4: 'Críticos restauram 8% HP e 10% MP',
             weapon: { warrior: ['sword', 'Sabre da Meia-Lua'], mage: ['scythe', 'Foice do Eclipse'], rogue: ['dagger', 'Presa da Lua Nova'] },
             pieces: { armor: ['robe', 'Manto da Sombra Astral'], helm: ['hood', 'Capuz do Firmamento'], boots: ['treads', 'Botas do Andarilho Estelar'], ring: ['signet', 'Anel das Duas Luas'], amulet: ['pendant', 'Lágrima do Crescente'] } },
-          frost: { id: 'frost', name: 'Vigília Gélida', color: '#7dd3fc', b2: '+18% HP e +20% MP', b4: '15% de chance de congelar o inimigo, que perde o ataque',
+          frost: { id: 'frost', name: 'Vigília Gélida', color: '#7dd3fc', stats: ['maxHp', 'maxMp'], b2: '+18% HP e +20% MP', b4: '15% de chance de congelar o inimigo, que perde o ataque',
             weapon: { warrior: ['axe', 'Machado da Geleira'], mage: ['staff', 'Cajado do Inverno Sem Fim'], rogue: ['dagger', 'Estilete de Gelo Negro'] },
             pieces: { armor: ['robe', 'Manto da Nevasca'], helm: ['crown', 'Coroa da Vigília Gélida'], boots: ['greaves', 'Grevas do Permafrost'], ring: ['signet', 'Anel da Geada Eterna'], amulet: ['pendant', 'Floco Primordial'] } },
-          crimson: { id: 'crimson', name: 'Praga Carmesim', color: '#fb7185', b2: '+12% Ataque e +12% HP', b4: 'Todo golpe drena 6% do dano como HP',
+          crimson: { id: 'crimson', name: 'Praga Carmesim', color: '#fb7185', stats: ['atk', 'maxHp'], b2: '+12% Ataque e +12% HP', b4: 'Todo golpe drena 6% do dano como HP',
             weapon: { warrior: ['axe', 'Machado do Carniceiro'], mage: ['scythe', 'Foice da Peste'], rogue: ['dagger', 'Ferrão Carmesim'] },
             pieces: { armor: ['leather', 'Gibão de Ossos'], helm: ['hood', 'Capuz do Flagelo'], boots: ['treads', 'Botas do Rastro Rubro'], ring: ['signet', 'Anel de Espinhos'], amulet: ['pendant', 'Presas da Praga'] } },
-          gilded: { id: 'gilded', name: 'Pacto Dourado', color: '#fbbf24', b2: '+15% Ouro e +20% Sorte', b4: '+25% chance de itens de monstros comuns',
+          gilded: { id: 'gilded', name: 'Pacto Dourado', color: '#fbbf24', stats: ['gold', 'luck', 'loot'], b2: '+15% Ouro e +20% Sorte', b4: '+25% chance de itens de monstros comuns',
             weapon: { warrior: ['sword', 'Lâmina do Serafim'], mage: ['staff', 'Cetro das Asas Douradas'], rogue: ['dagger', 'Pena Afiada'] },
             pieces: { armor: ['plate', 'Couraça do Pacto Dourado'], helm: ['crown', 'Coroa do Tesouro Alado'], boots: ['treads', 'Botas do Mensageiro'], ring: ['signet', 'Anel do Juramento'], amulet: ['pendant', 'Relicário Alado'] } }
         },
@@ -4699,6 +4707,24 @@
         },
         ownedPieces() { return new Set(playerState ? this.allItems().filter(it => it.setId).map(it => `${it.subtype}_${it.setId}`) : []); },
 
+        // Tudo o que um set pode mudar. value lê os números do próprio jogo; pct mostra a diferença em porcentagem
+        STATS: {
+          atk:   { label: '⚔️ Ataque' }, maxHp: { label: '❤️ Vida' }, def: { label: '🛡️ Defesa' }, maxMp: { label: '💧 Mana' },
+          spd:   { label: '💨 Velocidade' }, crit: { label: '💥 Crítico', unit: '%' }, luck: { label: '🍀 Sorte' },
+          gold:  { label: '🪙 Ouro', pct: true }, loot: { label: '🎁 Itens', pct: true }, xp: { label: '✨ XP', pct: true }
+        },
+
+        // Como o herói fica com estas peças por cima do que já usa, que é o que "Vestir set" faz
+        preview(items = {}) {
+          const worn = playerState.equipment;
+          try {
+            playerState.equipment = { ...worn };
+            Object.entries(items).forEach(([sl, it]) => { if (it) playerState.equipment[sl] = it; });
+            const st = ProgressionSystem.computeStats(), m = ProgressionSystem.getMultipliers();
+            return { counts: ProgressionSystem.getActiveSets(), passives: ProgressionSystem.getActivePassives(), stats: { ...st, gold: m.gold, xp: m.xp, loot: LootTables.commonLootMult() } };
+          } finally { playerState.equipment = worn; }
+        },
+
         setCounts(items) {
           const counts = {};
           Object.values(items).forEach(it => { if (it && it.setId) counts[it.setId] = (counts[it.setId] || 0) + 1; });
@@ -4735,7 +4761,7 @@
           if (!space) return;
           space.name = name.trim().slice(0, 24) || `Set ${idx + 1}`;
           SaveManager.save('Armário');
-          UIRenderer.renderWardrobe();
+          UIRenderer.renderInventory();
         },
 
         openStoreModal(uid) {
@@ -4757,6 +4783,13 @@
         closeModal() { document.getElementById('modal-wardrobe').classList.remove('open'); },
 
         bind() {
+          document.getElementById('ward-stats').addEventListener('click', e => {
+            const b = e.target.closest('[data-ward-stat]');
+            if (!b) return;
+            InventoryUI.stat = b.dataset.wardStat || null;
+            UIRenderer.renderInventory();
+            document.querySelector(`[data-ward-stat="${b.dataset.wardStat}"]`).focus({ preventScroll: true });
+          });
           document.getElementById('wardrobe-grid').addEventListener('click', e => {
             const b = e.target.closest('button');
             if (!b) return;
@@ -4947,6 +4980,7 @@
         SORT_KEY: 'grimhold_bag_sort',
         HOLD_MS: 260, // no toque, segurar por esse tempo pega a peça; antes disso o dedo rola a tela
         selected: null, filter: 'all', sort: 'recent',
+        stat: null, // bônus escolhido para comparar os sets
         press: null, dirty: false, lastDrop: 0,
 
         tab() { return document.getElementById('tab-inventory'); },
@@ -6961,11 +6995,41 @@
             </div>`);
         },
 
-        setsFoot(items) {
-          const bonus = Object.entries(WardrobeSystem.setCounts(items)).filter(([, c]) => c >= 2)
-            .map(([id, c]) => `<span style="color:${GameData.sets[id].color};">${GameData.sets[id].name} (${Math.min(c, 4)}/4)</span>`).join(' • ') || 'Sem bônus de conjunto';
+        // Bônus de conjunto ligados e quantas peças faltam para os próximos
+        setLines(counts) {
+          const lines = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([id, c]) => {
+            const set = GameData.sets[id], line = (n, text) => c >= n ? `<div class="on">✅ ${n} peças: ${text}</div>` : `<div>🔒 ${n - c === 1 ? 'Falta 1 peça' : `Faltam ${n - c} peças`}: ${text}</div>`;
+            return `<div><strong style="color:${set.color};">🌿 ${set.name} (${Math.min(c, 4)}/4)</strong>${line(2, set.b2)}${c >= 2 ? line(4, set.b4) : ''}</div>`;
+          });
+          return `<div class="set-lines">${lines.join('') || 'Sem bônus de conjunto'}</div>`;
+        },
+
+        // Rodapé de um set. Vestido: o total. Guardado: o que muda em relação ao que o herói usa agora
+        setsFoot(items, now, then = null) {
+          const { STATS } = WardrobeSystem, stat = InventoryUI.stat;
+          const num = (v, k) => STATS[k].pct ? `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}x` : `${(Math.round(v * 10) / 10).toLocaleString('pt-BR')}${STATS[k].unit || ''}`;
+          const diff = k => {
+            const d = STATS[k].pct ? Math.round((then.stats[k] / now.stats[k] - 1) * 100) : Math.round((then.stats[k] - now.stats[k]) * 10) / 10;
+            if (!d) return '';
+            return `<b class="${d > 0 ? 'delta-pos' : 'delta-neg'}">${d > 0 ? '▲ +' : '▼ -'}${Math.abs(d).toLocaleString('pt-BR')}${STATS[k].pct ? '%' : STATS[k].unit || ''}</b>`;
+          };
+          const focus = stat ? `<span class="focus">${STATS[stat].label} <strong>${num((then || now).stats[stat], stat)}</strong>${then ? ` ${diff(stat) || '='}` : ''}</span>` : '';
+          let changes = '';
+          if (then) {
+            const list = Object.keys(STATS).filter(k => k !== stat && diff(k)).map(k => `<span>${STATS[k].label} ${diff(k)}</span>`).join('');
+            const passive = (from, to, cls, text) => [...from.passives].filter(p => !to.passives.has(p)).map(p => { const x = GameData.uniquePassives.find(u => u.id === p); return `<span class="${cls}" title="${x.desc}">★ ${text} ${x.name}</span>`; }).join('');
+            changes = `<em>Se vestir:</em>${focus}${list}${passive(then, now, 'delta-pos', 'Ganha')}${passive(now, then, 'delta-neg', 'Perde')}${focus || list ? '' : '<em>nada muda nos atributos</em>'}`;
+          } else changes = focus;
           const power = Object.values(items).reduce((sum, it) => sum + InventorySystem.getItemPowerScore(it), 0).toLocaleString('pt-BR');
-          return `<div class="ward-foot"><span>${bonus}</span><span>⚡ ${power}</span></div>`;
+          return `${changes ? `<div class="set-diff">${changes}</div>` : ''}${this.setLines((then || now).counts)}<div class="ward-foot"><span></span><span>⚡ ${power}</span></div>`;
+        },
+
+        // Qual linha tem o maior valor do bônus escolhido (-1 é o que o herói veste). Empate não tem vencedor
+        bestSpace(now, previews) {
+          const { stat } = InventoryUI;
+          if (!stat) return null;
+          const all = [[-1, now.stats[stat]], ...previews.map(([idx, p]) => [idx, p.stats[stat]])].sort((a, b) => b[1] - a[1]);
+          return all.length > 1 && all[0][1] > all[1][1] ? all[0][0] : null;
         },
         renderPieces(items) { return `<div class="ward-pieces">${Object.values(GameData.slots).map(sl => this.renderCell(items[sl.id], sl)).join('')}</div>`; },
 
@@ -6980,7 +7044,13 @@
         renderInventory() {
           // Com o dedo ou o mouse numa peça, a tela fica parada até soltar
           if (InventoryUI.press) { InventoryUI.dirty = true; return; }
-          InventoryUI.paint(document.getElementById('equipped-grid'), `<div class="inv-row worn" data-drop="equipped"><div class="inv-row-head"><div class="ward-name">🧍 Vestindo agora</div></div>${this.renderPieces(playerState.equipment)}${this.setsFoot(playerState.equipment)}</div>`);
+          const now = WardrobeSystem.preview();
+          const previews = WardrobeSystem.spaces().filter(e => WardrobeSystem.count(e.space) > 0).map(e => [e.idx, WardrobeSystem.preview(e.space.items)]);
+          const best = this.bestSpace(now, previews);
+          const statChip = (id, label) => `<button class="btn-sm bag-chip" data-ward-stat="${id}" aria-pressed="${(InventoryUI.stat || '') === id}">${label}</button>`;
+          // XP só aparece se algum equipamento passar a mexer nele
+          InventoryUI.paint(document.getElementById('ward-stats'), statChip('', 'Todos os bônus') + Object.entries(WardrobeSystem.STATS).filter(([id]) => id !== 'xp').map(([id, st]) => statChip(id, st.label)).join(''));
+          InventoryUI.paint(document.getElementById('equipped-grid'), `<div class="inv-row worn ${best === -1 ? 'best' : ''}" data-drop="equipped"><div class="inv-row-head"><div class="ward-name">🧍 Vestindo agora</div>${this.bestBadge(best === -1)}</div>${this.renderPieces(playerState.equipment)}${this.setsFoot(playerState.equipment, now)}</div>`);
 
           // Bônus de Conjuntos Ativos
           const sets = ProgressionSystem.getActiveSets();
@@ -7021,25 +7091,28 @@
           InventoryUI.paint(document.getElementById('inventory-list'), shown.map(it => this.renderCell(it)).join('') + this.renderCell(null).repeat(free)
             || '<div style="grid-column:1/-1; color:var(--text-muted); font-size:0.85rem; padding:10px;">Nenhuma peça desse tipo na mochila.</div>');
           this.renderInspector();
-          this.renderWardrobe();
+          this.renderWardrobe(now, new Map(previews), best);
           this.markTargets();
           this.renderSetCatalog();
         },
 
         escape(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML.replace(/"/g, '&quot;'); },
 
-        renderWardrobe() {
+        bestBadge(on) { return on ? `<span class="badge badge-green">🏆 Melhor em ${WardrobeSystem.STATS[InventoryUI.stat].label.replace(/^\S+ /, '')}</span>` : ''; },
+
+        renderWardrobe(now, previews, best) {
           const grid = document.getElementById('wardrobe-grid');
           // Não redesenha enquanto o jogador digita o nome do set (o Auto redesenha a cada turno)
           if (!playerState || (document.activeElement && document.activeElement.dataset.wardName && grid.contains(document.activeElement))) return;
           const cards = WardrobeSystem.spaces().map(({ space, idx, open }) => {
             const full = WardrobeSystem.count(space) > 0;
-            return `<div class="inv-row" data-drop="wardrobe:${idx}">
+            return `<div class="inv-row ${best === idx ? 'best' : ''}" data-drop="wardrobe:${idx}">
               <div class="inv-row-head">
                 <input class="ward-name" data-ward-name="${idx}" maxlength="24" value="${this.escape(space.name)}" aria-label="Nome do set ${idx + 1}" />
+                ${this.bestBadge(best === idx)}
                 <button class="btn-sm ${full ? 'btn-success' : ''}" data-ward-swap="${idx}" ${!full && !open ? 'disabled' : ''}>${full ? '🔄 Vestir set' : '🗄️ Guardar o que uso'}</button>
               </div>
-              ${this.renderPieces(space.items)}${this.setsFoot(space.items)}
+              ${this.renderPieces(space.items)}${full ? this.setsFoot(space.items, now, previews.get(idx)) : ''}
             </div>`;
           });
           const left = WardrobeSystem.MAX_EXTRA - (MonetizationSystem.entitlements.extra_wardrobe_slots || 0);
@@ -7057,10 +7130,12 @@
         renderSetCatalog() {
           const box = document.getElementById('set-catalog');
           const owned = WardrobeSystem.ownedPieces();
-          const key = [...owned].sort().join();
+          const { stat } = InventoryUI;
+          const key = `${stat || ''}|${[...owned].sort().join()}`;
           if (box.dataset.key === key) return; // o Auto redesenha a cada turno; aqui só quando muda alguma peça
           box.dataset.key = key;
-          box.innerHTML = Object.values(GameData.sets).map(set => {
+          document.getElementById('set-catalog-title').textContent = stat ? `Ver os conjuntos que dão ${WardrobeSystem.STATS[stat].label.replace(/^\S+ /, '')}` : 'Ver todos os conjuntos e suas peças';
+          box.innerHTML = Object.values(GameData.sets).filter(set => !stat || set.stats.includes(stat)).map(set => {
             const zone = GameData.zones.find(z => z.featuredSet === set.id);
             const pieces = WardrobeSystem.setPieces(set.id);
             const have = pieces.filter(p => owned.has(p.key)).length;
