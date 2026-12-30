@@ -768,6 +768,33 @@
     .toast-container { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 1200; pointer-events: none; }
     .toast { background: #161c2d; border: 1px solid var(--border-gold); color: var(--text-main); padding: 9px 14px; border-radius: 8px; box-shadow: var(--shadow); font-size: 0.84rem; animation: fadeIn 0.2s ease; }
 
+    /* CHANCES DE DROP & PÁGINAS LEGAIS */
+    .odds-box, .legal-box { max-width: 720px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .modal-head h2 { color: var(--gold); font-size: 1.15rem; }
+    .odds-select { width: 100%; background: #080b13; border: 1px solid #2b3550; color: var(--text-main); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 0.88rem; }
+    .odds-label { display: block; font-size: 0.76rem; color: var(--text-muted); margin: 10px 0 5px; }
+    .odds-sim { display: flex; flex-wrap: wrap; gap: 6px; }
+    .odds-context { margin: 12px 0 4px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .odds-context strong { color: var(--text-main); }
+    .odds-section { margin-top: 12px; }
+    .odds-section h3 { font-size: 0.92rem; color: var(--gold); margin-bottom: 3px; }
+    .odds-section p, .odds-notes { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+    .odds-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.83rem; }
+    .odds-table th, .odds-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+    .odds-table th { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .odds-table th:first-child, .odds-table td:first-child { text-align: left; font-weight: 700; }
+    .odds-notes { margin: 12px 0 0 16px; }
+    .legal-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 0.74rem; margin-top: 14px; }
+    .legal-links a { color: #8f9ab8; }
+    .legal-links a:hover { color: var(--gold); }
+    .legal-draft { border: 1px dashed var(--crit); background: rgba(251, 146, 60, 0.10); color: #fed7aa; border-radius: 8px; padding: 9px 12px; font-size: 0.8rem; line-height: 1.5; margin-bottom: 12px; }
+    .legal-body { font-size: 0.86rem; line-height: 1.6; color: #cfd6e8; }
+    .legal-body h3 { color: var(--gold); font-size: 0.95rem; margin: 16px 0 4px; }
+    .legal-body p { margin-bottom: 8px; }
+    .legal-body ul { margin: 0 0 8px 18px; }
+    .legal-missing { background: rgba(251, 146, 60, 0.2); color: #fdba74; border-radius: 4px; padding: 0 4px; font-weight: 700; }
+
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     @media (max-width: 940px) {
@@ -946,7 +973,7 @@
     <section class="tab-panel" id="tab-shop">
       <div class="grid-2-eq">
         <div class="panel">
-          <div class="panel-title"><span>🏪 Mercador de Valdoria</span></div>
+          <div class="panel-title"><span>🏪 Mercador de Valdoria</span><button class="btn-sm" data-odds="buy_chest">ℹ️ Ver Chances</button></div>
           <div class="list-stack" id="shop-list"></div>
 
           <div class="panel-title" style="margin-top:16px;"><span>💎 Joalheria — Fusão de Gemas (3x → Tier +1)</span></div>
@@ -957,7 +984,7 @@
         </div>
 
         <div class="panel">
-          <div class="panel-title"><span>🔥 Forja Lendária & Mítica</span></div>
+          <div class="panel-title"><span>🔥 Forja Lendária & Mítica</span><button class="btn-sm" data-odds="craft_rare_weapon">ℹ️ Ver Chances</button></div>
           <div class="materials-bar" id="forge-materials-bar"></div>
           <div class="list-stack" id="craft-list"></div>
         </div>
@@ -973,6 +1000,7 @@
         <button class="btn-arcane" data-prem-view="crystals">💠 Loja de Cristais & Auras 2.5D</button>
         <button class="btn-sm" data-prem-view="pass">🎫 Passe de Temporada (T1)</button>
         <button class="btn-sm" data-prem-view="promo">🎁 Resgatar Cupom</button>
+        <button class="btn-sm" data-odds="premium_chest">ℹ️ Ver Chances</button>
         <button class="btn-sm btn-success" id="btn-open-pending-chest" style="display:none; margin-left:auto;">🎁 Abrir Baú Mítico (<span id="pending-chest-count">0</span>)</button>
       </div>
 
@@ -1157,6 +1185,8 @@
         </div>
       </div>
     </section>
+
+    <footer class="legal-links" aria-label="Páginas legais"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></footer>
   </div>
 
   <!-- MODAL: CONTA & LOGIN (OBRIGATÓRIO) -->
@@ -1211,6 +1241,7 @@
         <button type="button" class="btn-gold auth-submit-btn" id="btn-auth-submit">Entrar em Grimhold</button>
         <div class="auth-footer-note">Sua conta guarda até 6 heróis na nuvem e libera o Ranking Global PvP.</div>
       </div>
+      <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
     </div>
   </div>
 
@@ -1312,6 +1343,7 @@
           <button type="button" class="btn-success" id="btn-check-card" style="width:100%;">🔄 Já Finalizei (Verificar Crédito)</button>
         </div>
       </div>
+      <div class="legal-links"><a href="#termos">Termos de Uso</a><a href="#reembolso">Reembolso</a><a href="#privacidade">Privacidade</a></div>
     </div>
   </div>
 
@@ -1322,6 +1354,33 @@
       <p id="offline-summary" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;"></p>
       <div class="item-card" id="offline-rewards" style="flex-direction:column; margin-bottom:14px;"></div>
       <button class="btn-gold" id="btn-close-offline" style="width:100%;">Coletar Recompensas</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANCES DE DROP -->
+  <div class="modal-backdrop" id="modal-odds" role="dialog" aria-modal="true" aria-labelledby="odds-title">
+    <div class="modal-box odds-box">
+      <div class="modal-head">
+        <h2 id="odds-title">ℹ️ Chances de Drop</h2>
+        <button class="btn-sm" id="btn-close-odds">✕ Fechar</button>
+      </div>
+      <label class="odds-label" for="odds-source" style="margin-top:0;">Baú, receita ou zona</label>
+      <select class="odds-select" id="odds-source"></select>
+      <span class="odds-label">Simular outra situação (não muda o seu jogo)</span>
+      <div class="odds-sim" id="odds-sim"></div>
+      <div id="odds-results"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TERMOS, REEMBOLSO & PRIVACIDADE (abre por #termos, #reembolso e #privacidade) -->
+  <div class="modal-backdrop" id="modal-legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div class="modal-box legal-box">
+      <div class="modal-head">
+        <h2 id="legal-title">Termos de Uso</h2>
+        <button class="btn-sm" id="btn-close-legal">✕ Fechar</button>
+      </div>
+      <div class="odds-sim" id="legal-tabs" style="margin-bottom:12px;"></div>
+      <div id="legal-content"></div>
     </div>
   </div>
 
@@ -2704,7 +2763,7 @@
 
         CRYSTAL_ITEMS: [
           { id: 'boost_xp_2h', icon: '⚗️', name: 'Elixir da Sabedoria (2h)', desc: '+50% XP e +50% Ouro em todos os combates por 2 horas.', cost: 60 },
-          { id: 'boost_luck_2h', icon: '🍀', name: 'Amuleto da Fortuna (2h)', desc: '+60 Sorte e 2x chance de drops Lendários/Míticos por 2 horas.', cost: 80 },
+          { id: 'boost_luck_2h', icon: '🍀', name: 'Amuleto da Fortuna (2h)', desc: '+60 Sorte e peso 1,75x para Lendários/Míticos no sorteio por 2 horas. Veja o efeito exato em Chances.', cost: 80 },
           { id: 'item_mythic_chest', icon: '🎁', name: 'Baú das Relíquias Míticas', desc: 'Abre imediatamente 1 equipamento Épico até MÍTICO do seu nível (com Set!).', cost: 150 },
           { id: 'item_forge_shield', icon: '🛡️', name: 'Martelo Protetor +25', desc: 'Reduz em 50% o custo de ouro e dobra bônus do próximo aprimoramento.', cost: 90 },
           { id: 'qol_bag_20', icon: '🎒', name: 'Expansão de Mochila (+20)', desc: 'Aumenta permanentemente a capacidade da mochila em +20 slots (até +60).', cost: 120 },
@@ -2916,7 +2975,7 @@
             this.entitlements = data.entitlements;
             SoundEngine.play('mythic');
             if (data.grant_chest) {
-              const drop = InventorySystem.generateItem(playerState.level + 2, null, 'epic', true);
+              const drop = InventorySystem.openChest('premium_chest', playerState.level + 2);
               InventorySystem.addItem(drop);
               UIRenderer.toast(`🎁 Baú Mítico aberto: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`);
               SaveManager.save('Baú Mítico', true);
@@ -2950,7 +3009,7 @@
             const { data, error } = await CloudService.client.rpc('consume_entitlement_item', { p_kind: 'pending_chest' });
             if (error) throw error;
             this.entitlements = data;
-            const drop = InventorySystem.generateItem(playerState.level + 2, null, 'epic', true);
+            const drop = InventorySystem.openChest('premium_chest', playerState.level + 2);
             InventorySystem.addItem(drop);
             SoundEngine.play('mythic');
             SaveManager.save('Baú Premium', true);
@@ -2971,7 +3030,7 @@
             if (data.gold > 0) { playerState.gold += data.gold; playerState.stats.goldEarned += data.gold; }
             if (data.astral_shards > 0) playerState.prestige.astralShards += data.astral_shards;
             if (data.grant_chest) {
-              const drop = InventorySystem.generateItem(playerState.level + 2, null, 'epic', true);
+              const drop = InventorySystem.openChest('premium_chest', playerState.level + 2);
               InventorySystem.addItem(drop);
             }
             SoundEngine.play('mythic');
@@ -3531,10 +3590,44 @@
       /* =======================================================================
          6. INVENTORY SYSTEM — 6 SLOTS, SETS, GEMAS, REFORJA & COMPARADOR
          ======================================================================= */
+      // Regras de drop em um só lugar: o combate, a loja e o modal de Chances leem daqui.
+      // Chances em porcentagem (0 a 100).
+      const LootTables = {
+        SET_CHANCE: { epic: 22, legendary: 38, mythic: 65 },
+        CHESTS: {
+          buy_chest:      { minRarity: 'uncommon', forceSet: 0 },
+          buy_epic_chest: { minRarity: 'rare',     forceSet: 35 },
+          premium_chest:  { minRarity: 'epic',     forceSet: 100 }
+        },
+        GEM_BOX_TIERS: { 1: 75, 2: 25 },
+
+        hit(pct) { return Math.random() * 100 < pct; },
+        pick(pcts) {
+          const entries = Object.entries(pcts);
+          let roll = Math.random() * 100;
+          for (const [id, pct] of entries) { roll -= pct; if (roll < 0) return id; }
+          return entries[entries.length - 1][0];
+        },
+
+        zoneItemChance(isBoss, luck) { return isBoss ? 100 : 16 + Math.min(22, luck * 0.22); },
+        zoneMaterialChance(isBoss, luck) { return isBoss ? 100 : Math.min(100, 38 + luck * 0.5); },
+        zoneMinRarity(isBoss, zoneId) { return isBoss ? (zoneId >= 5 ? 'epic' : 'rare') : null; },
+        zoneForceSet(isBoss, zoneId) { return isBoss && zoneId >= 3; },
+        towerItemChance(isBoss) { return isBoss ? 100 : 22; },
+        towerMinRarity(isBoss, floor) { return isBoss ? (floor >= 35 ? 'epic' : 'rare') : null; },
+        towerForceSet(isBoss, floor) { return isBoss && floor >= 15; },
+        gemChance(isBoss, diff) { return Math.min(95, (isBoss ? 65 : 12) * diff.gemMult); },
+        gemTiers(isBoss, diff, level) {
+          const base = (isBoss || diff.id !== 'normal') && level >= 25 ? 2 : 1;
+          return diff.id === 'inferno' ? { [base]: 55, 3: 45 } : { [base]: 100 };
+        }
+      };
+
       const InventorySystem = {
         uid() { return 'it_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); },
 
-        rollRarity(luck = 0, minRarity = null) {
+        // Pesos do sorteio de raridade. rollRarity sorteia com eles e getRarityChances os exibe.
+        getRarityPool(luck = 0, minRarity = null) {
           const order = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
           const minIdx = minRarity ? order.indexOf(minRarity) : 0;
           const diff = GameData.difficulties[(playerState && playerState.world && playerState.world.difficulty) || 'normal'] || GameData.difficulties.normal;
@@ -3543,7 +3636,7 @@
           const luckMult = 1 + (totalLuck / (totalLuck + 160)) * 1.9;
           const diffRareBoost = diff.id === 'inferno' ? 1.85 : diff.id === 'nightmare' ? 1.35 : 1.0;
           const elixirBoost = MonetizationSystem.hasLuckBoost() ? 1.75 : 1.0;
-          const pool = order.slice(minIdx).map(id => {
+          return order.slice(minIdx).map(id => {
             const r = GameData.rarities[id];
             let w = r.weight;
             if (id === 'uncommon') w *= (1 + (luckMult - 1) * 0.25);
@@ -3553,10 +3646,25 @@
             else if (id === 'mythic') w *= luckMult * diffRareBoost * elixirBoost;
             return { id, w };
           });
+        },
+
+        getRarityChances(luck = 0, minRarity = null) {
+          const pool = this.getRarityPool(luck, minRarity);
+          const total = pool.reduce((a, b) => a + b.w, 0);
+          return pool.map(p => ({ id: p.id, pct: (p.w / total) * 100 }));
+        },
+
+        rollRarity(luck = 0, minRarity = null) {
+          const pool = this.getRarityPool(luck, minRarity);
           const total = pool.reduce((a, b) => a + b.w, 0);
           let roll = Math.random() * total;
           for (const p of pool) { roll -= p.w; if (roll <= 0) return p.id; }
           return pool[pool.length - 1].id;
+        },
+
+        openChest(chestId, level) {
+          const chest = LootTables.CHESTS[chestId];
+          return this.generateItem(level, null, chest.minRarity, LootTables.hit(chest.forceSet));
         },
 
         generateItem(level, slotOverride = null, minRarity = null, forceSet = false) {
@@ -3596,8 +3704,7 @@
 
           // Conjuntos (Sets) mais raros para valorizar o grind de endgame
           let setId = null;
-          const setChance = rarityId === 'mythic' ? 0.65 : rarityId === 'legendary' ? 0.38 : rarityId === 'epic' ? 0.22 : 0;
-          if (forceSet || (setChance > 0 && Math.random() < setChance)) {
+          if (forceSet || LootTables.hit(LootTables.SET_CHANCE[rarityId] || 0)) {
             const setKeys = Object.keys(GameData.sets);
             setId = setKeys[Math.floor(Math.random() * setKeys.length)];
           }
@@ -4922,10 +5029,10 @@
 
             // Chance de drop de Gema (escalada pela Dificuldade!)
             const diffObj = GameData.difficulties[playerState.world.difficulty || 'normal'];
-            if (Math.random() < Math.min(0.95, (e.isBoss ? 0.65 : 0.12) * diffObj.gemMult)) {
+            if (LootTables.hit(LootTables.gemChance(e.isBoss, diffObj))) {
               const gKeys = Object.keys(GameData.gems);
               const gType = gKeys[Math.floor(Math.random() * gKeys.length)];
-              const gTier = (playerState.world.difficulty === 'inferno' && Math.random() < 0.45) ? 3 : ((e.isBoss || playerState.world.difficulty !== 'normal') && playerState.level >= 25 ? 2 : 1);
+              const gTier = Number(LootTables.pick(LootTables.gemTiers(e.isBoss, diffObj, playerState.level)));
               InventorySystem.addGem(gType, gTier);
               this.log(`💎 Gema obtida: ${GameData.gems[gType].name} Tier ${gTier}!`, 'loot');
             }
@@ -4938,9 +5045,9 @@
                 this.log(`🌌 NOVO RECORDE NA TORRE (Andar ${e.floor})! +${sh} Frag. Astrais!`, 'mythic');
                 UIRenderer.toast(`🗼 Andar ${e.floor} conquistado! +${sh}🌌`);
               }
-              if (e.isBoss || Math.random() < 0.22) {
-                const minRar = e.isBoss ? (e.floor >= 35 ? 'epic' : 'rare') : null;
-                const drop = InventorySystem.generateItem(Math.max(playerState.level, Math.floor(e.floor * 1.3)), null, minRar, e.isBoss && e.floor >= 15);
+              if (LootTables.hit(LootTables.towerItemChance(e.isBoss))) {
+                const minRar = LootTables.towerMinRarity(e.isBoss, e.floor);
+                const drop = InventorySystem.generateItem(Math.max(playerState.level, Math.floor(e.floor * 1.3)), null, minRar, LootTables.towerForceSet(e.isBoss, e.floor));
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot da Torre: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) playerState.stats.bossesKilled++;
@@ -4949,14 +5056,14 @@
               const zone = GameData.zones[e.zoneId];
               playerState.world.zoneKills[zone.id] = (playerState.world.zoneKills[zone.id] || 0) + 1;
 
-              if (Math.random() * 100 < (e.isBoss ? 100 : 38 + st.luck * 0.5)) {
+              if (LootTables.hit(LootTables.zoneMaterialChance(e.isBoss, st.luck))) {
                 const qty = e.isBoss ? 3 : 1;
                 playerState.materials[zone.dropMat] = (playerState.materials[zone.dropMat] || 0) + qty;
                 this.log(`${GameData.materials[zone.dropMat].icon} Coletado: +${qty} ${GameData.materials[zone.dropMat].name}`, 'loot');
               }
-              if (Math.random() * 100 < (e.isBoss ? 100 : 16 + Math.min(22, st.luck * 0.22))) {
-                const minRar = e.isBoss ? (zone.id >= 5 ? 'epic' : 'rare') : null;
-                const drop = InventorySystem.generateItem(Math.max(1, zone.recLv + (e.isBoss ? 2 : 0)), null, minRar, e.isBoss && zone.id >= 3);
+              if (LootTables.hit(LootTables.zoneItemChance(e.isBoss, st.luck))) {
+                const minRar = LootTables.zoneMinRarity(e.isBoss, zone.id);
+                const drop = InventorySystem.generateItem(Math.max(1, zone.recLv + (e.isBoss ? 2 : 0)), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id));
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) {
@@ -5127,6 +5234,7 @@
           this.renderContracts();
           this.renderPrestigeAndAchievements();
           this.renderLifetimeStats();
+          OddsModal.refresh();
         },
 
         renderHUD() {
@@ -5297,6 +5405,7 @@
               <strong style="color:var(--gold);">${cur.name}</strong>
               <p style="margin:2px 0;">${cur.desc}</p>
               <div>💀 <strong>${cur.boss.name}:</strong> <em>${cur.boss.mechanic.name}</em></div>
+              <button class="btn-sm" style="margin-top:6px;" data-odds="zone:${cur.id}">ℹ️ Ver Chances desta Zona</button>
             </div>`;
 
           // Torre Infinita
@@ -5308,13 +5417,14 @@
               <span class="badge badge-purple">Recorde: Andar ${playerState.world.maxTowerFloor}</span>
             </div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Escale infinitamente! A cada <strong>5 andares</strong> surge um Guardião com loot Épico/Lendário/Mítico e <strong>+3 Frag. Astrais</strong>.
+              Escale infinitamente! A cada <strong>5 andares</strong> surge um Guardião com loot garantido (Raro ou melhor; Épico ou melhor a partir do andar 35) e <strong>+3 Frag. Astrais</strong>.
             </p>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin:8px 0;">
               <button class="btn-sm" id="btn-tower-prev" ${fl <= 1 ? 'disabled' : ''}>◀ Anterior</button>
               <strong style="color:var(--gold);">Andar ${fl} ${fl % 5 === 0 ? '(💀 Guardião)' : ''}</strong>
               <button class="btn-sm" id="btn-tower-next" ${fl >= maxSelectable ? 'disabled' : ''}>Próximo ▶</button>
-            </div>`;
+            </div>
+            <button class="btn-sm" data-odds="tower">ℹ️ Ver Chances da Torre</button>`;
 
           // Bestiário
           const allMonsters = [];
@@ -5463,6 +5573,7 @@
           document.getElementById('shop-list').innerHTML = shopItems.map(s => `
             <div class="ach-card">
               <div><div style="font-weight:700;">${s.name}</div><div style="font-size:0.78rem; color:var(--text-muted);">${s.desc}</div></div>
+              ${['buy_chest', 'buy_epic_chest', 'buy_gem_box'].includes(s.id) ? `<button class="btn-sm" style="margin-left:auto;" data-odds="${s.id}" title="Ver chances" aria-label="Ver chances de ${s.name}">ℹ️</button>` : ''}
               <button class="btn-gold btn-sm" data-shop="${s.id}" data-price="${s.price}" ${playerState.gold < s.price ? 'disabled' : ''}>${s.price.toLocaleString('pt-BR')} 🪙</button>
             </div>`).join('');
 
@@ -5475,6 +5586,7 @@
                   <div style="font-size:0.78rem; color:var(--text-muted);">${r.desc}</div>
                   <div style="font-size:0.76rem; margin-top:2px;">Custo: <strong>${r.gold.toLocaleString('pt-BR')} 🪙</strong> + ${matReq}</div>
                 </div>
+                ${r.type === 'gear' ? `<button class="btn-sm" style="margin-left:auto;" data-odds="${r.id}" title="Ver chances" aria-label="Ver chances de ${r.name}">ℹ️</button>` : ''}
                 <button class="${r.minRarity === 'mythic' ? 'btn-mythic' : 'btn-arcane'} btn-sm" data-craft="${r.id}">Forjar</button>
               </div>`;
           }).join('');
@@ -5515,7 +5627,7 @@
               </div>
             </div>
             <div style="text-align:right; font-size:0.78rem; color:#86efac;">
-              ${isVip ? '✅ +30% XP/Ouro • +20% Sorte • 3x Speed • 36h Offline' : 'Ative o Passe VIP para +30% XP/Ouro, 3x Speed e +30 Slots!'}
+              ${isVip ? '✅ +30% XP/Ouro • +20 Sorte • 3x Speed • 36h Offline' : 'Ative o Passe VIP para +30% XP/Ouro, 3x Speed e +30 Slots!'}
             </div>`;
 
           const chestBtn = document.getElementById('btn-open-pending-chest');
@@ -5574,6 +5686,7 @@
             <div class="store-card">
               <div style="font-weight:700; font-size:0.92rem;">${it.icon} ${it.name}</div>
               <div style="font-size:0.77rem; color:var(--text-muted); flex:1;">${it.desc}</div>
+              ${['item_mythic_chest', 'boost_luck_2h'].includes(it.id) ? `<button class="btn-sm" data-odds="premium_chest">ℹ️ Ver Chances</button>` : ''}
               <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost ? 'disabled' : ''}>💠 Comprar (${it.cost} Cristais)</button>
             </div>`).join('');
 
@@ -5793,9 +5906,367 @@
       };
 
       /* =======================================================================
+         11B. MODAL DE CHANCES DE DROP
+         ======================================================================= */
+      const OddsModal = {
+        source: 'buy_chest',
+        sim: { difficulty: null, amulet: null }, // null = situação real do jogador
+        lastFocus: null,
+
+        isOpen() { return document.getElementById('modal-odds').classList.contains('open'); },
+
+        fmt(pct) {
+          const digits = pct === 0 || pct >= 99.995 ? 0 : pct >= 1 ? 2 : pct >= 0.01 ? 3 : 5;
+          return `${pct.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
+        },
+
+        // Roda fn com outra dificuldade/amuleto usando o cálculo real do jogo, e restaura o estado em seguida.
+        withSim(sim, fn) {
+          const ent = MonetizationSystem.entitlements;
+          const saved = { difficulty: playerState.world.difficulty, boost: ent.boost_luck_until };
+          try {
+            if (sim.difficulty) playerState.world.difficulty = sim.difficulty;
+            if (sim.amulet !== null) ent.boost_luck_until = sim.amulet ? new Date(Date.now() + 3600000).toISOString() : null;
+            return fn();
+          } finally {
+            playerState.world.difficulty = saved.difficulty;
+            ent.boost_luck_until = saved.boost;
+          }
+        },
+
+        context() {
+          return {
+            luck: ProgressionSystem.computeStats().luck,
+            diff: GameData.difficulties[playerState.world.difficulty] || GameData.difficulties.normal,
+            amulet: MonetizationSystem.hasLuckBoost(),
+            level: playerState.level
+          };
+        },
+
+        itemOdds(title, ctx, minRarity, forceSetPct, dropPct = 100) {
+          const rarities = InventorySystem.getRarityChances(ctx.luck, minRarity);
+          const natural = rarities.reduce((sum, r) => sum + r.pct * (LootTables.SET_CHANCE[r.id] || 0) / 100, 0);
+          return { title, dropPct, rarities, setPct: forceSetPct + (100 - forceSetPct) * natural / 100 };
+        },
+
+        gemOdds(isBoss, ctx) {
+          return { pct: LootTables.gemChance(isBoss, ctx.diff), tiers: LootTables.gemTiers(isBoss, ctx.diff, ctx.level) };
+        },
+
+        // Lista de sorteios da fonte escolhida, na situação vigente (real ou simulada)
+        compute(source = this.source) {
+          const ctx = this.context();
+          let sections = [];
+          if (LootTables.CHESTS[source]) {
+            const c = LootTables.CHESTS[source];
+            sections = [this.itemOdds('Item do baú', ctx, c.minRarity, c.forceSet)];
+          } else if (source === 'buy_gem_box') {
+            sections = [{ title: 'Gema da caixa', gem: { pct: 100, tiers: LootTables.GEM_BOX_TIERS } }];
+          } else if (source.startsWith('zone:')) {
+            const zone = GameData.zones[Number(source.slice(5))];
+            sections = [false, true].map(isBoss => ({
+              ...this.itemOdds(isBoss ? `💀 Chefe: ${zone.boss.name}` : '👹 Monstros comuns', ctx,
+                LootTables.zoneMinRarity(isBoss, zone.id), LootTables.zoneForceSet(isBoss, zone.id) ? 100 : 0,
+                LootTables.zoneItemChance(isBoss, ctx.luck)),
+              material: { name: GameData.materials[zone.dropMat].name, pct: LootTables.zoneMaterialChance(isBoss, ctx.luck) },
+              gem: this.gemOdds(isBoss, ctx)
+            }));
+          } else if (source === 'tower') {
+            const tower = (title, isBoss, floor) => ({
+              ...this.itemOdds(title, ctx, LootTables.towerMinRarity(isBoss, floor),
+                LootTables.towerForceSet(isBoss, floor) ? 100 : 0, LootTables.towerItemChance(isBoss)),
+              gem: this.gemOdds(isBoss, ctx)
+            });
+            sections = [
+              tower('👹 Andares comuns', false, 1),
+              tower('💀 Guardião dos andares 5 e 10', true, 5),
+              tower('💀 Guardião dos andares 15 a 30', true, 15),
+              tower('💀 Guardião do andar 35 em diante', true, 35)
+            ];
+          } else {
+            const rec = GameData.recipes.find(r => r.id === source);
+            sections = [this.itemOdds('Item forjado', ctx, rec.minRarity, rec.forceSet ? 100 : 0)];
+          }
+          return { ctx, sections };
+        },
+
+        open(source) {
+          if (!playerState) return;
+          this.source = source;
+          this.sim = { difficulty: null, amulet: null };
+          this.lastFocus = document.activeElement;
+          const opt = (id, name) => `<option value="${id}">${name}</option>`;
+          document.getElementById('odds-source').innerHTML = `
+            <optgroup label="Loja VIP">${opt('premium_chest', '🎁 Baú das Relíquias Míticas (Cristais, Passe e pacotes)')}</optgroup>
+            <optgroup label="Mercador">${opt('buy_chest', '🎁 Baú do Mercador')}${opt('buy_epic_chest', '💎 Baú Relíquia')}${opt('buy_gem_box', '💠 Caixa de Gema')}</optgroup>
+            <optgroup label="Forja">${GameData.recipes.filter(r => r.type === 'gear').map(r => opt(r.id, `🔥 ${r.name}`)).join('')}</optgroup>
+            <optgroup label="Zonas e Torre">${GameData.zones.map(z => opt(`zone:${z.id}`, `🗺️ ${z.name}`)).join('')}${opt('tower', '🗼 Torre Infinita')}</optgroup>`;
+          document.getElementById('odds-source').value = source;
+          document.getElementById('modal-odds').classList.add('open');
+          this.refresh();
+          document.getElementById('btn-close-odds').focus();
+        },
+
+        close() {
+          document.getElementById('modal-odds').classList.remove('open');
+          if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus();
+        },
+
+        renderSim() {
+          const real = this.context();
+          const diffId = this.sim.difficulty || real.diff.id;
+          const amulet = this.sim.amulet === null ? real.amulet : this.sim.amulet;
+          const box = document.getElementById('odds-sim');
+          const focusedKey = box.contains(document.activeElement) ? document.activeElement.dataset.sim : null;
+          box.innerHTML = Object.values(GameData.difficulties).map(d =>
+            `<button class="btn-sm ${d.id === diffId ? 'btn-gold' : ''}" data-sim="${d.id}" aria-pressed="${d.id === diffId}">${d.icon} ${d.name}</button>`).join('') +
+            `<button class="btn-sm ${amulet ? 'btn-gold' : ''}" data-sim="amulet" aria-pressed="${amulet}">🍀 Amuleto da Fortuna: ${amulet ? 'ON' : 'OFF'}</button>` +
+            `<button class="btn-sm" data-sim="reset">↺ Minha situação</button>`;
+          if (focusedKey) box.querySelector(`[data-sim="${focusedKey}"]`).focus();
+        },
+
+        refresh() {
+          if (!playerState || !this.isOpen()) return;
+          this.renderSim();
+          const now = this.compute();
+          const sim = this.withSim(this.sim, () => this.compute());
+          const simulating = sim.ctx.diff.id !== now.ctx.diff.id || sim.ctx.amulet !== now.ctx.amulet;
+          const describe = c => `Sorte <strong>${c.luck}</strong>${c.diff.luckBonus ? ` + ${c.diff.luckBonus} da dificuldade` : ''} • <strong>${c.diff.name}</strong> • Amuleto <strong>${c.amulet ? 'ativo' : 'inativo'}</strong>`;
+          const pair = (a, b) => simulating ? `${a} → <strong>${b}</strong>` : `<strong>${a}</strong>`;
+          const gemText = g => `${this.fmt(g.pct)} (${Object.entries(g.tiers).map(([t, p]) => `Tier ${t}: ${this.fmt(p)}`).join(', ')})`;
+
+          const sections = now.sections.map((s, i) => {
+            const v = sim.sections[i];
+            let html = `<div class="odds-section"><h3>${s.title}</h3>`;
+            if (s.rarities) {
+              const perKill = s.dropPct < 100;
+              if (perKill || s.material) html += `<p>Chance de cair um item por vitória: ${pair(this.fmt(s.dropPct), this.fmt(v.dropPct))}</p>`;
+              const head = label => `<th>${label}${perKill ? ': por item' : ''}</th>${perKill ? `<th>${label}: por vitória</th>` : ''}`;
+              const cells = (sec, r) => `<td>${this.fmt(r.pct)}</td>${perKill ? `<td>${this.fmt(r.pct * sec.dropPct / 100)}</td>` : ''}`;
+              html += `<div style="overflow-x:auto;"><table class="odds-table"><thead><tr><th>Raridade</th>${head('Agora')}${simulating ? head('Simulação') : ''}</tr></thead><tbody>${
+                s.rarities.map((r, k) => `<tr data-rarity="${r.id}"><td style="color:var(--${r.id});">${GameData.rarities[r.id].name}</td>${cells(s, r)}${simulating ? cells(v, v.rarities[k]) : ''}</tr>`).join('')
+              }</tbody></table></div><p>Item com Conjunto (Set): ${pair(this.fmt(s.setPct), this.fmt(v.setPct))}</p>`;
+            }
+            if (s.material) html += `<p>${s.material.name}: ${pair(this.fmt(s.material.pct), this.fmt(v.material.pct))}</p>`;
+            if (s.gem) html += `<p>Gema: ${pair(gemText(s.gem), gemText(v.gem))}</p>`;
+            return html + '</div>';
+          }).join('');
+
+          const hasItems = now.sections.some(s => s.rarities);
+          document.getElementById('odds-results').innerHTML = `
+            <div class="odds-context">Agora: ${describe(now.ctx)}${simulating ? `<br>Simulação: ${describe(sim.ctx)}` : ''}</div>
+            ${sections}
+            <ul class="odds-notes">
+              ${hasItems ? `<li>Sorte, dificuldade e Amuleto alteram o sorteio de raridade em todos os baús, na Forja, nas zonas e na Torre.</li>
+              <li>Cada sorteio é independente: abrir muitos baús não garante uma raridade.</li>
+              <li>Com a mochila cheia, o item sorteado é convertido em Ouro. Libere espaço antes de abrir um baú.</li>` : '<li>A Sorte não altera a Caixa de Gema. Os cinco tipos de gema têm a mesma chance.</li>'}
+              <li>Valores arredondados para exibição.</li>
+            </ul>`;
+        },
+
+        bind() {
+          document.addEventListener('click', e => {
+            const btn = e.target.closest('[data-odds]');
+            if (btn) this.open(btn.dataset.odds);
+          });
+          document.getElementById('btn-close-odds').addEventListener('click', () => this.close());
+          document.getElementById('odds-source').addEventListener('change', e => { this.source = e.target.value; this.refresh(); });
+          document.getElementById('odds-sim').addEventListener('click', e => {
+            const btn = e.target.closest('[data-sim]');
+            if (!btn) return;
+            const key = btn.dataset.sim;
+            if (key === 'reset') this.sim = { difficulty: null, amulet: null };
+            else if (key === 'amulet') this.sim.amulet = !(this.sim.amulet === null ? MonetizationSystem.hasLuckBoost() : this.sim.amulet);
+            else this.sim.difficulty = key;
+            this.refresh();
+          });
+          document.getElementById('modal-odds').addEventListener('keydown', e => {
+            e.stopPropagation(); // não aciona os atalhos de combate
+            if (e.key === 'Escape') this.close();
+          });
+        }
+      };
+
+      /* =======================================================================
+         11C. PÁGINAS LEGAIS — RASCUNHO PARA REVISÃO
+         Preencha LEGAL_INFO: cada campo null aparece destacado como [PREENCHER] nas páginas.
+         Só mude rascunho para false depois da revisão jurídica.
+         ======================================================================= */
+      const LEGAL_INFO = {
+        rascunho: true,
+        vigencia: null,        // data de entrada em vigor
+        responsavel: null,     // nome completo ou razão social
+        documento: null,       // CPF ou CNPJ
+        endereco: null,        // endereço físico completo
+        email: null,           // e-mail de atendimento e reembolso
+        emailPrivacidade: null,// canal para pedidos sobre dados pessoais (LGPD)
+        encarregado: null,     // nome do encarregado (DPO) ou "dispensado, ver canal de contato"
+        idade: null,           // classificação indicativa, idade mínima e como a idade é verificada
+        baus: null,            // decisão sobre baús pagos e menores de 18 anos (ECA Digital, Lei 15.211/2025)
+        reembolsoUsado: null,  // regra para Cristais já gastos e benefícios já usados
+        prazoReembolso: null,  // prazo para responder e pedir o estorno
+        regiaoDados: null,     // país/região do projeto Supabase
+        retencao: null,        // por quanto tempo guardar conta, pedidos e registros
+        encerramento: null     // aviso prévio e tratamento dos Cristais se o jogo encerrar
+      };
+      const LEGAL_LABELS = {
+        vigencia: 'data de vigência', responsavel: 'nome ou razão social do responsável', documento: 'CPF ou CNPJ',
+        endereco: 'endereço', email: 'e-mail de contato', emailPrivacidade: 'e-mail para pedidos de privacidade',
+        encarregado: 'encarregado de dados (DPO)', idade: 'classificação indicativa, idade mínima e forma de verificação',
+        baus: 'regra para baús pagos e menores de 18 anos', reembolsoUsado: 'regra para Cristais e benefícios já usados',
+        prazoReembolso: 'prazo de resposta e estorno', regiaoDados: 'país onde os dados ficam',
+        retencao: 'prazos de guarda dos dados', encerramento: 'aviso prévio e destino dos Cristais no encerramento'
+      };
+
+      const LegalPages = {
+        lastFocus: null,
+
+        field(key) {
+          const span = document.createElement('span');
+          span.textContent = LEGAL_INFO[key] || `[PREENCHER: ${LEGAL_LABELS[key]}]`;
+          if (!LEGAL_INFO[key]) span.className = 'legal-missing';
+          return span.outerHTML;
+        },
+
+        pages: {
+          termos: {
+            title: '📜 Termos de Uso',
+            body: f => `
+              <p>Vigência: ${f('vigencia')}</p>
+              <h3>1. Quem oferece o jogo</h3>
+              <p>Grimhold: Crônicas da Cinza é oferecido por ${f('responsavel')}, ${f('documento')}, com endereço em ${f('endereco')}. Contato: ${f('email')}.</p>
+              <h3>2. Conta</h3>
+              <p>Para jogar é preciso criar uma conta com e-mail e senha. Você é responsável por manter a senha em segredo e por informar dados verdadeiros. O progresso fica salvo na sua conta e, em parte, no seu navegador.</p>
+              <h3>3. Idade</h3>
+              <p>${f('idade')}</p>
+              <h3>4. Cristais, VIP, Passe e itens digitais</h3>
+              <ul>
+                <li>Cristais de Cinza, VIP, Passe de Temporada, auras e demais itens são licenças de uso dentro do jogo. Eles não são dinheiro e não podem ser trocados por dinheiro nem transferidos entre contas.</li>
+                <li>O preço em reais aparece antes do pagamento. Cada compra é uma cobrança única, sem renovação automática.</li>
+                <li>Os benefícios são creditados na conta depois que o pagamento é confirmado.</li>
+                <li>Estas regras não limitam o direito de arrependimento nem os demais direitos do consumidor. Veja a <a href="#reembolso" style="color:var(--gold);">Política de Reembolso</a>.</li>
+              </ul>
+              <h3>5. Itens aleatórios</h3>
+              <p>Baús e drops entregam itens por sorteio. As chances para a sua Sorte e dificuldade atuais estão no botão “ℹ️ Ver Chances”, na loja, na Forja, nas zonas e na Torre.</p>
+              <p>${f('baus')}</p>
+              <h3>6. Conduta</h3>
+              <p>Não é permitido fraudar pagamentos, explorar falhas para obter vantagem, usar programas que alterem o jogo, invadir contas ou usar nomes ofensivos no Ranking. Contas que descumprirem estas regras podem ser suspensas, com aviso do motivo e possibilidade de contestar pelo contato acima.</p>
+              <h3>7. Mudanças e disponibilidade</h3>
+              <p>O jogo pode receber ajustes de equilíbrio, inclusive nas chances de drop, e pode ficar fora do ar para manutenção. As chances exibidas acompanham o cálculo em uso. Em caso de encerramento: ${f('encerramento')}.</p>
+              <h3>8. Propriedade intelectual</h3>
+              <p>O nome, as artes, os textos e o código do jogo pertencem ao responsável ou a quem os licenciou. A conta dá direito a jogar, não a copiar ou revender esse conteúdo.</p>
+              <h3>9. Lei aplicável</h3>
+              <p>Valem as leis do Brasil. O consumidor pode acionar a Justiça do seu próprio domicílio. Mudanças relevantes nestes termos serão avisadas dentro do jogo antes de valerem.</p>`
+          },
+          reembolso: {
+            title: '💳 Política de Reembolso',
+            body: f => `
+              <p>Vigência: ${f('vigencia')}</p>
+              <h3>1. Arrependimento em 7 dias</h3>
+              <p>Você pode desistir de uma compra feita no jogo em até 7 dias corridos, sem precisar explicar o motivo, conforme o art. 49 do Código de Defesa do Consumidor. O valor pago é devolvido integralmente.</p>
+              <h3>2. Cristais gastos e benefícios usados</h3>
+              <p>${f('reembolsoUsado')}</p>
+              <h3>3. Problemas na compra</h3>
+              <p>Se o pagamento foi confirmado e o item não chegou, se houve cobrança em duplicidade ou se o item veio diferente do anunciado, fale com o atendimento. A solução pode ser o crédito do item ou a devolução do valor, e esses casos não dependem do prazo de 7 dias acima.</p>
+              <h3>4. Como pedir</h3>
+              <ul>
+                <li>Escreva para ${f('email')} a partir do e-mail da sua conta.</li>
+                <li>Informe a data, o produto e o valor. Eles estão em Loja VIP, Resgatar Cupom, Histórico de Pedidos.</li>
+                <li>Nunca envie sua senha nem os dados completos do cartão.</li>
+              </ul>
+              <h3>5. Prazo e forma</h3>
+              <p>Prazo: ${f('prazoReembolso')}. O estorno é feito pelo Asaas, no mesmo meio usado no pagamento. No cartão, a data em que o crédito aparece depende da operadora e do fechamento da fatura.</p>
+              <h3>6. Depois do estorno</h3>
+              <p>Os Cristais e benefícios da compra devolvida são retirados da conta.</p>`
+          },
+          privacidade: {
+            title: '🔒 Política de Privacidade',
+            body: f => `
+              <p>Vigência: ${f('vigencia')}</p>
+              <h3>1. Quem cuida dos seus dados</h3>
+              <p>O controlador é ${f('responsavel')}, ${f('documento')}. Pedidos sobre dados pessoais: ${f('emailPrivacidade')}. Encarregado: ${f('encarregado')}.</p>
+              <h3>2. Dados usados e finalidade</h3>
+              <ul>
+                <li><strong>Conta:</strong> e-mail, senha (o serviço de login guarda apenas um código derivado dela, não a senha em si) e nome da conta, para criar e proteger o acesso. Base: execução do contrato.</li>
+                <li><strong>Jogo:</strong> personagens, progresso, itens e datas de uso, para salvar e sincronizar a partida. Base: execução do contrato.</li>
+                <li><strong>Pagamento:</strong> nome completo, CPF ou CNPJ e e-mail são enviados ao Asaas para emitir a cobrança. O jogo guarda o código de cliente do Asaas e o histórico de pedidos, com produto, valor, forma de pagamento e situação. O jogo não recebe os dados do cartão. Bases: execução do contrato e obrigação legal.</li>
+                <li><strong>Registros técnicos:</strong> endereço IP e dados do navegador podem ser registrados pelos serviços que mantêm o jogo no ar, para segurança e funcionamento. Bases: obrigação legal e legítimo interesse.</li>
+              </ul>
+              <h3>3. O que outros jogadores veem</h3>
+              <p>O Ranking mostra o nome e a classe do herói, nível, ELO, poder, andar da Torre, renascimentos, raridade dos equipamentos, aura e os selos VIP e Fundador. Evite usar seu nome real no herói. E-mail e CPF não aparecem no Ranking.</p>
+              <h3>4. Com quem os dados são compartilhados</h3>
+              <ul>
+                <li><strong>Supabase:</strong> login e banco de dados. Local de armazenamento: ${f('regiaoDados')}.</li>
+                <li><strong>Asaas:</strong> cobranças por PIX e cartão.</li>
+                <li><strong>GitHub Pages e jsDelivr:</strong> entrega dos arquivos do jogo ao navegador.</li>
+              </ul>
+              <p>Alguns desses serviços podem tratar dados fora do Brasil. Os dados pessoais não são vendidos.</p>
+              <h3>5. Armazenamento no navegador</h3>
+              <p>O jogo guarda no navegador a sessão de login e uma cópia do progresso. Isso é necessário para jogar e não é usado para publicidade. Sair da conta remove a sessão e a cópia do progresso.</p>
+              <h3>6. Por quanto tempo</h3>
+              <p>${f('retencao')}</p>
+              <h3>7. Seus direitos</h3>
+              <p>Pela LGPD você pode confirmar se há tratamento, acessar, corrigir, levar para outro serviço e pedir a eliminação dos seus dados, além de saber com quem foram compartilhados e se opor a usos indevidos. O pedido é gratuito e feito pelo contato do item 1. Você também pode reclamar à ANPD.</p>
+              <p>O botão “Apagar Save”, na aba Save, apaga os personagens, mas não a conta. Para excluir a conta, use o contato do item 1. Dados que a lei manda guardar, como registros de pagamento, podem ser mantidos pelo prazo legal.</p>
+              <h3>8. Crianças e adolescentes</h3>
+              <p>${f('idade')}</p>`
+          }
+        },
+
+        currentPage() {
+          const id = location.hash.slice(1);
+          return Object.hasOwn(this.pages, id) ? id : null;
+        },
+
+        // O endereço manda: #termos, #reembolso e #privacidade abrem a página; outro endereço fecha.
+        sync() {
+          const modal = document.getElementById('modal-legal');
+          const id = this.currentPage();
+          if (!id) {
+            if (!modal.classList.contains('open')) return;
+            modal.classList.remove('open');
+            if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus();
+            return;
+          }
+          if (!modal.classList.contains('open')) this.lastFocus = document.activeElement;
+          const page = this.pages[id];
+          document.getElementById('legal-title').textContent = page.title;
+          document.getElementById('legal-tabs').innerHTML = Object.entries(this.pages).map(([key, p]) =>
+            `<button class="btn-sm ${key === id ? 'btn-gold' : ''}" data-legal="${key}" aria-pressed="${key === id}">${p.title}</button>`).join('');
+          document.getElementById('legal-content').innerHTML = `
+            ${LEGAL_INFO.rascunho ? '<div class="legal-draft"><strong>RASCUNHO, ainda não está em vigor.</strong> Este texto aguarda revisão do responsável pelo jogo. Os trechos marcados com [PREENCHER] ainda precisam ser definidos.</div>' : ''}
+            <div class="legal-body">${page.body(key => this.field(key))}</div>`;
+          modal.classList.add('open');
+          modal.querySelector('.modal-box').scrollTop = 0;
+          document.getElementById('btn-close-legal').focus();
+        },
+
+        close() {
+          history.replaceState(null, '', location.pathname + location.search);
+          this.sync();
+        },
+
+        bind() {
+          window.addEventListener('hashchange', () => this.sync());
+          document.getElementById('btn-close-legal').addEventListener('click', () => this.close());
+          document.getElementById('legal-tabs').addEventListener('click', e => {
+            const btn = e.target.closest('[data-legal]');
+            if (btn) { history.replaceState(null, '', `#${btn.dataset.legal}`); this.sync(); }
+          });
+          document.getElementById('modal-legal').addEventListener('keydown', e => {
+            e.stopPropagation(); // não aciona os atalhos de combate
+            if (e.key === 'Escape') this.close();
+          });
+          this.sync();
+        }
+      };
+
+      /* =======================================================================
          12. EVENTOS, ATALHOS DE TECLADO & INICIALIZAÇÃO
          ======================================================================= */
       function bindEvents() {
+        OddsModal.bind();
+        LegalPages.bind();
         document.getElementById('nav-tabs').addEventListener('click', e => {
           const btn = e.target.closest('.nav-tab');
           if (!btn) return;
@@ -5979,11 +6450,11 @@
           else if (id === 'buy_gem_box') {
             const gKeys = Object.keys(GameData.gems);
             const gType = gKeys[Math.floor(Math.random() * gKeys.length)];
-            const gTier = Math.random() < 0.25 ? 2 : 1;
+            const gTier = Number(LootTables.pick(LootTables.GEM_BOX_TIERS));
             InventorySystem.addGem(gType, gTier);
             UIRenderer.toast(`💎 Gema obtida: ${GameData.gems[gType].name} Tier ${gTier}!`);
           } else {
-            const item = InventorySystem.generateItem(playerState.level, null, id === 'buy_epic_chest' ? 'rare' : 'uncommon', id === 'buy_epic_chest' && Math.random() < 0.35);
+            const item = InventorySystem.openChest(id, playerState.level);
             InventorySystem.addItem(item);
             UIRenderer.toast(`🎁 Baú: ${item.name} (${GameData.rarities[item.rarity].name})!`);
           }
