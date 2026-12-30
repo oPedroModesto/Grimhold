@@ -626,6 +626,9 @@
       max-height: 90vh;
       overflow-y: auto;
     }
+    .look-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .look-toggle .btn-sm { padding: 10px; font-size: 0.92rem; }
+    .look-toggle .btn-sm.active { border-color: var(--gold); background: #232b44; color: var(--gold); box-shadow: 0 0 14px rgba(240, 194, 84, 0.25); }
     .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
     .class-option {
       background: var(--bg-card);
@@ -1540,10 +1543,14 @@
         <button class="btn-sm" id="btn-cancel-create" style="display:none;">✕ Cancelar</button>
       </div>
       <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
-        Forje sua lenda. Escolha seu nome e sua classe inicial (com artes geradas em tempo real):
+        Forje sua lenda. Escolha seu nome, a versão do herói e a classe inicial:
       </p>
       <label style="font-size:0.8rem; color:var(--text-muted);">Nome do Herói</label>
       <input type="text" id="input-hero-name" maxlength="20" value="Kaelen" />
+      <div class="look-toggle" id="look-selector" role="group" aria-label="Versão do herói">
+        <button class="btn-sm" type="button" data-look="m">👦 Menino</button>
+        <button class="btn-sm" type="button" data-look="f">👧 Menina</button>
+      </div>
       <div class="class-grid" id="class-selector"></div>
       <button class="btn-gold" id="btn-start-game" style="width:100%; padding:11px;">Iniciar Jornada Épica</button>
     </div>
@@ -1853,7 +1860,7 @@
       const GameData = {
         classes: {
           warrior: {
-            id: 'warrior', name: 'Guerreiro', title: 'Guardião de Ferro', icon: '🛡️',
+            id: 'warrior', name: 'Guerreiro', title: 'Guardião de Ferro', nameF: 'Guerreira', titleF: 'Guardiã de Ferro', icon: '🛡️',
             role: '🛡️ Tanque', roleDesc: 'Mata devagar, mas é quem mais aguenta. O mais seguro contra Chefes.',
             passiveDesc: '+20% HP Máx e +15% Defesa',
             baseStats: { maxHp: 150, maxMp: 45, atk: 17, def: 13, spd: 9, crit: 8, luck: 6 },
@@ -1866,7 +1873,7 @@
             ]
           },
           mage: {
-            id: 'mage', name: 'Mago', title: 'Arcanista das Cinzas', icon: '🔮',
+            id: 'mage', name: 'Mago', title: 'Arcanista das Cinzas', nameF: 'Maga', titleF: 'Arcanista das Cinzas', icon: '🔮',
             role: '💥 Dano explosivo', roleDesc: 'Sobe de nível e limpa zonas mais rápido. Aguenta pouco: um erro no Chefe custa a luta.',
             passiveDesc: '+25% MP Máx e +22% Dano de Habilidades',
             baseStats: { maxHp: 105, maxMp: 95, atk: 19, def: 7, spd: 11, crit: 10, luck: 8 },
@@ -1879,7 +1886,7 @@
             ]
           },
           rogue: {
-            id: 'rogue', name: 'Ladino', title: 'Sombra da Lâmina', icon: '🗡️',
+            id: 'rogue', name: 'Ladino', title: 'Sombra da Lâmina', nameF: 'Ladina', titleF: 'Sombra da Lâmina', icon: '🗡️',
             role: '💰 Caçador de tesouros', roleDesc: 'Encontra mais itens e esquiva muito. Evolui pelo equipamento.', lootMult: 1.3,
             passiveDesc: '+12% Crítico, +20% Sorte/Velocidade e +30% chance de itens',
             baseStats: { maxHp: 120, maxMp: 64, atk: 18, def: 9, spd: 16, crit: 16, luck: 12 },
@@ -1983,19 +1990,19 @@
 
         rivals: [
           { id: 'rv1',  name: 'Garrick',      guild: 'Vigia do Norte',  classId: 'warrior', lv: 6,   elo: 220,  power: 280,    tower: 2,  rebirths: 0, rar: 'uncommon' },
-          { id: 'rv2',  name: 'Selene',       guild: 'Vela Cinzenta',   classId: 'mage',    lv: 11,  elo: 420,  power: 520,    tower: 5,  rebirths: 0, rar: 'rare' },
+          { id: 'rv2',  name: 'Selene',       guild: 'Vela Cinzenta',   classId: 'mage',    lv: 11,  elo: 420,  power: 520,    tower: 5,  rebirths: 0, rar: 'rare', look: 'f' },
           { id: 'rv3',  name: 'Vex',          guild: 'Adaga Silente',   classId: 'rogue',   lv: 16,  elo: 640,  power: 840,    tower: 8,  rebirths: 0, rar: 'rare' },
           { id: 'rv4',  name: 'Thane Borin',  guild: 'Martelo Negro',   classId: 'warrior', lv: 22,  elo: 920,  power: 1350,   tower: 12, rebirths: 0, rar: 'rare' },
           { id: 'rv5',  name: 'Morgath',      guild: 'Ordem da Cinza',  classId: 'mage',    lv: 28,  elo: 1180, power: 1950,   tower: 16, rebirths: 0, rar: 'epic' },
-          { id: 'rv6',  name: 'Nyxia',        guild: 'Eclipse Rubro',   classId: 'rogue',   lv: 34,  elo: 1480, power: 2700,   tower: 21, rebirths: 0, rar: 'epic' },
+          { id: 'rv6',  name: 'Nyxia',        guild: 'Eclipse Rubro',   classId: 'rogue',   lv: 34,  elo: 1480, power: 2700,   tower: 21, rebirths: 0, rar: 'epic', look: 'f' },
           { id: 'rv7',  name: 'Valerius',     guild: 'Legião de Ferro', classId: 'warrior', lv: 42,  elo: 1780, power: 3900,   tower: 26, rebirths: 0, rar: 'epic' },
-          { id: 'rv8',  name: 'Isolde',       guild: 'Chama Astral',    classId: 'mage',    lv: 50,  elo: 2150, power: 5400,   tower: 32, rebirths: 0, rar: 'legendary' },
+          { id: 'rv8',  name: 'Isolde',       guild: 'Chama Astral',    classId: 'mage',    lv: 50,  elo: 2150, power: 5400,   tower: 32, rebirths: 0, rar: 'legendary', look: 'f' },
           { id: 'rv9',  name: 'Kaelthas',     guild: 'Lâmina Oculta',   classId: 'rogue',   lv: 58,  elo: 2520, power: 7600,   tower: 38, rebirths: 1, rar: 'legendary' },
           { id: 'rv10', name: 'Draven',       guild: 'Trono de Sangue', classId: 'warrior', lv: 67,  elo: 2950, power: 10800,  tower: 45, rebirths: 1, rar: 'legendary' },
-          { id: 'rv11', name: 'Seraphina',    guild: 'Círculo do Vazio',classId: 'mage',    lv: 76,  elo: 3450, power: 15200,  tower: 54, rebirths: 2, rar: 'legendary' },
+          { id: 'rv11', name: 'Seraphina',    guild: 'Círculo do Vazio',classId: 'mage',    lv: 76,  elo: 3450, power: 15200,  tower: 54, rebirths: 2, rar: 'legendary', look: 'f' },
           { id: 'rv12', name: 'Riven',        guild: 'Sombras Eternas', classId: 'rogue',   lv: 84,  elo: 3980, power: 21500,  tower: 64, rebirths: 2, rar: 'mythic' },
           { id: 'rv13', name: 'Aurelion',     guild: 'Deicidas',        classId: 'warrior', lv: 92,  elo: 4550, power: 31000,  tower: 76, rebirths: 3, rar: 'mythic' },
-          { id: 'rv14', name: 'Lady Noctis',  guild: 'Coven Primordial',classId: 'mage',    lv: 98,  elo: 5180, power: 44000,  tower: 92, rebirths: 5, rar: 'mythic' },
+          { id: 'rv14', name: 'Lady Noctis',  guild: 'Coven Primordial',classId: 'mage',    lv: 98,  elo: 5180, power: 44000,  tower: 92, rebirths: 5, rar: 'mythic', look: 'f' },
           { id: 'rv15', name: 'Arthas Cinza', guild: 'Imortais',        classId: 'warrior', lv: 100, elo: 5900, power: 68000,  tower: 115,rebirths: 8, rar: 'mythic' }
         ],
 
@@ -2152,6 +2159,9 @@
           hero_warrior: 'assets/hero_warrior.jpg',
           hero_mage:    'assets/hero_mage.jpg',
           hero_rogue:   'assets/hero_rogue.jpg',
+          hero_warrior_f: 'assets/hero_warrior_f.webp',
+          hero_mage_f:    'assets/hero_mage_f.webp',
+          hero_rogue_f:   'assets/hero_rogue_f.webp',
           item_weapon:  'assets/item_weapon.jpg',
           item_armor:   'assets/item_armor.jpg',
           item_helm:    'assets/item_helm.jpg',
@@ -2187,6 +2197,14 @@
           hero_mage_defend:    'assets/sprites25d/hero_mage_defend.png',
           hero_rogue_idle:     'assets/sprites25d/hero_rogue_idle.png',
           hero_rogue_defend:   'assets/sprites25d/hero_rogue_defend.png',
+          hero_warrior_f_idle:   'assets/sprites25d/hero_warrior_f_idle.webp',
+          hero_warrior_f_attack: 'assets/sprites25d/hero_warrior_f_attack.webp',
+          hero_warrior_f_defend: 'assets/sprites25d/hero_warrior_f_defend.webp',
+          hero_mage_f_idle:      'assets/sprites25d/hero_mage_f_idle.webp',
+          hero_mage_f_attack:    'assets/sprites25d/hero_mage_f_attack.webp',
+          hero_mage_f_defend:    'assets/sprites25d/hero_mage_f_defend.webp',
+          hero_rogue_f_idle:     'assets/sprites25d/hero_rogue_f_idle.webp',
+          hero_rogue_f_defend:   'assets/sprites25d/hero_rogue_f_defend.webp',
           mon_fenrir_idle:     'assets/sprites25d/mon_fenrir_idle.png',
           mon_fenrir_attack:   'assets/sprites25d/mon_fenrir_attack.png',
           mon_dragon_idle:     'assets/sprites25d/mon_dragon_idle.png',
@@ -2232,21 +2250,16 @@
           });
         },
 
-        getHeroSprite25D(classId, state = 'idle') {
-          if (state === 'attack') {
-            if (classId === 'warrior' && this.sprites25d.hero_warrior_attack) return { key: 'hero_warrior_attack', img: this.sprites25d.hero_warrior_attack };
-            if (classId === 'mage' && this.sprites25d.hero_mage_attack) return { key: 'hero_mage_attack', img: this.sprites25d.hero_mage_attack };
-          }
-          if (state === 'defend') {
-            const dk = `hero_${classId}_defend`;
-            if (this.sprites25d[dk]) return { key: dk, img: this.sprites25d[dk] };
-          }
-          const k = `hero_${classId}_idle`;
-          return { key: k, img: this.sprites25d[k] || this.sprites25d.hero_warrior_idle || null };
+        // look: 'm' (menino) ou 'f' (menina). Enquanto a arte da menina não carrega, usa a do menino.
+        getHeroSprite25D(classId, state = 'idle', look = 'm') {
+          const base = `hero_${classId}`;
+          const key = (look === 'f' ? [`${base}_f_${state}`, `${base}_f_idle`] : [])
+            .concat(`${base}_${state}`, `${base}_idle`).find(k => this.sprites25d[k]);
+          return key ? { key, img: this.sprites25d[key] } : { key: `${base}_idle`, img: this.sprites25d.hero_warrior_idle || null };
         },
 
         getEnemySprite25D(e, state = 'idle') {
-          if (e.isPvP) return { ...this.getHeroSprite25D(e.classId, state), filter: 'contrast(1.06)', height: 245, mirror: true };
+          if (e.isPvP) return { ...this.getHeroSprite25D(e.classId, state, e.look), filter: 'contrast(1.06)', height: 245, mirror: true };
           if (e.isRaid) {
             const k = 'm_' + e.sprite;
             return { key: k, img: this.sprites25d[k] || this.sprites25d.mon_golem_idle || null, filter: 'none', height: 305, mirror: false };
@@ -2272,8 +2285,8 @@
           return (this.loaded[key] && this.images[key]) ? this.images[key] : null;
         },
 
-        getHeroSrc(classId) {
-          return this.files['hero_' + classId] || this.files.hero_warrior;
+        getHeroSrc(classId, look = 'm') {
+          return (look === 'f' && this.files[`hero_${classId}_f`]) || this.files['hero_' + classId] || this.files.hero_warrior;
         },
 
         getItemArt(item) {
@@ -2911,6 +2924,7 @@
               name: r.name,
               guild: r.guild || 'Grimhold',
               classId: GameData.classes[r.class_id] ? r.class_id : 'warrior',
+              look: r.look,
               lv: r.lv || 1,
               elo: r.elo || 150,
               power: r.power || 100,
@@ -3657,7 +3671,7 @@
           SoundEngine.enabled = playerState.settings.sound !== false;
           document.getElementById('modal-chars').classList.remove('open');
           CombatEngine.logs = [];
-          CombatEngine.log(`👥 Personagem ativo: ${playerState.name} (${GameData.classes[playerState.classId].name} Nv.${playerState.level}).`, 'system');
+          CombatEngine.log(`👥 Personagem ativo: ${playerState.name} (${classLabel(playerState.classId, playerState.look)} Nv.${playerState.level}).`, 'system');
           UIRenderer.toast(`⚔️ Jogando com ${playerState.name}!`);
           UIRenderer.renderAll();
         },
@@ -3682,6 +3696,22 @@
           UIRenderer.renderAll();
         },
 
+        // Troca só a aparência: nível, itens e progresso continuam iguais.
+        toggleLook(charId) {
+          const ch = accountData.characters[charId];
+          if (!ch) return;
+          ch.look = ch.look === 'f' ? 'm' : 'f';
+          if (charId === accountData.activeSlotId) {
+            playerState.look = ch.look;
+            SaveManager.save('Aparência', true);
+          } else {
+            this.persist();
+            CloudService.pushCharacterNow(ch);
+          }
+          this.openModal();
+          UIRenderer.renderAll();
+        },
+
         openModal() {
           const ids = Object.keys(accountData.characters);
           const maxChars = MonetizationSystem.getMaxChars();
@@ -3696,13 +3726,14 @@
             const fb = ArtForge.getHeroPortrait(ch.classId);
             return `<div class="ach-card ${active ? 'unlocked' : ''}">
               <div style="display:flex; align-items:center; gap:10px;">
-                <img src="${AssetManager.getHeroSrc(ch.classId)}" onerror="this.onerror=null;this.src='${fb}'" style="width:46px; height:46px; border-radius:8px; border:1px solid var(--border-gold); object-fit:cover;" />
+                <img src="${AssetManager.getHeroSrc(ch.classId, ch.look)}" onerror="this.onerror=null;this.src='${fb}'" style="width:46px; height:46px; border-radius:8px; border:1px solid var(--border-gold); object-fit:cover;" />
                 <div>
                   <div style="font-weight:700;">${escapeHtml(ch.name)} ${active ? '<span class="badge badge-gold">ATIVO</span>' : ''}</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">${cls.icon} ${cls.name} Nv.${ch.level} • ${diff.icon} ${diff.name} • 🗼 Torre ${ch.world?.maxTowerFloor || 0}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${cls.icon} ${classLabel(ch.classId, ch.look)} Nv.${ch.level} • ${diff.icon} ${diff.name} • 🗼 Torre ${ch.world?.maxTowerFloor || 0}</div>
                 </div>
               </div>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                <button class="btn-sm" data-look-char="${id}" title="Trocar a versão deste herói">${ch.look === 'f' ? '👦 Usar menino' : '👧 Usar menina'}</button>
                 ${active ? '' : `<button class="btn-sm btn-success" data-switch-char="${id}">▶️ Jogar</button>`}
                 ${ids.length > 1 ? `<button class="btn-sm btn-danger" data-del-char="${id}">🗑️</button>` : ''}
               </div>
@@ -3727,6 +3758,7 @@
         const rar = v => (Object.hasOwn(GameData.rarities, v) ? v : 'common');
         return { ...e, id: String(e.id), name: String(e.name || 'Herói').slice(0, 40), guild: String(e.guild || 'Grimhold').slice(0, 40),
           classId: Object.hasOwn(GameData.classes, e.classId) ? e.classId : 'warrior',
+          look: e.look === 'f' ? 'f' : 'm',
           lv: int(e.lv, 1), elo: int(e.elo, 0), power: int(e.power, 1), tower: int(e.tower, 0), rebirths: int(e.rebirths, 0),
           rar: rar(e.rar), armRar: rar(e.armRar) };
       }
@@ -3756,7 +3788,10 @@
         };
       }
 
-      function createDefaultState(name = 'Kaelen', classId = 'warrior') {
+      // Nome da classe na versão escolhida: Guerreiro ou Guerreira
+      function classLabel(classId, look) { const c = GameData.classes[classId]; return look === 'f' ? c.nameF : c.name; }
+
+      function createDefaultState(name = 'Kaelen', classId = 'warrior', look = 'm') {
         const cls = GameData.classes[classId];
         const skillLevels = {};
         cls.skills.forEach(sk => { skillLevels[sk.id] = 1; });
@@ -3767,6 +3802,7 @@
           createdAt: Date.now(),
           lastLoginTimestamp: Date.now(),
           name, classId,
+          look, // versão do herói: 'm' (menino) ou 'f' (menina)
           level: 1, xp: 0, gold: 150, skillPoints: 1,
           currentHp: cls.baseStats.maxHp, currentMp: cls.baseStats.maxMp,
           skillLevels,
@@ -3840,6 +3876,7 @@
             data.skillPoints = data.level || 1;
           }
 
+          if (data.look !== 'f') data.look = 'm';
           WardrobeSystem.migrate(data);
           // v6: as peças de conjunto ganharam nome e arte próprios. Atributos, gemas e nível continuam iguais.
           if ((data.saveVersion || 0) < 6) {
@@ -4193,7 +4230,7 @@
 
           CombatEngine.stopAutoBattle();
           CombatEngine.enemy = null;
-          const fresh = createDefaultState(playerState.name, playerState.classId);
+          const fresh = createDefaultState(playerState.name, playerState.classId, playerState.look);
           fresh.achievements = [...playerState.achievements];
           fresh.stats = { ...playerState.stats };
           fresh.daily = JSON.parse(JSON.stringify(playerState.daily));
@@ -5169,6 +5206,7 @@
             name: playerState.name,
             guild: (CloudService.profile && CloudService.profile.display_name) || ProgressionSystem.getCurrentLeague().name,
             classId: playerState.classId,
+            look: playerState.look,
             lv: playerState.level,
             elo: playerState.ranking.elo,
             power: st.power,
@@ -5187,7 +5225,7 @@
             .map(([id, ch]) => ({
               id: 'alt_' + id, isFriend: true,
               name: ch.name, guild: 'Sua Conta',
-              classId: ch.classId, lv: ch.level,
+              classId: ch.classId, look: ch.look, lv: ch.level,
               elo: ch.ranking?.elo || 150,
               power: CloudService.computeCharacterPower(ch),
               tower: ch.world?.maxTowerFloor || 0,
@@ -5226,6 +5264,7 @@
             isPvP: true, isBoss: false, isTower: false,
             rival: entry,
             classId: entry.classId,
+            look: entry.look,
             wepRar: entry.rar || 'rare',
             armRar: entry.armRar || entry.rar || 'rare',
             maxHp: hp, currentHp: hp, atk, def, spd: Math.floor(10 + entry.lv * 0.7),
@@ -5255,6 +5294,7 @@
             name: playerState.name,
             guild: 'Amigo',
             classId: playerState.classId,
+            look: playerState.look,
             lv: playerState.level,
             elo: playerState.ranking.elo,
             power: st.power,
@@ -5728,7 +5768,7 @@
 
           const drawHeroLayer = () => {
             if (!playerState) return;
-            const hSp = AssetManager.getHeroSprite25D(playerState.classId, this.heroAnim.state);
+            const hSp = AssetManager.getHeroSprite25D(playerState.classId, this.heroAnim.state, playerState.look);
             const defending = Boolean(CombatEngine.playerBuff || CombatEngine.guarding || this.heroAnim.state === 'defend');
             this.heroAnim.afterimages.forEach(ai => {
               ctx.save(); ctx.globalAlpha = ai.a * 0.45;
@@ -6729,11 +6769,11 @@
           const hudImg = document.getElementById('hud-portrait');
           const hudFallback = ArtForge.getHeroPortrait(playerState.classId, wepRar, armRar);
           hudImg.onerror = () => { hudImg.onerror = null; hudImg.src = hudFallback; };
-          hudImg.src = AssetManager.getHeroSrc(playerState.classId);
+          hudImg.src = AssetManager.getHeroSrc(playerState.classId, playerState.look);
 
           document.getElementById('hud-name').textContent = playerState.name;
           document.getElementById('hud-level').textContent = playerState.level >= MAX_LEVEL ? `Nv. ${MAX_LEVEL} (MAX)` : `Nv. ${playerState.level}`;
-          document.getElementById('hud-class-info').textContent = `${cls.name} (${cls.title}) • ${cls.passiveDesc}`;
+          document.getElementById('hud-class-info').textContent = `${classLabel(cls.id, playerState.look)} (${playerState.look === 'f' ? cls.titleF : cls.title}) • ${cls.passiveDesc}`;
           document.getElementById('hud-league-badge').textContent = `${lg.icon} ${lg.name} (${playerState.ranking.elo} ELO)`;
           document.getElementById('hud-streak-info').textContent = playerState.daily.streak > 0 ? `🔥 ${playerState.daily.streak}d` : '';
 
@@ -7390,7 +7430,7 @@
           document.getElementById('ranking-table').innerHTML = board.map((r, idx) => {
             const rLg = ProgressionSystem.getCurrentLeague(r.elo);
             const fallbackAv = ArtForge.getHeroPortrait(r.classId, r.rar || 'rare', r.armRar || r.rar || 'rare');
-            const avatar = AssetManager.getHeroSrc(r.classId);
+            const avatar = AssetManager.getHeroSrc(r.classId, r.look);
             const metric = currentRankSort === 'elo' ? `${rLg.icon} ${r.elo} ELO`
               : currentRankSort === 'power' ? `⚡ ${r.power.toLocaleString('pt-BR')}`
               : currentRankSort === 'tower' ? `🗼 Andar ${r.tower}`
@@ -7409,7 +7449,7 @@
                     ${r.isVip ? '<span class="badge badge-purple">👑 VIP</span>' : ''}
                     ${r.isMe ? '<span class="badge badge-gold">VOCÊ</span>' : r.isCloud ? '<span class="badge" style="border-color:#22c55e;color:#86efac;">🌐 ONLINE</span>' : r.isFriend ? '<span class="badge" style="border-color:#38bdf8;color:#7dd3fc;">AMIGO</span>' : ''}
                   </div>
-                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${GameData.classes[r.classId].name} Nv.${r.lv} • ${escapeHtml(r.guild)}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${classLabel(r.classId, r.look)} Nv.${r.lv} • ${escapeHtml(r.guild)}</div>
                 </div>
                 <div class="rank-metric" style="font-weight:700; font-size:0.83rem; color:var(--gold); text-align:right;">${metric}</div>
                 <div>
@@ -8351,6 +8391,8 @@
           const dl = e.target.closest('[data-del-char]');
           if (sw) AccountManager.switchTo(sw.dataset.switchChar);
           if (dl) AccountManager.deleteCharacter(dl.dataset.delChar);
+          const lk = e.target.closest('[data-look-char]');
+          if (lk) AccountManager.toggleLook(lk.dataset.lookChar);
         });
         document.getElementById('btn-cancel-create').addEventListener('click', () => {
           document.getElementById('modal-create').classList.remove('open');
@@ -8568,16 +8610,21 @@
       }
 
       function openCharacterCreation(canCancel = false) {
-        let selectedClass = 'warrior';
+        let selectedClass = 'warrior', selectedLook = 'm';
+        const looks = document.getElementById('look-selector');
         document.getElementById('btn-cancel-create').style.display = canCancel ? 'inline-block' : 'none';
         document.getElementById('input-hero-name').value = canCancel ? '' : 'Kaelen';
         const selector = document.getElementById('class-selector');
         const renderClasses = () => {
+          looks.querySelectorAll('[data-look]').forEach(b => {
+            b.classList.toggle('active', b.dataset.look === selectedLook);
+            b.setAttribute('aria-pressed', b.dataset.look === selectedLook);
+          });
           selector.innerHTML = Object.values(GameData.classes).map(c => {
             const fb = ArtForge.getHeroPortrait(c.id, 'legendary', 'epic');
             return `<div class="class-option ${selectedClass === c.id ? 'selected' : ''}" data-cls="${c.id}">
-              <img src="${AssetManager.getHeroSrc(c.id)}" onerror="this.onerror=null;this.src='${fb}';" alt="${c.name}" />
-              <div style="font-weight:700; color:var(--gold);">${c.name}</div>
+              <img src="${AssetManager.getHeroSrc(c.id, selectedLook)}" onerror="this.onerror=null;this.src='${fb}';" alt="${classLabel(c.id, selectedLook)}" />
+              <div style="font-weight:700; color:var(--gold);">${classLabel(c.id, selectedLook)}</div>
               <div style="font-weight:700; font-size:0.8rem; margin-top:4px;">${c.role}</div>
               <div style="font-size:0.76rem; margin-top:3px;">${c.roleDesc}</div>
               <div style="font-size:0.73rem; color:var(--text-muted); margin-top:5px;">${c.passiveDesc}</div>
@@ -8585,6 +8632,10 @@
           }).join('');
         };
         renderClasses();
+        looks.onclick = e => {
+          const b = e.target.closest('[data-look]');
+          if (b) { selectedLook = b.dataset.look; SoundEngine.play('ui'); renderClasses(); }
+        };
         selector.onclick = e => {
           const opt = e.target.closest('.class-option');
           if (opt) { selectedClass = opt.dataset.cls; SoundEngine.play('ui'); renderClasses(); }
@@ -8595,7 +8646,7 @@
           const name = (document.getElementById('input-hero-name').value || 'Herói').trim().slice(0, 20);
           CombatEngine.stopAutoBattle();
           CombatEngine.enemy = null;
-          const fresh = createDefaultState(name, selectedClass);
+          const fresh = createDefaultState(name, selectedClass, selectedLook);
           AccountManager.addCharacter(fresh);
           playerState.equipment.weapon = InventorySystem.generateItem(1, 'weapon', 'uncommon');
           InventorySystem.addGem('ruby', 1);

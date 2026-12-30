@@ -22,6 +22,14 @@ O jogo registra um dia jogado por conta (`player_days`). Para ver jogadores por 
 SELECT * FROM public.player_report();
 ```
 
+## Versões menino e menina
+Cada herói guarda `look` (`m` ou `f`) no save. A arte menina sai da arte original, com `ferramentas/herois/pintar.py`:
+
+```
+pip install pillow numpy
+python ferramentas/herois/pintar.py            # ou só uma: guerreira, maga, ladina
+```
+
 ## Artes dos itens
 Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`.
 Para mudar ou criar peças, edite `ferramentas/itens/temas.py` (cores e lista) e `modelar.py` (formas), e rode:
