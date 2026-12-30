@@ -1001,8 +1001,10 @@
         <button class="btn-sm" data-prem-view="pass">🎫 Passe de Temporada (T1)</button>
         <button class="btn-sm" data-prem-view="promo">🎁 Resgatar Cupom</button>
         <button class="btn-sm" data-odds="premium_chest">ℹ️ Ver Chances</button>
-        <button class="btn-sm btn-success" id="btn-open-pending-chest" style="display:none; margin-left:auto;">🎁 Abrir Baú Mítico (<span id="pending-chest-count">0</span>)</button>
+        <button class="btn-sm btn-success" id="btn-open-pending-chest" style="display:none; margin-left:auto;"><span id="pending-chest-label">🎁 Abrir Baú Mítico</span> (<span id="pending-chest-count">0</span>)</button>
       </div>
+
+      <div class="legal-draft chest-lock-note" style="display:none;">🔒 <strong>Baús Míticos bloqueados por enquanto.</strong> Os baús de pacotes, cupons e do Passe ficam guardados e não podem ser abertos agora. Não há data para a liberação. Os demais benefícios são entregues normalmente.</div>
 
       <div id="prem-view-brl">
         <div class="panel">
@@ -1316,6 +1318,7 @@
           </div>
         </div>
 
+        <div class="legal-draft chest-lock-note" style="display:none;">🔒 <strong>Baús Míticos bloqueados por enquanto.</strong> Se este produto incluir baús, eles ficam guardados e não podem ser abertos agora. Não há data para a liberação.</div>
         <div class="auth-alert" id="chk-feedback"></div>
         <button type="button" class="btn-gold auth-submit-btn" id="btn-chk-confirm">⚡ Gerar PIX Agora</button>
       </div>
@@ -2738,6 +2741,11 @@
         }
       };
 
+      // Baús obtidos com dinheiro (Cristais, Passe e pacotes) ficam bloqueados para todos.
+      // Só mude para true quando houver verificação de idade (ECA Digital, Lei 15.211/2025, art. 20).
+      // Baús já ganhos continuam guardados e voltam a abrir quando a trava for desligada.
+      const PAID_CHESTS_ENABLED = false;
+
       const MonetizationSystem = {
         entitlements: {
           grimshards: 0, is_founder: false, first_shard_bonus_used: false,
@@ -2967,8 +2975,15 @@
           document.getElementById('modal-checkout').classList.remove('open');
         },
 
+        // Baús da conta (servidor) + baús do Passe resgatados durante o bloqueio (save do herói)
+        getStoredChests() { return (this.entitlements.pending_chests || 0) + ((playerState && playerState.heldChests) || 0); },
+
         async buyCrystalItem(itemId) {
           if (!CloudService.isLoggedIn()) return;
+          if (itemId === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) {
+            UIRenderer.toast('🔒 Baú indisponível no momento. Nenhum Cristal foi gasto.');
+            return;
+          }
           try {
             const { data, error } = await CloudService.client.rpc('spend_grimshards', { p_item_id: itemId });
             if (error) throw error;
@@ -3004,11 +3019,14 @@
         },
 
         async openPendingChest() {
-          if (!CloudService.isLoggedIn() || (this.entitlements.pending_chests || 0) <= 0) return;
+          if (!PAID_CHESTS_ENABLED || !CloudService.isLoggedIn() || this.getStoredChests() <= 0) return;
           try {
-            const { data, error } = await CloudService.client.rpc('consume_entitlement_item', { p_kind: 'pending_chest' });
-            if (error) throw error;
-            this.entitlements = data;
+            if (playerState.heldChests > 0) playerState.heldChests--;
+            else {
+              const { data, error } = await CloudService.client.rpc('consume_entitlement_item', { p_kind: 'pending_chest' });
+              if (error) throw error;
+              this.entitlements = data;
+            }
             const drop = InventorySystem.openChest('premium_chest', playerState.level + 2);
             InventorySystem.addItem(drop);
             SoundEngine.play('mythic');
@@ -3029,13 +3047,14 @@
             this.seasonClaims.push({ tier, track });
             if (data.gold > 0) { playerState.gold += data.gold; playerState.stats.goldEarned += data.gold; }
             if (data.astral_shards > 0) playerState.prestige.astralShards += data.astral_shards;
-            if (data.grant_chest) {
+            if (data.grant_chest && !PAID_CHESTS_ENABLED) playerState.heldChests = (playerState.heldChests || 0) + 1;
+            else if (data.grant_chest) {
               const drop = InventorySystem.openChest('premium_chest', playerState.level + 2);
               InventorySystem.addItem(drop);
             }
             SoundEngine.play('mythic');
             SaveManager.save('Passe de Temporada', true);
-            UIRenderer.toast(`🎫 Recompensa Nv.${tier} (${track === 'premium' ? 'Premium' : 'Grátis'}) resgatada!`);
+            UIRenderer.toast(`🎫 Recompensa Nv.${tier} (${track === 'premium' ? 'Premium' : 'Grátis'}) resgatada!${data.grant_chest && !PAID_CHESTS_ENABLED ? ' O baú ficou guardado.' : ''}`);
             UIRenderer.renderAll();
           } catch (err) {
             UIRenderer.toast(`⚠️ ${err.message}`);
@@ -3569,6 +3588,7 @@
           fresh.bestiary = { ...playerState.bestiary };
           fresh.ranking = JSON.parse(JSON.stringify(playerState.ranking));
           fresh.gems = [...playerState.gems];
+          fresh.heldChests = playerState.heldChests || 0;
           fresh.world.maxTowerFloor = playerState.world.maxTowerFloor;
           fresh.prestige = {
             rebirths: playerState.prestige.rebirths + 1,
@@ -5283,7 +5303,7 @@
           const hasDaily = playerState.daily.lastClaimDate !== getTodayKey() || playerState.daily.contracts.tasks.some(t => !t.claimed && t.progress >= t.target);
           document.getElementById('dot-contracts').style.display = hasDaily ? 'inline-block' : 'none';
           const bpLv = MonetizationSystem.getSeasonLevel();
-          const hasPremReward = (MonetizationSystem.entitlements.pending_chests || 0) > 0 ||
+          const hasPremReward = (PAID_CHESTS_ENABLED && MonetizationSystem.getStoredChests() > 0) ||
             Array.from({ length: bpLv }, (_, i) => i + 1).some(t =>
               !MonetizationSystem.seasonClaims.some(c => c.tier === t && c.track === 'free') ||
               (MonetizationSystem.entitlements.season_pass_premium && !MonetizationSystem.seasonClaims.some(c => c.tier === t && c.track === 'premium'))
@@ -5631,8 +5651,12 @@
             </div>`;
 
           const chestBtn = document.getElementById('btn-open-pending-chest');
-          chestBtn.style.display = (ent.pending_chests || 0) > 0 ? 'inline-block' : 'none';
-          document.getElementById('pending-chest-count').textContent = ent.pending_chests || 0;
+          const storedChests = MonetizationSystem.getStoredChests();
+          chestBtn.style.display = storedChests > 0 ? 'inline-block' : 'none';
+          chestBtn.disabled = !PAID_CHESTS_ENABLED;
+          document.getElementById('pending-chest-label').textContent = PAID_CHESTS_ENABLED ? '🎁 Abrir Baú Mítico' : '🔒 Baús Míticos guardados';
+          document.getElementById('pending-chest-count').textContent = storedChests;
+          document.querySelectorAll('.chest-lock-note').forEach(el => { el.style.display = PAID_CHESTS_ENABLED ? 'none' : 'block'; });
           document.getElementById('first-bonus-badge').style.display = ent.first_shard_bonus_used ? 'none' : 'inline-block';
 
           // 1. Produtos em R$ (Asaas PIX / Cartão)
@@ -5687,7 +5711,7 @@
               <div style="font-weight:700; font-size:0.92rem;">${it.icon} ${it.name}</div>
               <div style="font-size:0.77rem; color:var(--text-muted); flex:1;">${it.desc}</div>
               ${['item_mythic_chest', 'boost_luck_2h'].includes(it.id) ? `<button class="btn-sm" data-odds="premium_chest">ℹ️ Ver Chances</button>` : ''}
-              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost ? 'disabled' : ''}>💠 Comprar (${it.cost} Cristais)</button>
+              <button class="btn-sm btn-arcane" data-buy-crystal="${it.id}" ${(ent.grimshards || 0) < it.cost || (it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED) ? 'disabled' : ''}>${it.id === 'item_mythic_chest' && !PAID_CHESTS_ENABLED ? '🔒 Indisponível' : `💠 Comprar (${it.cost} Cristais)`}</button>
             </div>`).join('');
 
           // 4. Passe de Temporada (20 níveis)
@@ -5699,7 +5723,7 @@
             </div>
             ${ent.season_pass_premium
               ? `<span class="badge badge-gold">✅ Trilha Premium ATIVA na Temporada 1!</span>`
-              : `<button class="btn-gold btn-sm" data-buy-brl="season_pass_s1">👑 Ativar Trilha Premium (R$ 19,90 — libera todas as 20 recompensas!)</button>`}`;
+              : `<button class="btn-gold btn-sm" data-buy-brl="season_pass_s1">👑 Ativar Trilha Premium (R$ 19,90 — libera todas as 20 recompensas${PAID_CHESTS_ENABLED ? '!' : '; baús ficam guardados'})</button>`}`;
 
           document.getElementById('bp-track-list').innerHTML = Array.from({ length: 20 }, (_, i) => {
             const tier = i + 1;
@@ -5711,6 +5735,7 @@
               : tier === 10 ? '✨ Aura Astral + 💠 80 + 🎁 Baú Mítico'
               : tier % 4 === 0 ? '💠 45 Cristais + 🎁 Baú Mítico'
               : `💠 30 Cristais + 🪙 ${450 * tier} + 2🌌`;
+            const premNote = !PAID_CHESTS_ENABLED && premDesc.includes('Baú') ? ' (🔒 guardado)' : '';
             return `
               <div class="bp-row ${unlocked ? 'unlocked' : ''}">
                 <div class="bp-tier-badge">Nv.${tier}</div>
@@ -5719,7 +5744,7 @@
                   <button class="btn-sm ${unlocked && !freeClaimed ? 'btn-success' : ''}" data-bp-claim="${tier}:free" ${(!unlocked || freeClaimed) ? 'disabled' : ''}>${freeClaimed ? '✅' : unlocked ? 'Resgatar' : '🔒'}</button>
                 </div>
                 <div class="bp-cell premium">
-                  <div><div style="font-size:0.68rem; color:#d8b4fe;">👑 PREMIUM</div><div style="font-size:0.8rem; font-weight:700;">${premDesc}</div></div>
+                  <div><div style="font-size:0.68rem; color:#d8b4fe;">👑 PREMIUM</div><div style="font-size:0.8rem; font-weight:700;">${premDesc}${premNote}</div></div>
                   <button class="btn-sm ${unlocked && ent.season_pass_premium && !premClaimed ? 'btn-gold' : ''}" data-bp-claim="${tier}:premium" ${(!unlocked || !ent.season_pass_premium || premClaimed) ? 'disabled' : ''}>${premClaimed ? '✅' : (!ent.season_pass_premium ? '👑' : unlocked ? 'Resgatar' : '🔒')}</button>
                 </div>
               </div>`;
@@ -5997,7 +6022,7 @@
           this.lastFocus = document.activeElement;
           const opt = (id, name) => `<option value="${id}">${name}</option>`;
           document.getElementById('odds-source').innerHTML = `
-            <optgroup label="Loja VIP">${opt('premium_chest', '🎁 Baú das Relíquias Míticas (Cristais, Passe e pacotes)')}</optgroup>
+            <optgroup label="Loja VIP">${opt('premium_chest', '🎁 Baú das Relíquias Míticas (Cristais, Passe e pacotes)' + (PAID_CHESTS_ENABLED ? '' : ' 🔒'))}</optgroup>
             <optgroup label="Mercador">${opt('buy_chest', '🎁 Baú do Mercador')}${opt('buy_epic_chest', '💎 Baú Relíquia')}${opt('buy_gem_box', '💠 Caixa de Gema')}</optgroup>
             <optgroup label="Forja">${GameData.recipes.filter(r => r.type === 'gear').map(r => opt(r.id, `🔥 ${r.name}`)).join('')}</optgroup>
             <optgroup label="Zonas e Torre">${GameData.zones.map(z => opt(`zone:${z.id}`, `🗺️ ${z.name}`)).join('')}${opt('tower', '🗼 Torre Infinita')}</optgroup>`;
@@ -6102,7 +6127,7 @@
         emailPrivacidade: null,// canal para pedidos sobre dados pessoais (LGPD)
         encarregado: null,     // nome do encarregado (DPO) ou "dispensado, ver canal de contato"
         idade: null,           // classificação indicativa, idade mínima e como a idade é verificada
-        baus: null,            // decisão sobre baús pagos e menores de 18 anos (ECA Digital, Lei 15.211/2025)
+        baus: 'Os baús obtidos com dinheiro, Cristais, Passe ou pacotes estão bloqueados para todos os jogadores enquanto o jogo não tiver verificação de idade. Baús já recebidos ficam guardados.', // reveja se mudar PAID_CHESTS_ENABLED
         reembolsoUsado: null,  // regra para Cristais já gastos e benefícios já usados
         prazoReembolso: null,  // prazo para responder e pedir o estorno
         regiaoDados: null,     // país/região do projeto Supabase
