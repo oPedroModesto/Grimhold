@@ -57,8 +57,8 @@ window.MUNDO = [
         texto: 'Um link só seu para chamar os amigos. Quando o convidado evoluir no jogo, os dois ganham recompensa.' },
       { id: 'm_profile_inspect', marco: 'espelho', status: 'depois', titulo: 'Espie os campeões',
         texto: 'Toque em um herói do ranking para ver equipamentos, conjuntos, gemas e aura, e descobrir como ele chegou lá.' },
-      { id: 'm_guilds', marco: 'salao', status: 'depois', titulo: 'Guildas',
-        texto: 'Funde uma guilda, crie um brasão, lute por bônus para o grupo todo e dispute o ranking das guildas.' }
+      { id: 'm_guilds', marco: 'salao', status: 'depois', titulo: 'Guildas de ofício',
+        texto: 'Mercantes, mercenários, ferreiros e caçadores. Cada guilda domina um ofício: uns caçam a matéria-prima, outros forjam as melhores armas e armaduras. Ninguém fará tudo sozinho.' }
     ]
   },
   {
