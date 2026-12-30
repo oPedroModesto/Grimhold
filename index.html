@@ -1492,11 +1492,26 @@
       // Publishable Key pública oficial do projeto Grimhold (segura para frontend com RLS ativo)
       const SUPABASE_ANON_KEY = 'sb_publishable_U9wPcvLYsEUyJLLAMU--yQ_c5A6BF7z';
       const SUPABASE_KEY_STORAGE = 'grimhold_supabase_anon_key';
-      const CURRENT_SAVE_VERSION = 4;
+      const CURRENT_SAVE_VERSION = 5;
       const MAX_CHARS = 6;
       const MAX_LEVEL = 100;
       const MAX_INVENTORY = 60;
       const MAX_UPGRADE = 25;
+
+      // Regras de dificuldade em um só lugar. Mexa aqui para deixar o jogo mais fácil ou mais difícil.
+      const BALANCE = {
+        SKILL_MAX_RANK: 15,
+        SKILL_RANK_STEP: 0.08,      // dano e escudo por rank
+        SKILL_HEAL_STEP: 0.04,      // cura por rank
+        XP_OVER_DECAY: 0.65,        // XP por nível acima da faixa da zona (35% a menos por nível)
+        XP_UNDER_GRACE: 3,          // níveis abaixo do recomendado ainda sem perda de XP
+        XP_UNDER_DECAY: 0.85,
+        XP_MIN: 0.01,
+        LEVEL_GAP_STEP: 0.04,       // por nível abaixo do recomendado: menos dano causado e mais dano recebido
+        LEVEL_GAP_MAX: 0.5,
+        ARMOR_PER_LEVEL: 8,         // reduz o peso da defesa dos monstros conforme o herói sobe de nível
+        POTION_COOLDOWN: 5          // turnos entre poções do mesmo tipo durante a luta
+      };
 
       const RARITY_COLORS = {
         common: '#cbd5e1',
@@ -1525,7 +1540,7 @@
             id: 'mage', name: 'Mago', title: 'Arcanista das Cinzas', icon: '🔮',
             passiveDesc: '+25% MP Máx e +22% Dano de Habilidades',
             baseStats: { maxHp: 105, maxMp: 95, atk: 19, def: 7, spd: 11, crit: 10, luck: 8 },
-            growth: { maxHp: 18, maxMp: 16, atk: 4.5, def: 1.6, spd: 1.2, crit: 0.4, luck: 0.55 },
+            growth: { maxHp: 21, maxMp: 16, atk: 4.5, def: 1.8, spd: 1.2, crit: 0.4, luck: 0.55 },
             skills: [
               { id: 'm_bolt', name: 'Seta de Cinza', icon: '🔥', unlockLv: 1, mp: 10, cd: 1, type: 'dmg', vfx: 'bolt', mult: 1.85, pierce: 0.25, desc: 'Projétil arcano (185% ATK, ignora 25% DEF).' },
               { id: 'm_mend', name: 'Sifão Vital', icon: '💚', unlockLv: 4, mp: 18, cd: 4, type: 'heal', vfx: 'heal', mult: 0.42, desc: 'Restaura 42% do HP máximo.' },
@@ -1537,7 +1552,7 @@
             id: 'rogue', name: 'Ladino', title: 'Sombra da Lâmina', icon: '🗡️',
             passiveDesc: '+12% Crítico e +20% Sorte/Velocidade',
             baseStats: { maxHp: 120, maxMp: 64, atk: 18, def: 9, spd: 16, crit: 16, luck: 12 },
-            growth: { maxHp: 21, maxMp: 9, atk: 4.2, def: 2.0, spd: 2.0, crit: 0.65, luck: 1.0 },
+            growth: { maxHp: 25, maxMp: 9, atk: 4.2, def: 2.4, spd: 2.0, crit: 0.65, luck: 1.0 },
             skills: [
               { id: 'r_stab', name: 'Punhalada Furtiva', icon: '🗡️', unlockLv: 1, mp: 9, cd: 2, type: 'dmg_crit', vfx: 'slash', mult: 1.65, bonusCrit: 30, desc: 'Golpe rápido (165% ATK, +30% Crit).' },
               { id: 'r_evade', name: 'Manto de Sombras', icon: '🌑', unlockLv: 4, mp: 15, cd: 4, type: 'buff_def', vfx: 'shield', mult: 0.9, dur: 2, desc: '+90% DEF efetiva por 2 turnos e cura 15% HP.' },
@@ -1646,12 +1661,12 @@
             desc: 'Árvores retorcidas sob um luar esmeralda, lar de feras corrompidas.',
             dropMat: 'iron_ore', offlineGoldRate: 30, offlineXpRate: 36,
             enemies: [
-              { id: 'wolf_ash', name: 'Lobo das Cinzas', model: 'beast', color: '#64748b', eye: '#fbbf24', hp: 130, atk: 22, def: 9, spd: 11, xp: 62, gold: 28 },
-              { id: 'goblin_r', name: 'Goblin Saqueador', model: 'humanoid', color: '#4d7c0f', eye: '#facc15', hp: 165, atk: 26, def: 12, spd: 13, xp: 78, gold: 36 },
-              { id: 'ent_rot',  name: 'Ente Apodrecido', model: 'golem', color: '#5c4033', eye: '#84cc16', hp: 220, atk: 29, def: 18, spd: 8, xp: 98, gold: 45 }
+              { id: 'wolf_ash', name: 'Lobo das Cinzas', model: 'beast', color: '#64748b', eye: '#fbbf24', hp: 165, atk: 19, def: 9, spd: 11, xp: 62, gold: 28 },
+              { id: 'goblin_r', name: 'Goblin Saqueador', model: 'humanoid', color: '#4d7c0f', eye: '#facc15', hp: 210, atk: 22, def: 12, spd: 13, xp: 78, gold: 36 },
+              { id: 'ent_rot',  name: 'Ente Apodrecido', model: 'golem', color: '#5c4033', eye: '#84cc16', hp: 280, atk: 25, def: 18, spd: 8, xp: 98, gold: 45 }
             ],
             boss: {
-              id: 'boss_fenrir', name: 'Fenrir, Alfa Corrompido', model: 'beast', color: '#450a0a', eye: '#ef4444', customImg: 'assets/boss_fenrir.jpg', hp: 980, atk: 48, def: 24, spd: 15, xp: 620, gold: 420,
+              id: 'boss_fenrir', name: 'Fenrir, Alfa Corrompido', model: 'beast', color: '#450a0a', eye: '#ef4444', customImg: 'assets/boss_fenrir.jpg', hp: 980, atk: 76, def: 24, spd: 15, xp: 620, gold: 420,
               mechanic: { every: 3, name: 'Uivo Sanguinário', type: 'heavy_lifesteal', mult: 1.85, desc: 'Morde ferozmente (185% ATK) e regenera 25% do dano!' }
             }
           },
@@ -1660,13 +1675,13 @@
             desc: 'Salões subterrâneos iluminados por tochas espectrais.',
             dropMat: 'shadow_essence', offlineGoldRate: 95, offlineXpRate: 145,
             enemies: [
-              { id: 'skel_leg', name: 'Esqueleto Legionário', model: 'humanoid', color: '#cbd5e1', eye: '#38bdf8', hp: 640, atk: 68, def: 36, spd: 15, xp: 290, gold: 105 },
-              { id: 'wraith',   name: 'Espectro Lamentos', model: 'spirit', color: '#6366f1', eye: '#e0e7ff', hp: 580, atk: 78, def: 28, spd: 21, xp: 330, gold: 122 },
-              { id: 'necro_n',  name: 'Necromante Novato', model: 'spirit', color: '#581c87', eye: '#4ade80', hp: 790, atk: 86, def: 34, spd: 16, xp: 380, gold: 145 }
+              { id: 'skel_leg', name: 'Esqueleto Legionário', model: 'humanoid', color: '#cbd5e1', eye: '#38bdf8', hp: 985, atk: 85, def: 36, spd: 15, xp: 290, gold: 105 },
+              { id: 'wraith',   name: 'Espectro Lamentos', model: 'spirit', color: '#6366f1', eye: '#e0e7ff', hp: 895, atk: 97, def: 28, spd: 21, xp: 330, gold: 122 },
+              { id: 'necro_n',  name: 'Necromante Novato', model: 'spirit', color: '#581c87', eye: '#4ade80', hp: 1200, atk: 105, def: 34, spd: 16, xp: 380, gold: 145 }
             ],
             boss: {
-              id: 'boss_malakor', name: 'Lorde Ossário Malakor', model: 'humanoid', color: '#94a3b8', eye: '#22d3ee', hp: 3600, atk: 132, def: 68, spd: 19, xp: 2600, gold: 1350,
-              mechanic: { every: 3, name: 'Escudo de Ossos', type: 'shield_strike', mult: 1.8, healPct: 0.08, desc: 'Ergue ossos (cura 8% HP) e golpeia causando 180% ATK!' }
+              id: 'boss_malakor', name: 'Lorde Ossário Malakor', model: 'humanoid', color: '#94a3b8', eye: '#22d3ee', hp: 2650, atk: 255, def: 68, spd: 19, xp: 2600, gold: 1350,
+              mechanic: { every: 3, name: 'Escudo de Ossos', type: 'shield_strike', mult: 1.8, healPct: 0.05, desc: 'Ergue ossos (cura 5% HP) e golpeia causando 180% ATK!' }
             }
           },
           {
@@ -1674,12 +1689,12 @@
             desc: 'Brejos tóxicos habitados por hidras e bruxas da praga.',
             dropMat: 'shadow_essence', offlineGoldRate: 270, offlineXpRate: 480,
             enemies: [
-              { id: 'hydra_y', name: 'Hidra Jovem', model: 'arachnid', color: '#15803d', eye: '#bef264', hp: 2150, atk: 150, def: 82, spd: 22, xp: 1020, gold: 310 },
-              { id: 'mud_gol', name: 'Golem de Lodo', model: 'golem', color: '#365314', eye: '#a3e635', hp: 2800, atk: 144, def: 112, spd: 14, xp: 1140, gold: 355 },
-              { id: 'plague_w',name: 'Bruxa da Praga', model: 'spirit', color: '#4c1d95', eye: '#a3e635', hp: 1980, atk: 182, def: 74, spd: 26, xp: 1260, gold: 410 }
+              { id: 'hydra_y', name: 'Hidra Jovem', model: 'arachnid', color: '#15803d', eye: '#bef264', hp: 3450, atk: 365, def: 82, spd: 22, xp: 1020, gold: 310 },
+              { id: 'mud_gol', name: 'Golem de Lodo', model: 'golem', color: '#365314', eye: '#a3e635', hp: 4500, atk: 350, def: 112, spd: 14, xp: 1140, gold: 355 },
+              { id: 'plague_w',name: 'Bruxa da Praga', model: 'spirit', color: '#4c1d95', eye: '#a3e635', hp: 3150, atk: 440, def: 74, spd: 26, xp: 1260, gold: 410 }
             ],
             boss: {
-              id: 'boss_vespera', name: 'Vespera, Mãe da Pestilência', model: 'arachnid', color: '#14532d', eye: '#f43f5e', customImg: 'assets/boss_vespera.jpg', hp: 11500, atk: 275, def: 140, spd: 26, xp: 8200, gold: 3800,
+              id: 'boss_vespera', name: 'Vespera, Mãe da Pestilência', model: 'arachnid', color: '#14532d', eye: '#f43f5e', customImg: 'assets/boss_vespera.jpg', hp: 13000, atk: 730, def: 140, spd: 26, xp: 8200, gold: 3800,
               mechanic: { every: 3, name: 'Nuvem Corrosiva', type: 'mana_burn', mult: 1.85, mpBurn: 32, desc: 'Causa 185% ATK e drena 32 de Mana!' }
             }
           },
@@ -1688,12 +1703,12 @@
             desc: 'Fortaleza vulcânica de cavaleiros demoníacos e forjas profanas.',
             dropMat: 'arcane_crystal', offlineGoldRate: 720, offlineXpRate: 1450,
             enemies: [
-              { id: 'obs_kni', name: 'Cavaleiro de Obsidiana', model: 'humanoid', color: '#27272a', eye: '#f97316', hp: 5800, atk: 325, def: 185, spd: 30, xp: 3200, gold: 840 },
-              { id: 'pyro_d',  name: 'Piromante Demônio', model: 'spirit', color: '#991b1b', eye: '#fde047', hp: 5100, atk: 380, def: 150, spd: 34, xp: 3550, gold: 960 },
-              { id: 'magma_c', name: 'Colosso de Magma', model: 'golem', color: '#7c2d12', eye: '#fb923c', hp: 7400, atk: 340, def: 220, spd: 21, xp: 3850, gold: 1080 }
+              { id: 'obs_kni', name: 'Cavaleiro de Obsidiana', model: 'humanoid', color: '#27272a', eye: '#f97316', hp: 7050, atk: 700, def: 185, spd: 30, xp: 3200, gold: 840 },
+              { id: 'pyro_d',  name: 'Piromante Demônio', model: 'spirit', color: '#991b1b', eye: '#fde047', hp: 6200, atk: 820, def: 150, spd: 34, xp: 3550, gold: 960 },
+              { id: 'magma_c', name: 'Colosso de Magma', model: 'golem', color: '#7c2d12', eye: '#fb923c', hp: 8950, atk: 735, def: 220, spd: 21, xp: 3850, gold: 1080 }
             ],
             boss: {
-              id: 'boss_ignis', name: 'Ignis, o Forjador Caído', model: 'humanoid', color: '#450a0a', eye: '#fde047', hp: 32000, atk: 570, def: 285, spd: 34, xp: 24500, gold: 9600,
+              id: 'boss_ignis', name: 'Ignis, o Forjador Caído', model: 'humanoid', color: '#450a0a', eye: '#fde047', hp: 23000, atk: 1100, def: 285, spd: 34, xp: 24500, gold: 9600,
               mechanic: { every: 3, name: 'Martelo Vulcânico', type: 'armor_break', mult: 2.05, desc: 'Ignora 55% da Defesa causando 205% ATK em chamas!' }
             }
           },
@@ -1702,12 +1717,12 @@
             desc: 'Cordilheiras congeladas onde dragões glaciais hibernam.',
             dropMat: 'arcane_crystal', offlineGoldRate: 1850, offlineXpRate: 3900,
             enemies: [
-              { id: 'ice_wolf', name: 'Lobo Boreal', model: 'beast', color: '#38bdf8', eye: '#ffffff', hp: 14500, atk: 620, def: 320, spd: 42, xp: 8800, gold: 2250 },
-              { id: 'yeti_anc', name: 'Yeti Ancestral', model: 'golem', color: '#cbd5e1', eye: '#38bdf8', hp: 18800, atk: 590, def: 390, spd: 28, xp: 9800, gold: 2600 },
-              { id: 'frost_vk', name: 'Valquíria Congelada', model: 'spirit', color: '#0284c7', eye: '#bae6fd', hp: 15800, atk: 695, def: 345, spd: 44, xp: 10800, gold: 2900 }
+              { id: 'ice_wolf', name: 'Lobo Boreal', model: 'beast', color: '#38bdf8', eye: '#ffffff', hp: 10000, atk: 1400, def: 320, spd: 42, xp: 8800, gold: 2250 },
+              { id: 'yeti_anc', name: 'Yeti Ancestral', model: 'golem', color: '#cbd5e1', eye: '#38bdf8', hp: 13000, atk: 1350, def: 390, spd: 28, xp: 9800, gold: 2600 },
+              { id: 'frost_vk', name: 'Valquíria Congelada', model: 'spirit', color: '#0284c7', eye: '#bae6fd', hp: 11000, atk: 1600, def: 345, spd: 44, xp: 10800, gold: 2900 }
             ],
             boss: {
-              id: 'boss_cryos', name: 'Cryos, Dragão do Zero Absoluto', model: 'dragon', color: '#0369a1', eye: '#e0f2fe', customImg: 'assets/boss_cryos.jpg', hp: 76000, atk: 990, def: 490, spd: 46, xp: 62000, gold: 23500,
+              id: 'boss_cryos', name: 'Cryos, Dragão do Zero Absoluto', model: 'dragon', color: '#0369a1', eye: '#e0f2fe', customImg: 'assets/boss_cryos.jpg', hp: 39500, atk: 2750, def: 490, spd: 46, xp: 62000, gold: 23500,
               mechanic: { every: 3, name: 'Sopro Glacial', type: 'mana_burn', mult: 2.0, mpBurn: 48, desc: 'Congela o ar (200% ATK) e drena 48 de Mana!' }
             }
           },
@@ -1716,13 +1731,13 @@
             desc: 'Fenda dimensional pulsando energia cósmica entre mundos.',
             dropMat: 'abyss_heart', offlineGoldRate: 4400, offlineXpRate: 9800,
             enemies: [
-              { id: 'void_her', name: 'Arauto do Vazio', model: 'spirit', color: '#581c87', eye: '#f0abfc', hp: 34000, atk: 1060, def: 520, spd: 52, xp: 23500, gold: 5600 },
-              { id: 'star_spi', name: 'Aranha Estelar', model: 'arachnid', color: '#3b0764', eye: '#e879f9', hp: 38500, atk: 1140, def: 560, spd: 56, xp: 26000, gold: 6200 },
-              { id: 'soul_dev', name: 'Devorador de Almas', model: 'dragon', color: '#4c1d95', eye: '#fb7185', hp: 45000, atk: 1240, def: 610, spd: 48, xp: 29500, gold: 7100 }
+              { id: 'void_her', name: 'Arauto do Vazio', model: 'spirit', color: '#581c87', eye: '#f0abfc', hp: 16000, atk: 3350, def: 520, spd: 52, xp: 23500, gold: 5600 },
+              { id: 'star_spi', name: 'Aranha Estelar', model: 'arachnid', color: '#3b0764', eye: '#e879f9', hp: 18000, atk: 3650, def: 560, spd: 56, xp: 26000, gold: 6200 },
+              { id: 'soul_dev', name: 'Devorador de Almas', model: 'dragon', color: '#4c1d95', eye: '#fb7185', hp: 21000, atk: 3950, def: 610, spd: 48, xp: 29500, gold: 7100 }
             ],
             boss: {
-              id: 'boss_aethel', name: 'Aethel, Soberano do Abismo', model: 'dragon', color: '#2e1065', eye: '#f43f5e', hp: 185000, atk: 1750, def: 780, spd: 58, xp: 165000, gold: 62000,
-              mechanic: { every: 3, name: 'Colapso Dimensional', type: 'void_nova', mult: 2.15, healPct: 0.06, desc: 'Distorce a realidade (215% ATK, ignora 45% DEF e cura 6% HP)!' }
+              id: 'boss_aethel', name: 'Aethel, Soberano do Abismo', model: 'dragon', color: '#2e1065', eye: '#f43f5e', hp: 38500, atk: 4700, def: 780, spd: 58, xp: 165000, gold: 62000,
+              mechanic: { every: 3, name: 'Colapso Dimensional', type: 'void_nova', mult: 2.15, healPct: 0.04, desc: 'Distorce a realidade (215% ATK, ignora 45% DEF e cura 4% HP)!' }
             }
           },
           {
@@ -1730,13 +1745,13 @@
             desc: 'Ruínas celestiais corrompidas. O ápice mortal antes dos Renascimentos eternos.',
             dropMat: 'void_prism', offlineGoldRate: 10500, offlineXpRate: 24000,
             enemies: [
-              { id: 'seraph_b', name: 'Serafim Quebrado', model: 'spirit', color: '#b45309', eye: '#fef08a', hp: 82000, atk: 1860, def: 840, spd: 64, xp: 58000, gold: 13500 },
-              { id: 'astr_gua', name: 'Guardião Astral', model: 'humanoid', color: '#78350f', eye: '#ff4d8d', hp: 96000, atk: 2020, def: 940, spd: 60, xp: 65000, gold: 15500 },
-              { id: 'ash_levi', name: 'Leviatã da Cinza', model: 'dragon', color: '#881337', eye: '#fde047', hp: 115000, atk: 2240, def: 1020, spd: 62, xp: 74000, gold: 18200 }
+              { id: 'seraph_b', name: 'Serafim Quebrado', model: 'spirit', color: '#b45309', eye: '#fef08a', hp: 20000, atk: 4500, def: 840, spd: 64, xp: 58000, gold: 13500 },
+              { id: 'astr_gua', name: 'Guardião Astral', model: 'humanoid', color: '#78350f', eye: '#ff4d8d', hp: 23500, atk: 4900, def: 940, spd: 60, xp: 65000, gold: 15500 },
+              { id: 'ash_levi', name: 'Leviatã da Cinza', model: 'dragon', color: '#881337', eye: '#fde047', hp: 28000, atk: 5450, def: 1020, spd: 62, xp: 74000, gold: 18200 }
             ],
             boss: {
-              id: 'boss_solarius', name: 'Solarius, o Deus das Cinzas', model: 'dragon', color: '#9f1239', eye: '#fef08a', customImg: 'assets/boss_solarius.jpg', hp: 460000, atk: 3150, def: 1280, spd: 72, xp: 450000, gold: 165000,
-              mechanic: { every: 3, name: 'Julgamento Solar', type: 'void_nova', mult: 2.3, healPct: 0.07, desc: 'Chama divina (230% ATK, ignora 45% DEF e cura 7% HP)!' }
+              id: 'boss_solarius', name: 'Solarius, o Deus das Cinzas', model: 'dragon', color: '#9f1239', eye: '#fef08a', customImg: 'assets/boss_solarius.jpg', hp: 50000, atk: 6900, def: 1280, spd: 72, xp: 450000, gold: 165000,
+              mechanic: { every: 3, name: 'Julgamento Solar', type: 'void_nova', mult: 2.3, healPct: 0.04, desc: 'Chama divina (230% ATK, ignora 45% DEF e cura 4% HP)!' }
             }
           }
         ],
@@ -3314,6 +3329,13 @@
           if (typeof data.settings.sound !== 'boolean') data.settings.sound = true;
           if (!data.settings.battleSpeed) data.settings.battleSpeed = 1;
 
+          // v5: habilidades ganharam limite de rank e custo crescente. Devolve todos os pontos (1 por nível) para redistribuir.
+          if ((data.saveVersion || 0) < 5 && GameData.classes[data.classId]) {
+            data.skillLevels = {};
+            GameData.classes[data.classId].skills.forEach(sk => { data.skillLevels[sk.id] = 1; });
+            data.skillPoints = data.level || 1;
+          }
+
           data.saveVersion = CURRENT_SAVE_VERSION;
           return data;
         },
@@ -3377,7 +3399,7 @@
           const offlineMult = 1 + chronosLv * 0.25;
 
           const goldGain = Math.max(15, Math.floor(zone.offlineGoldRate * hours * 3.8 * mult.gold * offlineMult));
-          const xpGain = Math.max(15, Math.floor(zone.offlineXpRate * hours * 3.4 * mult.xp * offlineMult));
+          const xpGain = Math.max(15, Math.floor(zone.offlineXpRate * hours * 3.4 * mult.xp * offlineMult * ProgressionSystem.xpFactor(ProgressionSystem.zoneBand(zone.id))));
           const matGain = Math.max(1, Math.floor(hours * 2.8 * offlineMult));
 
           playerState.gold += goldGain;
@@ -3404,7 +3426,55 @@
          5. PROGRESSION, LIGAS, CONSTELAÇÕES & CONJUNTOS
          ======================================================================= */
       const ProgressionSystem = {
-        xpForLevel(level) { return Math.floor(120 * Math.pow(level, 1.85)); },
+        xpForLevel(level) { return Math.floor(120 * Math.pow(level, 1.85) * (1 + Math.pow(level / 30, 2))); },
+
+        // Faixa de níveis de cada zona: do nível recomendado até o da zona seguinte.
+        zoneBand(zoneId) {
+          const next = GameData.zones[zoneId + 1];
+          return { min: GameData.zones[zoneId].recLv, max: next ? next.recLv : MAX_LEVEL };
+        },
+        towerBand(floor) {
+          const lv = Math.floor(floor * 1.5);
+          return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6) };
+        },
+        enemyBand(e) {
+          if (!e || e.isPvP) return null;
+          return e.isTower ? this.towerBand(e.floor) : this.zoneBand(e.zoneId);
+        },
+        // O Chefe da zona é o desafio de fim de faixa: seu nível é quase o da próxima zona.
+        enemyLevel(e) {
+          const band = this.enemyBand(e);
+          if (!band) return 0;
+          return e.isBoss && !e.isTower ? Math.max(band.min, band.max - 3) : band.min;
+        },
+        // Dentro da faixa o XP é integral. Fora dela cai a cada nível de diferença.
+        xpFactor(band, level = playerState.level) {
+          if (!band) return 1;
+          const over = Math.max(0, level - band.max);
+          const under = Math.max(0, band.min - BALANCE.XP_UNDER_GRACE - level);
+          return Math.max(BALANCE.XP_MIN, Math.pow(BALANCE.XP_OVER_DECAY, over) * Math.pow(BALANCE.XP_UNDER_DECAY, under));
+        },
+        // 0 no nível recomendado ou acima; cresce até LEVEL_GAP_MAX para quem chega cedo demais.
+        levelGap(e, level = playerState.level) {
+          return Math.min(BALANCE.LEVEL_GAP_MAX, Math.max(0, this.enemyLevel(e) - level) * BALANCE.LEVEL_GAP_STEP);
+        },
+
+        skillRankCap(sk, level = playerState.level) {
+          return level < sk.unlockLv ? 1 : Math.min(BALANCE.SKILL_MAX_RANK, 2 + Math.floor((level - sk.unlockLv) / 2));
+        },
+        // Ranks 2 a 5 custam 1 ponto, 6 a 10 custam 2, 11 a 15 custam 3.
+        skillRankCost(rank) { return rank < 5 ? 1 : rank < 10 ? 2 : 3; },
+        skillBonus(sk, rank) { return (rank - 1) * (sk.type === 'heal' ? BALANCE.SKILL_HEAL_STEP : BALANCE.SKILL_RANK_STEP); },
+        upgradeSkill(skillId) {
+          const sk = GameData.classes[playerState.classId].skills.find(x => x.id === skillId);
+          if (!sk || playerState.level < sk.unlockLv) return false;
+          const rank = playerState.skillLevels[sk.id] || 1;
+          const cost = this.skillRankCost(rank);
+          if (rank >= this.skillRankCap(sk) || playerState.skillPoints < cost) return false;
+          playerState.skillPoints -= cost;
+          playerState.skillLevels[sk.id] = rank + 1;
+          return true;
+        },
 
         getCurrentLeague(elo = playerState.ranking.elo) {
           let lg = GameData.leagues[0];
@@ -3655,11 +3725,20 @@
           return entries[entries.length - 1][0];
         },
 
-        zoneItemChance(isBoss, luck) { return isBoss ? 100 : 16 + Math.min(22, luck * 0.22); },
+        zoneItemChance(isBoss, luck) { return isBoss ? 100 : 10 + Math.min(12, luck * 0.1); },
         zoneMaterialChance(isBoss, luck) { return isBoss ? 100 : Math.min(100, 38 + luck * 0.5); },
         zoneMinRarity(isBoss, zoneId) { return isBoss ? (zoneId >= 5 ? 'epic' : 'rare') : null; },
         zoneForceSet(isBoss, zoneId) { return isBoss && zoneId >= 3; },
-        towerItemChance(isBoss) { return isBoss ? 100 : 22; },
+        // Monstros largam itens de qualquer nível da faixa da zona; o Chefe sempre larga do topo dela.
+        zoneItemLevel(isBoss, zoneId) {
+          const band = ProgressionSystem.zoneBand(zoneId);
+          return isBoss ? band.max : band.min + Math.floor(Math.random() * (band.max - band.min));
+        },
+        // Loja e forja não passam do que a zona mais avançada pode largar.
+        shopItemLevel() {
+          return Math.min(playerState.level, GameData.zones[playerState.world.unlockedZone].recLv + 4);
+        },
+        towerItemChance(isBoss) { return isBoss ? 100 : 14; },
         towerMinRarity(isBoss, floor) { return isBoss ? (floor >= 35 ? 'epic' : 'rare') : null; },
         towerForceSet(isBoss, floor) { return isBoss && floor >= 15; },
         gemChance(isBoss, diff) { return Math.min(95, (isBoss ? 65 : 12) * diff.gemMult); },
@@ -4043,7 +4122,7 @@
             SoundEngine.play('heal');
             UIRenderer.toast(`🧪 Forjado: ${rec.name}`);
           } else {
-            const item = this.generateItem(playerState.level, rec.slot, rec.minRarity, Boolean(rec.forceSet));
+            const item = this.generateItem(LootTables.shopItemLevel(), rec.slot, rec.minRarity, Boolean(rec.forceSet));
             this.addItem(item);
             SoundEngine.play(item.rarity === 'mythic' ? 'mythic' : 'loot');
             UIRenderer.toast(`🔥 Forjado: ${item.name} (${GameData.rarities[item.rarity].name})!`);
@@ -4130,6 +4209,7 @@
           };
           CombatEngine.turn = 0;
           CombatEngine.cooldowns = {};
+          CombatEngine.potionCd = { hp: 0, mp: 0 };
           CombatEngine.playerBuff = null;
 
           // Muda para aba Combate automaticamente
@@ -4798,7 +4878,7 @@
          10. COMBAT ENGINE — SETS, PASSIVAS, BESTIÁRIO, PVP, TORRE E ZONAS
          ======================================================================= */
       const CombatEngine = {
-        enemy: null, turn: 0, cooldowns: {}, playerBuff: null, guarding: false, autoTimer: null, logs: [],
+        enemy: null, turn: 0, cooldowns: {}, potionCd: { hp: 0, mp: 0 }, playerBuff: null, guarding: false, autoTimer: null, logs: [],
 
         log(msg, type = 'normal') {
           this.logs.push({ msg, type });
@@ -4809,7 +4889,7 @@
         spawnEnemy(isBoss = false) {
           if (playerState.world.mode === 'tower') {
             this.enemy = WorldMap.generateTowerEnemy(playerState.world.towerFloor);
-            this.turn = 0; this.cooldowns = {}; this.playerBuff = null;
+            this.turn = 0; this.cooldowns = {}; this.potionCd = { hp: 0, mp: 0 }; this.playerBuff = null;
             this.log(`🗼 Andar ${this.enemy.floor}: ${this.enemy.name} surgiu!`, this.enemy.isBoss ? 'boss' : 'system');
             UIRenderer.renderCombat();
             return;
@@ -4834,7 +4914,7 @@
             xp: Math.floor(template.xp * diff.xpMult),
             gold: Math.floor(template.gold * diff.goldMult)
           };
-          this.turn = 0; this.cooldowns = {}; this.playerBuff = null; this.guarding = false;
+          this.turn = 0; this.cooldowns = {}; this.potionCd = { hp: 0, mp: 0 }; this.playerBuff = null; this.guarding = false;
           this.log(
             isBoss ? `💀 CHEFE (${diff.name}): ${this.enemy.name}! Mecânica: ${this.enemy.mechanic.name}.` : `⚔️ ${this.enemy.name} (${diff.name}) apareceu em ${zone.name}!`,
             isBoss ? 'boss' : 'system'
@@ -4842,10 +4922,11 @@
           UIRenderer.renderCombat();
         },
 
-        calcMitigatedDamage(rawAtk, def, pierce = 0) {
+        // armorBase: quanto maior, menos a defesa do alvo pesa. Sobe com o nível do herói contra monstros.
+        calcMitigatedDamage(rawAtk, def, pierce = 0, armorBase = 100) {
           // Mitigação percentual estilo Dark Souls / Diablo (inimigos nunca ficam inofensivos!)
           const effDef = Math.max(0, def * (1 - Math.min(0.85, pierce)));
-          return Math.max(2, rawAtk * (100 / (100 + effDef * 0.85)));
+          return Math.max(2, rawAtk * (armorBase / (armorBase + effDef * 0.85)));
         },
 
         checkBossEnrage() {
@@ -4868,6 +4949,7 @@
 
         tickCooldowns() {
           Object.keys(this.cooldowns).forEach(k => { if (this.cooldowns[k] > 0) this.cooldowns[k]--; });
+          Object.keys(this.potionCd).forEach(k => { if (this.potionCd[k] > 0) this.potionCd[k]--; });
           if (this.playerBuff) { this.playerBuff.turns--; if (this.playerBuff.turns <= 0) this.playerBuff = null; }
         },
 
@@ -4899,7 +4981,7 @@
             playerState.currentMp -= mpCost;
             this.cooldowns[sk.id] = sk.cd + 1;
 
-            const rankMult = 1 + ((playerState.skillLevels[sk.id] || 1) - 1) * 0.14;
+            const rankMult = 1 + ProgressionSystem.skillBonus(sk, playerState.skillLevels[sk.id] || 1);
             const mageBonus = playerState.classId === 'mage' ? 1.22 : 1.0;
 
             if (sk.type === 'heal') {
@@ -4942,7 +5024,8 @@
           const masteryMult = (!this.enemy.isPvP && (playerState.bestiary[this.enemy.id] || 0) >= 25) ? 1.10 : 1.0;
           const execMult = (passives.has('execute') && this.enemy.currentHp < this.enemy.maxHp * 0.4) ? 1.30 : 1.0;
 
-          const raw = this.calcMitigatedDamage(st.atk * mult * masteryMult * execMult, this.enemy.def, totalPierce);
+          const gapMult = 1 - ProgressionSystem.levelGap(this.enemy);
+          const raw = this.calcMitigatedDamage(st.atk * mult * masteryMult * execMult * gapMult, this.enemy.def, totalPierce, this.enemy.isPvP ? 100 : 100 + playerState.level * BALANCE.ARMOR_PER_LEVEL);
           const isCrit = Math.random() * 100 < (st.crit + bonusCrit);
           let dmg = Math.max(1, Math.floor(raw * (0.9 + Math.random() * 0.2) * (isCrit ? 1.85 : 1)));
 
@@ -5002,7 +5085,7 @@
             if (usedMechanic.type === 'void_nova') enemyPierce = 0.45;
           }
 
-          const raw = this.calcMitigatedDamage(this.enemy.atk * mult, playerDef, enemyPierce);
+          const raw = this.calcMitigatedDamage(this.enemy.atk * mult * (1 + ProgressionSystem.levelGap(this.enemy)), playerDef, enemyPierce);
           let dmg = Math.max(1, Math.floor(raw * (0.9 + Math.random() * 0.2)));
           const wasGuarding = this.guarding;
           if (wasGuarding) dmg = Math.max(1, Math.floor(dmg * 0.35));
@@ -5049,7 +5132,8 @@
           const m = ProgressionSystem.getMultipliers();
           const st = ProgressionSystem.computeStats();
 
-          const xpGain = Math.floor(e.xp * m.xp);
+          const xpFactor = ProgressionSystem.xpFactor(ProgressionSystem.enemyBand(e));
+          const xpGain = Math.max(1, Math.floor(e.xp * m.xp * xpFactor));
           const goldGain = Math.floor(e.gold * m.gold * (1 + st.luck * 0.008));
 
           playerState.gold += goldGain;
@@ -5071,7 +5155,7 @@
             if (e.id) playerState.bestiary[e.id] = (playerState.bestiary[e.id] || 0) + 1;
             ProgressionSystem.advanceContract('d_kills', 1);
             if (e.isBoss) ProgressionSystem.advanceContract('d_boss', 1);
-            this.log(`🏆 Vitória sobre ${e.name}! +${xpGain.toLocaleString('pt-BR')} XP e +${goldGain.toLocaleString('pt-BR')} Ouro.`, 'loot');
+            this.log(`🏆 Vitória sobre ${e.name}! +${xpGain.toLocaleString('pt-BR')} XP${xpFactor < 1 ? ` (${Math.max(1, Math.round(xpFactor * 100))}% pela diferença de nível)` : ''} e +${goldGain.toLocaleString('pt-BR')} Ouro.`, 'loot');
 
             // Chance de drop de Gema (escalada pela Dificuldade!)
             const diffObj = GameData.difficulties[playerState.world.difficulty || 'normal'];
@@ -5093,7 +5177,7 @@
               }
               if (LootTables.hit(LootTables.towerItemChance(e.isBoss))) {
                 const minRar = LootTables.towerMinRarity(e.isBoss, e.floor);
-                const drop = InventorySystem.generateItem(Math.max(playerState.level, Math.floor(e.floor * 1.3)), null, minRar, LootTables.towerForceSet(e.isBoss, e.floor));
+                const drop = InventorySystem.generateItem(Math.min(MAX_LEVEL, Math.max(1, Math.floor(e.floor * 1.5))), null, minRar, LootTables.towerForceSet(e.isBoss, e.floor));
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot da Torre: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) playerState.stats.bossesKilled++;
@@ -5109,7 +5193,7 @@
               }
               if (LootTables.hit(LootTables.zoneItemChance(e.isBoss, st.luck))) {
                 const minRar = LootTables.zoneMinRarity(e.isBoss, zone.id);
-                const drop = InventorySystem.generateItem(Math.max(1, zone.recLv + (e.isBoss ? 2 : 0)), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id));
+                const drop = InventorySystem.generateItem(LootTables.zoneItemLevel(e.isBoss, zone.id), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id));
                 if (InventorySystem.addItem(drop)) this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot');
               }
               if (e.isBoss) {
@@ -5164,12 +5248,14 @@
 
         usePotion(type) {
           if (playerState.potions[type] <= 0) { UIRenderer.toast('Sem poções deste tipo!'); return; }
+          if (this.enemy && this.potionCd[type] > 0) { UIRenderer.toast(`Poção em recarga (${this.potionCd[type]} turnos)!`); return; }
           const st = ProgressionSystem.computeStats();
           if (type === 'hp') {
             if (playerState.currentHp >= st.maxHp) return;
             const heal = Math.floor(st.maxHp * 0.45);
             playerState.currentHp = Math.min(st.maxHp, playerState.currentHp + heal);
             playerState.potions.hp--;
+            if (this.enemy) this.potionCd.hp = BALANCE.POTION_COOLDOWN;
             SoundEngine.play('heal');
             BattleRenderer.triggerHeroAction('heal');
             BattleRenderer.addFloat(200, 160, `+${heal} HP`, '#22c55e', 1.15);
@@ -5179,6 +5265,7 @@
             const mana = Math.floor(st.maxMp * 0.45);
             playerState.currentMp = Math.min(st.maxMp, playerState.currentMp + mana);
             playerState.potions.mp--;
+            if (this.enemy) this.potionCd.mp = BALANCE.POTION_COOLDOWN;
             SoundEngine.play('magic');
             BattleRenderer.spawnBurst(200, 220, '#3b82f6', 18, true);
             BattleRenderer.addFloat(200, 160, `+${mana} MP`, '#3b82f6', 1.1);
@@ -5229,21 +5316,33 @@
           UIRenderer.renderCombat();
         },
 
+        // O Auto cura ou protege quando a vida cai; fora isso usa a habilidade pronta de maior dano.
+        pickAutoSkill(st) {
+          const ready = GameData.classes[playerState.classId].skills.filter(sk =>
+            playerState.level >= sk.unlockLv && (this.cooldowns[sk.id] || 0) === 0 && playerState.currentMp >= sk.mp);
+          const isSupport = sk => sk.type === 'heal' || sk.type === 'buff_def';
+          if (playerState.currentHp < st.maxHp * 0.55) {
+            const support = ready.find(isSupport);
+            if (support) return support;
+          }
+          const force = sk => sk.mult * (1 + ProgressionSystem.skillBonus(sk, playerState.skillLevels[sk.id] || 1));
+          return ready.filter(sk => !isSupport(sk)).sort((a, b) => force(b) - force(a))[0];
+        },
+
         startAutoBattle() {
           if (this.autoTimer) clearInterval(this.autoTimer);
           this.autoTimer = setInterval(() => {
             if (!playerState || !playerState.settings.autoBattle) return;
             if (!WorldMap.canAutoFarm()) { this.stopAutoBattle(); UIRenderer.renderCombat(); return; }
             const st = ProgressionSystem.computeStats();
-            if (playerState.currentHp < st.maxHp * 0.38 && playerState.potions.hp > 0) { this.usePotion('hp'); return; }
+            if (playerState.currentHp < st.maxHp * 0.38 && playerState.potions.hp > 0 && !(this.enemy && this.potionCd.hp > 0)) { this.usePotion('hp'); return; }
             if (!this.enemy) {
               if (playerState.currentHp < st.maxHp * 0.72) {
                 if (playerState.gold >= this.getRestCost()) { this.rest(); return; }
               }
               this.spawnEnemy(false); return;
             }
-            const cls = GameData.classes[playerState.classId];
-            const usable = cls.skills.find(sk => playerState.level >= sk.unlockLv && (this.cooldowns[sk.id] || 0) === 0 && playerState.currentMp >= sk.mp && sk.type !== 'heal');
+            const usable = this.pickAutoSkill(st);
             if (usable) this.playerAction('skill', usable.id); else this.playerAction('attack');
           }, playerState.settings.battleSpeed === 3 ? 330 : playerState.settings.battleSpeed === 2 ? 500 : 920);
         },
@@ -5426,6 +5525,8 @@
 
           // Zonas com retrato realista do Chefe
           document.getElementById('zone-list').innerHTML = GameData.zones.map(z => {
+            const band = ProgressionSystem.zoneBand(z.id);
+            const xpPct = Math.max(1, Math.round(ProgressionSystem.xpFactor(band) * 100));
             const locked = z.id > playerState.world.unlockedZone;
             const selected = mode === 'world' && z.id === playerState.world.currentZone;
             const kills = playerState.world.zoneKills[z.id] || 0;
@@ -5436,7 +5537,7 @@
                 <img class="zone-thumb" style="filter:${vis.filter};" src="${vis.src}" onerror="this.onerror=null;this.src='${fallback}';this.style.filter='none';" alt="${z.boss.name}" />
                 <div style="flex:1;">
                   <div style="font-weight:700; font-size:0.86rem;">${locked ? '🔒' : '🗺️'} ${z.name}</div>
-                  <div style="font-size:0.74rem; color:var(--text-muted);">Nv.${z.recLv}+ • ${GameData.materials[z.dropMat].icon} ${GameData.materials[z.dropMat].name}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">Nv.${band.min} a ${band.max}${locked ? '' : ` • <span style="color:${xpPct < 100 ? '#fca5a5' : '#86efac'};">XP ${xpPct}%</span>`} • ${GameData.materials[z.dropMat].icon} ${GameData.materials[z.dropMat].name}</div>
                 </div>
                 <span class="badge ${kills >= z.killsToBoss ? 'badge-gold' : ''}">${locked ? 'Bloq.' : `${Math.min(kills, z.killsToBoss)}/${z.killsToBoss}`}</span>
               </div>`;
@@ -5611,8 +5712,8 @@
           const shopItems = [
             { id: 'buy_hp', name: '🧪 Poção de Vida', desc: 'Restaura 45% do HP em combate.', price: 40 },
             { id: 'buy_mp', name: '🔷 Elixir de Mana', desc: 'Restaura 45% do MP em combate.', price: 40 },
-            { id: 'buy_chest', name: '🎁 Baú do Mercador', desc: 'Item do seu nível (Incomum+).', price: Math.floor(150 + playerState.level * 45) },
-            { id: 'buy_epic_chest', name: '💎 Baú Relíquia', desc: 'Item Raro até MÍTICO com chance de Set!', price: Math.floor(850 + playerState.level * 165) },
+            { id: 'buy_chest', name: '🎁 Baú do Mercador', desc: `Item de nível ${LootTables.shopItemLevel()} (Incomum+). Avance de zona para melhorar.`, price: Math.floor(300 + 12 * Math.pow(playerState.level, 1.9)) },
+            { id: 'buy_epic_chest', name: '💎 Baú Relíquia', desc: `Item de nível ${LootTables.shopItemLevel()}, Raro até MÍTICO, com chance de Set!`, price: Math.floor(1800 + 50 * Math.pow(playerState.level, 1.9)) },
             { id: 'buy_gem_box', name: '💠 Caixa de Gema', desc: 'Gema aleatória (Tier I ou II) para encaixes.', price: Math.floor(240 + playerState.level * 30) },
             { id: 'buy_iron', name: '⛏️ Minério de Ferro (x4)', desc: 'Material de aprimoramento.', price: 110 }
           ];
@@ -5858,15 +5959,19 @@
           document.getElementById('skills-list').innerHTML = cls.skills.map(sk => {
             const unlocked = playerState.level >= sk.unlockLv;
             const lv = playerState.skillLevels[sk.id] || 1;
+            const cap = ProgressionSystem.skillRankCap(sk);
+            const cost = ProgressionSystem.skillRankCost(lv);
+            const maxed = lv >= BALANCE.SKILL_MAX_RANK;
+            const label = maxed ? 'Rank máximo' : unlocked && lv >= cap ? `🔒 Próximo rank no Nv.${sk.unlockLv + (lv - 1) * 2}` : `⬆️ Aprimorar (${cost} ${cost > 1 ? 'Pontos' : 'Ponto'})`;
             return `
               <div class="item-card" style="flex-direction:column; ${unlocked ? '' : 'opacity:0.5;'}">
                 <div class="item-header" style="width:100%;">
-                  <span>${sk.icon} ${sk.name} (Rank ${lv})</span>
+                  <span>${sk.icon} ${sk.name} (Rank ${lv}/${BALANCE.SKILL_MAX_RANK})</span>
                   <span class="badge">${unlocked ? `MP:${sk.mp} | CD:${sk.cd}t` : `Nv.${sk.unlockLv}`}</span>
                 </div>
                 <p style="font-size:0.81rem; color:var(--text-muted);">${sk.desc}</p>
-                <div style="font-size:0.76rem; color:var(--gold);">Bônus do Rank: +${(lv - 1) * 14}%</div>
-                <button class="btn-sm btn-gold" data-upskill="${sk.id}" ${(!unlocked || playerState.skillPoints <= 0) ? 'disabled' : ''}>⬆️ Aprimorar (1 Ponto)</button>
+                <div style="font-size:0.76rem; color:var(--gold);">Bônus do Rank: +${Math.round(ProgressionSystem.skillBonus(sk, lv) * 100)}%</div>
+                <button class="btn-sm btn-gold" data-upskill="${sk.id}" ${(!unlocked || lv >= cap || playerState.skillPoints < cost) ? 'disabled' : ''}>${label}</button>
               </div>`;
           }).join('');
         },
@@ -6505,7 +6610,7 @@
             InventorySystem.addGem(gType, gTier);
             UIRenderer.toast(`💎 Gema obtida: ${GameData.gems[gType].name} Tier ${gTier}!`);
           } else {
-            const item = InventorySystem.openChest(id, playerState.level);
+            const item = InventorySystem.openChest(id, LootTables.shopItemLevel());
             InventorySystem.addItem(item);
             UIRenderer.toast(`🎁 Baú: ${item.name} (${GameData.rarities[item.rarity].name})!`);
           }
@@ -6551,9 +6656,7 @@
 
         document.getElementById('skills-list').addEventListener('click', e => {
           const btn = e.target.closest('[data-upskill]');
-          if (!btn || btn.disabled || playerState.skillPoints <= 0) return;
-          playerState.skillPoints--;
-          playerState.skillLevels[btn.dataset.upskill] = (playerState.skillLevels[btn.dataset.upskill] || 1) + 1;
+          if (!btn || btn.disabled || !ProgressionSystem.upgradeSkill(btn.dataset.upskill)) return;
           SoundEngine.play('magic'); SaveManager.save('Habilidade'); UIRenderer.renderAll();
         });
 
