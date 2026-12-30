@@ -1178,19 +1178,22 @@
             },
             {
               id: 'm_guilds',
-              title: 'Guildas Reais, Bônus Coletivo & Ranking de Guildas',
+              title: 'Guildas de Ofício, Economia entre Jogadores & Ranking de Guildas',
               icon: '🛡️',
               status: 'planned',
-              effort: 'Alto (6h)',
+              effort: 'Alto (a estimar de novo)',
               retention: '🔥🔥🔥 Altíssimo',
               revenue: '💰💰 Alto',
               highRevenue: true,
-              summary: 'Criar/entrar em Guildas (até 30 jogadores), brasão, bônus passivo de XP/Ouro da Guilda e disputa semanal de pontuação.',
-              desc: 'Permite fundar Guildas (custo em Ouro ou Cristais), convidar membros, subir o Nível da Guilda contribuindo com abates/ouro e disputar o Top 10 de Guildas de Grimhold.',
+              summary: 'A aba Guilda, hoje só com contratos diários, vira guildas de verdade, cada uma com um ofício (mercante, mercenário, ferreiro, caçador). Até 30 jogadores, brasão, bônus passivo de XP/Ouro da Guilda e disputa semanal de pontuação.',
+              desc: 'Permite fundar Guildas (custo em Ouro ou Cristais), convidar membros, subir o Nível da Guilda contribuindo com abates/ouro e disputar o Top 10 de Guildas de Grimhold. Cada guilda segue um ofício: ferreiros fabricam armas e armaduras mais fortes, caçadores lendários trazem a matéria-prima, mercantes negociam e mercenários lutam. A ideia é que os jogadores precisem conversar e se envolver numa guilda para exercer um ofício.',
               why: 'Guildas são o mecanismo #1 de retenção de 90+ dias em RPGs de navegador.',
               checklist: [
                 { done: false, text: 'Tabelas public.guilds e public.guild_members com cargos (Líder, Oficial, Membro)' },
                 { done: false, text: 'Aba Guilda expandida com busca, criação, membros e bônus coletivos' },
+                { done: false, text: 'Definir os ofícios (mercante, mercenário, ferreiro, caçador) e o que só cada um pode fazer' },
+                { done: false, text: 'Fabricação de armas e armaduras mais fortes, exclusiva dos ferreiros' },
+                { done: false, text: 'Matérias-primas obtidas pelos caçadores e troca segura entre jogadores, validada no servidor' },
                 { done: false, text: 'Ranking de Guildas por Poder Somado e Pontos de Temporada' }
               ],
               tech: ['public.guilds', 'public.guild_members', 'Supabase RLS']
