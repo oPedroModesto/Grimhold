@@ -58,7 +58,9 @@ window.MUNDO = [
       { id: 'm_profile_inspect', marco: 'espelho', status: 'depois', titulo: 'Espie os campeões',
         texto: 'Toque em um herói do ranking para ver equipamentos, conjuntos, gemas e aura, e descobrir como ele chegou lá.' },
       { id: 'm_guilds', marco: 'salao', status: 'depois', titulo: 'Guildas de ofício',
-        texto: 'Mercantes, mercenários, ferreiros e caçadores. Cada guilda domina um ofício: uns caçam a matéria-prima, outros forjam as melhores armas e armaduras. Ninguém fará tudo sozinho.' }
+        texto: 'Mercantes, mercenários, ferreiros e caçadores. Cada guilda domina um ofício: uns caçam a matéria-prima, outros forjam as melhores armas e armaduras. Ninguém fará tudo sozinho.' },
+      { id: 'm_group_combat', marco: 'grupo', status: 'depois', titulo: 'Combate em grupo',
+        texto: 'Junte aliados para lutas que ninguém vence só. O Guerreiro segura os golpes, o Mago causa o maior estrago e o Ladino caça os tesouros. Cada classe faz falta.' }
     ]
   },
   {
@@ -78,7 +80,7 @@ window.MUNDO = [
     lore: 'Além das nuvens, a crônica não termina. Ela recomeça a cada temporada.',
     marcos: [
       { id: 'm_seasons_loop', marco: 'trofeu', status: 'depois', titulo: 'Novas temporadas',
-        texto: 'Passe novo, aura exclusiva e um Hall da Fama para eternizar os campeões de cada temporada.' },
+        texto: 'A cada três meses, passe novo, aura exclusiva e um Hall da Fama para eternizar os campeões de cada temporada.' },
       { id: 'm_ranking_temporada', marco: 'placares', status: 'depois', titulo: 'Dois rankings',
         texto: 'O ranking geral guarda a história de quem joga desde o começo. O da temporada mostra quanto cada um evoluiu nela, e dá chance a quem chegou agora.' },
       { id: 'm_paragon', marco: 'escadaria', status: 'depois', titulo: 'Níveis Paragon',

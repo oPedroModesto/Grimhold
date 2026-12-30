@@ -12,3 +12,4 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 - **`ROADMAP.html`**: o mundo para quem joga, com um cavaleiro que percorre os marcos. Textos e status ficam em `mundo/dados.js`.
 - **`ROADMAP-equipe.html`**: detalhes técnicos de cada marco. O status vem do mesmo `mundo/dados.js`. Em `ROADMAP.html?equipe`, cada estandarte tem um link para esses detalhes.
 - **`ferramentas/cavaleiro/`**: scripts que geram os quadros do cavaleiro (`mundo/arte/cavaleiro.webp`). O cavalo é modelado em 3D no Blender e o Guerreiro vem da arte da arena.
+- **`ferramentas/mundo/`**: scripts que geram o cenário pintado. `mundo.py` modela e renderiza cada peça no Blender (módulo `bpy`) e `acabar.py` dá o acabamento e monta os atlas em `mundo/arte/` e o índice `mundo/pecas.js`. As cores de cada terra são aplicadas no navegador, por `mundo/cena.js`.

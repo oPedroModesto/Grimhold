@@ -1197,6 +1197,26 @@
                 { done: false, text: 'Ranking de Guildas por Poder Somado e Pontos de Temporada' }
               ],
               tech: ['public.guilds', 'public.guild_members', 'Supabase RLS']
+            },
+            {
+              id: 'm_group_combat',
+              title: 'Combate em Grupo com Papéis de Classe',
+              icon: '⚔️',
+              status: 'planned',
+              effort: 'Alto (a estimar)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰 Médio',
+              highRevenue: false,
+              summary: 'Lutas para vários jogadores em que cada classe tem um papel: Guerreiro tanque, Mago dano explosivo e Ladino caçador de tesouros.',
+              desc: 'Permite formar um grupo e enfrentar inimigos feitos para mais de um jogador. O Guerreiro é mais lento para evoluir sozinho porque aguenta muito, e aqui essa resistência passa a proteger os aliados.',
+              why: 'Dá a cada classe um porquê de ser escolhida e um motivo para jogar com outras pessoas.',
+              checklist: [
+                { done: true, text: 'Papéis de cada classe definidos no combate individual' },
+                { done: false, text: 'Formação de grupo e convite entre jogadores' },
+                { done: false, text: 'Mecânica de tanque: o Guerreiro atrai e segura os golpes no lugar dos aliados' },
+                { done: false, text: 'Inimigos e recompensas próprios para grupo, validados no servidor' }
+              ],
+              tech: ['Supabase Realtime', 'Supabase RLS']
             }
           ]
         },
@@ -1272,20 +1292,20 @@
           phaseLabel: 'FASE 5 • EXPANSÃO CONTÍNUA',
           title: 'Picos da Eternidade — Temporadas & Escala',
           emblem: '🌌',
-          lore: 'O ciclo perpétuo de receita recorrente e novidades: novas classes, novas zonas endgame e temporadas a cada 60 dias.',
+          lore: 'O ciclo perpétuo de receita recorrente e novidades: novas classes, novas zonas endgame e temporadas a cada 3 meses.',
           state: 'upcoming',
           items: [
             {
               id: 'm_seasons_loop',
-              title: 'Temporada 2+ (Passe Bimestral & Troféus Permanentes)',
+              title: 'Temporada 2+ (Passe Trimestral & Troféus Permanentes)',
               icon: '🏆',
               status: 'planned',
               effort: 'Médio (por temporada)',
               retention: '🔥🔥🔥 Altíssimo',
               revenue: '💰💰💰 Recorrente',
               highRevenue: true,
-              summary: 'Novo Passe de Batalha a cada 60 dias com Aura temática exclusiva, Troféus do Top 100 e novas metas de temporada.',
-              desc: 'A cada 60 dias inicia-se uma nova Temporada com novo Passe Premium (R$ 19,90), recompensas cosméticas inéditas e Hall da Fama eternizando os campeões da temporada anterior.',
+              summary: 'Novo Passe de Batalha a cada 3 meses com Aura temática exclusiva, Troféus do Top 100 e novas metas de temporada.',
+              desc: 'A cada 3 meses inicia-se uma nova Temporada com novo Passe Premium (R$ 19,90), recompensas cosméticas inéditas e Hall da Fama eternizando os campeões da temporada anterior.',
               why: 'Cria receita recorrente previsível com os mesmos jogadores engajados sem precisar inflacionar preços.',
               checklist: [
                 { done: false, text: 'Tabela public.seasons com data de início/fim e premiação automática' },
