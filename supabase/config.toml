@@ -1,0 +1,5 @@
+# O Asaas não envia um JWT do Supabase, só o header asaas-access-token.
+# Com a verificação de JWT ligada, o Supabase responde 401 antes de o código rodar.
+# A autenticação é feita dentro da própria função, com o ASAAS_WEBHOOK_TOKEN.
+[functions.asaas-webhook]
+verify_jwt = false
