@@ -2639,7 +2639,7 @@
           try {
             const { data, error } = await this.client.rpc('get_global_leaderboard_v2', { p_limit: 50 });
             if (error) throw error;
-            this.leaderboardCache = (data || []).map(r => ({
+            this.leaderboardCache = (data || []).map(r => cleanRankEntry({
               id: r.id,
               userId: r.user_id,
               slotId: r.slot_id,
@@ -2739,18 +2739,18 @@
 
           if (summary && loggedIn) {
             summary.innerHTML = `
-              <div style="font-weight:700; font-size:0.98rem; color:var(--gold);">👤 ${displayName}</div>
-              <div style="font-size:0.82rem; color:var(--text-muted);">${this.user.email}</div>
+              <div style="font-weight:700; font-size:0.98rem; color:var(--gold);">👤 ${escapeHtml(displayName)}</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(this.user.email)}</div>
               <div style="font-size:0.76rem; color:#86efac; margin-top:4px;">☁️ Progresso sincronizado na nuvem${this.lastSyncAt ? ' • ' + this.lastSyncAt.toLocaleTimeString('pt-BR') : ''}</div>
-              ${this.lastError ? `<div style="font-size:0.76rem; color:#fca5a5;">⚠️ ${this.lastError}</div>` : ''}`;
+              ${this.lastError ? `<div style="font-size:0.76rem; color:#fca5a5;">⚠️ ${escapeHtml(this.lastError)}</div>` : ''}`;
           }
 
           if (settingsBox) {
             settingsBox.innerHTML = loggedIn
               ? `<div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                   <div>
-                    <div style="font-weight:700; color:#86efac;">☁️ Conta Conectada • ${displayName}</div>
-                    <div style="font-size:0.76rem; color:var(--text-muted);">${this.user.email} • ${this.lastSyncAt ? 'Sincronizado às ' + this.lastSyncAt.toLocaleTimeString('pt-BR') : 'Pronto'}${this.lastError ? ' • ⚠️ ' + this.lastError : ''}</div>
+                    <div style="font-weight:700; color:#86efac;">☁️ Conta Conectada • ${escapeHtml(displayName)}</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(this.user.email)} • ${this.lastSyncAt ? 'Sincronizado às ' + this.lastSyncAt.toLocaleTimeString('pt-BR') : 'Pronto'}${this.lastError ? ' • ⚠️ ' + escapeHtml(this.lastError) : ''}</div>
                   </div>
                   <div style="display:flex; gap:6px;">
                     <button class="btn-sm btn-gold" id="btn-settings-sync">🔄 Sincronizar</button>
@@ -3409,7 +3409,7 @@
               <div style="display:flex; align-items:center; gap:10px;">
                 <img src="${AssetManager.getHeroSrc(ch.classId)}" onerror="this.onerror=null;this.src='${fb}'" style="width:46px; height:46px; border-radius:8px; border:1px solid var(--border-gold); object-fit:cover;" />
                 <div>
-                  <div style="font-weight:700;">${ch.name} ${active ? '<span class="badge badge-gold">ATIVO</span>' : ''}</div>
+                  <div style="font-weight:700;">${escapeHtml(ch.name)} ${active ? '<span class="badge badge-gold">ATIVO</span>' : ''}</div>
                   <div style="font-size:0.75rem; color:var(--text-muted);">${cls.icon} ${cls.name} Nv.${ch.level} • ${diff.icon} ${diff.name} • 🗼 Torre ${ch.world?.maxTowerFloor || 0}</div>
                 </div>
               </div>
@@ -3422,6 +3422,25 @@
           document.getElementById('modal-chars').classList.add('open');
         }
       };
+
+      // Nomes, e-mails e cartões vêm de outras pessoas: passe por aqui antes de colocar em innerHTML.
+      function escapeHtml(s) { return String(s ?? '').replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';'); }
+      // Tira os caracteres de HTML de todos os textos de um save ou cartão importado.
+      function stripHtmlDeep(v) {
+        if (typeof v === 'string') return v.replace(/[<>"`]/g, '');
+        if (Array.isArray(v)) return v.map(stripHtmlDeep);
+        if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [stripHtmlDeep(k), stripHtmlDeep(x)]));
+        return v;
+      }
+      // Entrada de ranking com os tipos certos, venha ela do servidor ou de um cartão de amigo.
+      function cleanRankEntry(e) {
+        const int = (v, min) => Math.max(min, Math.floor(Number(v)) || 0);
+        const rar = v => (Object.hasOwn(GameData.rarities, v) ? v : 'common');
+        return { ...e, id: String(e.id), name: String(e.name || 'Herói').slice(0, 40), guild: String(e.guild || 'Grimhold').slice(0, 40),
+          classId: Object.hasOwn(GameData.classes, e.classId) ? e.classId : 'warrior',
+          lv: int(e.lv, 1), elo: int(e.elo, 0), power: int(e.power, 1), tower: int(e.tower, 0), rebirths: int(e.rebirths, 0),
+          rar: rar(e.rar), armRar: rar(e.armRar) };
+      }
 
       function getTodayKey() {
         const d = new Date();
@@ -3569,7 +3588,7 @@
         decodeB64(str) {
           const bin = atob(str.trim());
           const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-          return JSON.parse(new TextDecoder().decode(bytes));
+          return stripHtmlDeep(JSON.parse(new TextDecoder().decode(bytes)));
         },
 
         checkDailyReset() {
@@ -4384,7 +4403,7 @@
 
           const all = MonetizationSystem.rankMode === 'online'
             ? [...cloudPlayers, ...myAlts, me]
-            : [...GameData.rivals, ...playerState.ranking.friends, ...myAlts, ...cloudPlayers, me];
+            : [...GameData.rivals, ...playerState.ranking.friends.map(cleanRankEntry), ...myAlts, ...cloudPlayers, me];
           all.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
           return all;
         },
@@ -4448,7 +4467,7 @@
 
         importFriendCard(b64) {
           const card = SaveManager.decodeB64(b64);
-          if (!card || !card.name || !GameData.classes[card.classId] || typeof card.power !== 'number') {
+          if (!card || !card.name || typeof card.name !== 'string' || !Object.hasOwn(GameData.classes, card.classId) || typeof card.power !== 'number') {
             throw new Error('Cartão inválido');
           }
           card.isFriend = true;
@@ -5781,7 +5800,6 @@
           const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
           return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}min` : `${m}min`;
         },
-        esc(s) { return String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); },
 
         renderControls() {
           const left = this.attacksLeft();
@@ -5815,7 +5833,7 @@
           const ranking = s.top.length ? `
             <strong style="color:var(--gold); font-size:0.86rem;">🏅 ${open ? 'Maiores golpes do fim de semana' : 'Placar do último Titã'}</strong>
             <div class="titan-rank">${s.top.map((t, i) => `
-              <div class="titan-line ${t.me ? 'me' : ''}"><span>${i + 1}º ${(GameData.classes[t.class_id] || GameData.classes.warrior).icon} ${this.esc(t.name)} <span style="color:var(--text-muted);">Nv.${Number(t.level)}</span></span><strong>${n(t.points)}</strong></div>`).join('')}
+              <div class="titan-line ${t.me ? 'me' : ''}"><span>${i + 1}º ${(GameData.classes[t.class_id] || GameData.classes.warrior).icon} ${escapeHtml(t.name)} <span style="color:var(--text-muted);">Nv.${Number(t.level)}</span></span><strong>${n(t.points)}</strong></div>`).join('')}
             </div>` : '';
           box.innerHTML = `
             ${prize}
@@ -5993,7 +6011,7 @@
 
         renderLog() {
           const el = document.getElementById('combat-log');
-          el.innerHTML = CombatEngine.logs.map(l => `<div class="log-entry log-${l.type}">${l.msg}</div>`).join('');
+          el.innerHTML = CombatEngine.logs.map(l => `<div class="log-entry log-${l.type}">${escapeHtml(l.msg)}</div>`).join('');
           el.scrollTop = el.scrollHeight;
         },
 
@@ -6446,19 +6464,19 @@
             return `
               <div class="rank-row ${podiumCls} ${r.isMe ? 'is-me' : r.isFriend ? 'is-friend' : ''}">
                 <div class="rank-pos">${posLabel}</div>
-                <img class="rank-avatar" src="${avatar}" style="${auraObj ? `border-color:${auraObj.color}; box-shadow:0 0 12px ${auraObj.glow};` : ''}" onerror="this.onerror=null;this.src='${fallbackAv}';" alt="${r.name}" />
+                <img class="rank-avatar" src="${avatar}" style="${auraObj ? `border-color:${auraObj.color}; box-shadow:0 0 12px ${auraObj.glow};` : ''}" onerror="this.onerror=null;this.src='${fallbackAv}';" alt="${escapeHtml(r.name)}" />
                 <div>
                   <div style="font-weight:700; font-size:0.88rem; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                    <span>${r.name}</span>
+                    <span>${escapeHtml(r.name)}</span>
                     ${r.isFounder ? '<span class="badge badge-gold">★ FUNDADOR</span>' : ''}
                     ${r.isVip ? '<span class="badge badge-purple">👑 VIP</span>' : ''}
                     ${r.isMe ? '<span class="badge badge-gold">VOCÊ</span>' : r.isCloud ? '<span class="badge" style="border-color:#22c55e;color:#86efac;">🌐 ONLINE</span>' : r.isFriend ? '<span class="badge" style="border-color:#38bdf8;color:#7dd3fc;">AMIGO</span>' : ''}
                   </div>
-                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${GameData.classes[r.classId].name} Nv.${r.lv} • ${r.guild}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${GameData.classes[r.classId].name} Nv.${r.lv} • ${escapeHtml(r.guild)}</div>
                 </div>
                 <div class="rank-metric" style="font-weight:700; font-size:0.83rem; color:var(--gold); text-align:right;">${metric}</div>
                 <div>
-                  ${r.isMe ? `<span class="badge badge-gold">⚡ ${r.power.toLocaleString('pt-BR')}</span>` : `<button class="btn-sm btn-primary" data-duel="${r.id}">⚔️ Desafiar</button>`}
+                  ${r.isMe ? `<span class="badge badge-gold">⚡ ${r.power.toLocaleString('pt-BR')}</span>` : `<button class="btn-sm btn-primary" data-duel="${escapeHtml(r.id)}">⚔️ Desafiar</button>`}
                 </div>
               </div>`;
           }).join('');
@@ -7283,7 +7301,7 @@
           const reader = new FileReader();
           reader.onload = () => {
             try {
-              const parsed = SaveManager.migrate(JSON.parse(reader.result));
+              const parsed = SaveManager.migrate(stripHtmlDeep(JSON.parse(reader.result)));
               if (!parsed || !GameData.classes[parsed.classId]) throw new Error();
               playerState = parsed; CombatEngine.enemy = null;
               SaveManager.save('Import JSON'); UIRenderer.toast('✅ .JSON carregado!'); UIRenderer.renderAll();
