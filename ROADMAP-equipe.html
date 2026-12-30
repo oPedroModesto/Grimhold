@@ -989,8 +989,8 @@
               id: 'm_xp_por_zona',
               title: 'XP Relativo à Zona (Balanceamento de Nível)',
               icon: '📈',
-              status: 'current',
-              effort: 'A estimar',
+              status: 'done',
+              effort: 'Concluído',
               retention: '🔥🔥🔥 Altíssimo',
               revenue: '⭐ Indireto',
               highRevenue: false,
@@ -998,10 +998,10 @@
               desc: 'Em teste, um herói deixado farmando na segunda zona chegou ao nível máximo em cerca de uma hora e meia. O XP deve ser balanceado pela faixa de nível de cada zona (por exemplo, 10 a 20 na segunda e 20 em diante na terceira), para que ninguém chegue à zona seguinte muito acima do nível esperado.',
               why: 'Sem isso, uma zona inicial leva ao nível máximo e as zonas seguintes perdem o desafio.',
               checklist: [
-                { done: false, text: 'Definir a faixa de nível esperada de cada zona' },
-                { done: false, text: 'Reduzir o XP de heróis acima da faixa da zona' },
-                { done: false, text: 'Aplicar a mesma regra ao farm automático e ao progresso offline' },
-                { done: false, text: 'Simular quanto tempo cada zona leva e ajustar a curva de nível' }
+                { done: true, text: 'Definir a faixa de nível esperada de cada zona' },
+                { done: true, text: 'Reduzir o XP de heróis acima da faixa da zona' },
+                { done: true, text: 'Aplicar a mesma regra ao farm automático e ao progresso offline' },
+                { done: true, text: 'Simular quanto tempo cada zona leva e ajustar a curva de nível' }
               ],
               tech: ['index.html', 'GameData.zones', 'recLv', 'offlineXpRate']
             }
@@ -1293,6 +1293,45 @@
                 { done: false, text: 'Nova Aura Exclusiva e novo Conjunto (Set) temático por temporada' }
               ],
               tech: ['public.seasons', 'public.hall_of_fame', 'Battle Pass']
+            },
+            {
+              id: 'm_ranking_temporada',
+              title: 'Ranking Geral & Ranking por Temporada',
+              icon: '🥇',
+              status: 'planned',
+              effort: 'A estimar',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '⭐ Indireto',
+              highRevenue: false,
+              summary: 'Dois rankings lado a lado: o geral, desde o começo do jogo, e o da temporada, que mede só a evolução dentro dela.',
+              desc: 'O ranking geral reconhece quem joga desde o começo. O de temporada recomeça a cada ciclo e mostra quanto cada jogador evoluiu nele, dando chance real a quem chegou depois.',
+              why: 'Um ranking só, sem recomeço, desanima quem entra mais tarde.',
+              checklist: [
+                { done: false, text: 'Definir o que conta como evolução na temporada' },
+                { done: false, text: 'Guardar o ponto de partida de cada herói no início da temporada' },
+                { done: false, text: 'Aba de ranking com as visões Geral e Temporada' }
+              ],
+              tech: ['public.seasons', 'get_global_leaderboard_v2', 'UIRenderer.renderRanking']
+            },
+            {
+              id: 'm_paragon',
+              title: 'Níveis Paragon (Progressão Após o Nível Máximo)',
+              icon: '♾️',
+              status: 'planned',
+              effort: 'A estimar',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '⭐ Indireto',
+              highRevenue: false,
+              summary: 'Depois do nível máximo, o XP continua rendendo níveis Paragon sem fim, cada um com um bônus pequeno à escolha do jogador.',
+              desc: 'Ao chegar ao nível máximo, o XP passa a encher níveis Paragon. Cada nível dá um ponto para um bônus pequeno (referência: 0,5% a 1% em um atributo), com teto nos atributos sensíveis para não quebrar o balanceamento.',
+              why: 'Quem joga muito continua evoluindo sem ficar absurdamente mais forte.',
+              checklist: [
+                { done: false, text: 'Definir os atributos, o valor de cada ponto e os tetos' },
+                { done: false, text: 'Decidir como o Paragon convive com o Renascimento e as Constelações' },
+                { done: false, text: 'Curva de XP crescente por nível Paragon' },
+                { done: false, text: 'Salvar e validar os pontos no servidor' }
+              ],
+              tech: ['index.html', 'public.characters', 'ProgressionSystem']
             },
             {
               id: 'm_new_classes',

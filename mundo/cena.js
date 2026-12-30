@@ -23,7 +23,7 @@
   window.criarCena = (tela, regioes, marcos, largura) => {
     const c = tela.getContext('2d', { alpha: false });
     let W = 0, H = 0, Z = 1, chaoY = 0, ancora = 0, P = null, t = 0;
-    const cavaleiro = window.criarCavaleiro();
+    const cavaleiro = window.criarCavaleiro(() => api.aoCarregar && api.aoCarregar());
     const poeira = [];
 
     const brilho = (r, g, b) => {
@@ -205,6 +205,20 @@
         pedra(x - 88, y, 176, 24); pedra(x - 58, y - 24, 116, 24); luzir(x, y - 136, 190); c.fillStyle = '#c9953a'; pol(x - 34, y - 48, x + 34, y - 48, x + 10, y - 66, x + 8, y - 96, x - 8, y - 96, x - 10, y - 66);
         c.strokeStyle = '#c9953a'; c.lineWidth = 9; c.beginPath(); c.arc(x - 46, y - 164, 23, 0.5, TAU - 0.9); c.stroke(); c.beginPath(); c.arc(x + 46, y - 164, 23, Math.PI + 0.9, Math.PI - 0.5 + TAU); c.stroke();
         const g = c.createLinearGradient(x - 50, 0, x + 50, 0); g.addColorStop(0, '#a87428'); g.addColorStop(0.7, '#ffdc83'); g.addColorStop(1, '#fff4cf'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 50, y - 200); c.quadraticCurveTo(x - 46, y - 104, x, y - 92); c.quadraticCurveTo(x + 46, y - 104, x + 50, y - 200); c.closePath(); c.fill(); c.fillStyle = '#8b5e1e'; c.beginPath(); c.ellipse(x, y - 200, 50, 9, 0, 0, TAU); c.fill();
+      },
+      placares(x, y) { // geral em ouro, temporada em gelo
+        [[-62, 214, '#ffd36e', QUENTE], [62, 172, '#a9ecff', FRIO]].forEach(([d, h, k, g], i) => {
+          luzir(x + d, y - h * 0.6, 120, g, 0.6); c.fillStyle = escuro; c.fillRect(x + d - 50, y - h, 100, h); c.fillStyle = borda; c.fillRect(x + d + 46, y - h, 4, h); c.fillStyle = k; c.fillRect(x + d - 50, y - h, 100, 5);
+          const b = y - h - 6; pol(x + d - 20, b, x + d - 25, b - 26, x + d - 10, b - 14, x + d, b - 32, x + d + 10, b - 14, x + d + 25, b - 26, x + d + 20, b);
+          for (let n = 0; n < 5; n++) { c.globalAlpha = 1 - n * 0.16; c.fillStyle = k; c.beginPath(); c.arc(x + d - 32, y - h + 30 + n * 26, 6, 0, TAU); c.fill(); c.fillRect(x + d - 18, y - h + 25 + n * 26, 52 - n * (i ? 8 : 6), 10); } c.globalAlpha = 1;
+        });
+      },
+      escadaria(x, y) { // degraus que sobem até sumir no céu
+        for (let i = 11; i >= 0; i--) {
+          const a = x - 104 + i * 19, b = y - 14 - i * 29 - (i > 2 ? Math.sin(t * 1.2 + i) * 4 : 0), w = 74 - i * 3; c.globalAlpha = Math.max(0.12, 1 - i * 0.075);
+          c.fillStyle = base; pol(a, b, a + w, b, a + w - 10, b + 15, a + 10, b + 15); c.fillStyle = '#ffe7a3'; c.fillRect(a, b - 3, w, 4);
+        }
+        c.globalAlpha = 1; luzir(x + 122, y - 356, 90, QUENTE, 0.9); c.fillStyle = '#fff4cf'; const s = 13 + Math.sin(t * 2) * 2; pol(x + 122, y - 356 - s * 1.7, x + 122 + s * 0.4, y - 356 - s * 0.4, x + 122 + s * 1.3, y - 356, x + 122 + s * 0.4, y - 356 + s * 0.4, x + 122, y - 356 + s * 1.7, x + 122 - s * 0.4, y - 356 + s * 0.4, x + 122 - s * 1.3, y - 356, x + 122 - s * 0.4, y - 356 - s * 0.4);
       },
       estatuas(x, y) { [['guerreiro', -72, false], ['mago', 72, true]].forEach(([n, d, v], i) => { pedra(x + d - 50, y, 100, 36); figura(n, x + d, y - 32, 186, 0.72, v, i ? VERDE : QUENTE); }); },
       farol(x, y) { c.fillStyle = base; pol(x - 130, y, x - 64, y - 46, x + 58, y - 50, x + 126, y); for (let i = 0; i < 6; i++) { c.save(); c.translate(x, y - 52); c.rotate(-1.15 + i * 0.46); c.fillStyle = i % 2 ? '#4a2f24' : '#67432f'; c.fillRect(-7, -84, 14, 94); c.restore(); } chama(x - 24, y - 78, 90, 1); chama(x + 26, y - 78, 84, 4); chama(x, y - 84, 146, 2); }

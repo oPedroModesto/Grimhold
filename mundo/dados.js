@@ -21,14 +21,14 @@ window.MUNDO = [
     marcos: [
       { id: 'm_asaas_live', marco: 'bau', status: 'feito', titulo: 'PIX com crédito automático',
         texto: 'Pagou, recebeu. A compra cai na sua conta sozinha, mesmo que você feche o jogo antes.' },
+      { id: 'm_xp_por_zona', marco: 'degraus', status: 'feito', titulo: 'XP no ritmo de cada zona',
+        texto: 'Cada zona rende XP completo na faixa de nível dela. Passou da faixa? O ganho cai, mesmo com o jogo fechado, e o caminho é encarar a próxima zona.' },
       { id: 'm_seo_og_favicon', marco: 'brasao', status: 'agora', titulo: 'O brasão de Grimhold',
         texto: 'O jogo ganhou brasão na aba do navegador e um cartão próprio para quando você manda o link aos amigos. Faltam os últimos testes.' },
       { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
         texto: 'As chances de cada item já aparecem no jogo, calculadas com a sua sorte e a sua dificuldade. Estamos terminando os termos de uso e a privacidade.' },
       { id: 'm_auth_emails_telemetry', marco: 'corvos', status: 'agora', titulo: 'Correio dos corvos',
-        texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' },
-      { id: 'm_xp_por_zona', marco: 'degraus', status: 'agora', titulo: 'XP no ritmo de cada zona',
-        texto: 'Cada zona vai render XP para a faixa de nível dela. Uma zona inicial deixará de levar o herói ao topo sozinha, e a próxima voltará a ser um desafio.' }
+        texto: 'E-mails de conta em português, com a cara do jogo, e números de uso que mostram onde os jogadores travam, para melhorarmos esses pontos.' }
     ]
   },
   {
@@ -79,6 +79,10 @@ window.MUNDO = [
     marcos: [
       { id: 'm_seasons_loop', marco: 'trofeu', status: 'depois', titulo: 'Novas temporadas',
         texto: 'Passe novo, aura exclusiva e um Hall da Fama para eternizar os campeões de cada temporada.' },
+      { id: 'm_ranking_temporada', marco: 'placares', status: 'depois', titulo: 'Dois rankings',
+        texto: 'O ranking geral guarda a história de quem joga desde o começo. O da temporada mostra quanto cada um evoluiu nela, e dá chance a quem chegou agora.' },
+      { id: 'm_paragon', marco: 'escadaria', status: 'depois', titulo: 'Níveis Paragon',
+        texto: 'Chegou ao nível máximo? O XP continua valendo. Cada nível Paragon dá um pequeno bônus à sua escolha, e a escada não tem fim.' },
       { id: 'm_new_classes', marco: 'estatuas', status: 'depois', titulo: 'Paladino e Necromante',
         texto: 'Duas novas classes. Uma protege e cura com luz caída. A outra amaldiçoa, drena vida e invoca os mortos.' },
       { id: 'm_growth_engine', marco: 'farol', status: 'depois', titulo: 'A fogueira da comunidade',
