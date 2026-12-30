@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚔️ Grimhold — Mapa da Crônica (Roadmap Interativo)</title>
+  <style>
+    :root {
+      --bg-abyss: #05070d;
+      --bg-map: #0b0f1b;
+      --bg-card: #121829;
+      --bg-card-hi: #192138;
+      --border: #26314d;
+      --border-gold: #b89146;
+      --gold: #f0c254;
+      --gold-soft: #fde68a;
+      --ember: #fb923c;
+      --crimson: #f43f5e;
+      --arcane: #a855f7;
+      --emerald: #22c55e;
+      --sky: #38bdf8;
+      --text: #eef1f8;
+      --muted: #939eb9;
+      --shadow: 0 20px 55px rgba(0, 0, 0, 0.72);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(240, 194, 84, 0.11), transparent 46%),
+        radial-gradient(ellipse at 85% 18%, rgba(168, 85, 247, 0.13), transparent 48%),
+        radial-gradient(ellipse at 50% 100%, rgba(244, 63, 94, 0.10), transparent 52%),
+        var(--bg-abyss);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* TEXTURA CARTOGRÁFICA SUTIL DE FUNDO */
+    .cartography-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      background-image:
+        linear-gradient(rgba(184, 145, 70, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 145, 70, 0.10) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 50% 35%, #000 35%, transparent 92%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 80px;
+    }
+
+    /* CABEÇALHO DO MAPA */
+    .hero-header {
+      background:
+        linear-gradient(135deg, rgba(19, 25, 43, 0.94), rgba(10, 13, 23, 0.96)),
+        url('assets/sprites25d/bg_cathedral.jpg') center/cover no-repeat;
+      border: 1px solid rgba(240, 194, 84, 0.42);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 236, 179, 0.18);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      background: rgba(240, 194, 84, 0.12);
+      border: 1px solid rgba(240, 194, 84, 0.35);
+      border-radius: 999px;
+      padding: 4px 11px;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.85rem;
+      color: var(--gold);
+      text-shadow: 0 2px 18px rgba(240, 194, 84, 0.32);
+      line-height: 1.15;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 6px;
+      max-width: 580px;
+    }
+
+    .progress-panel {
+      background: rgba(7, 10, 18, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .prog-pct {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .prog-bar {
+      height: 10px;
+      background: #070911;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b5882b, #f0c254, #22c55e);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .stat-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-chip {
+      background: rgba(18, 24, 41, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+    .stat-chip strong { display: block; font-size: 1.02rem; }
+    .stat-chip span { font-size: 0.7rem; color: var(--muted); }
+
+    /* BARRA DE CONTROLES E FILTROS */
+    .controls-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      background: rgba(11, 15, 27, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(184, 145, 70, 0.35);
+      border-radius: 13px;
+      padding: 10px 14px;
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    button, .link-btn {
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #1b2338, #121827);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    button:hover, .link-btn:hover { border-color: var(--border-gold); transform: translateY(-1px); }
+    button.active, .btn-gold {
+      background: linear-gradient(180deg, #b88a2e, #714f0e);
+      border-color: var(--gold);
+      color: #fffaf0;
+      box-shadow: 0 4px 14px rgba(240, 194, 84, 0.24);
+    }
+    .btn-arcane {
+      background: linear-gradient(180deg, #6d28d9, #3b127a);
+      border-color: #a78bfa;
+    }
+
+    .search-box {
+      background: #070a12;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240, 194, 84, 0.14); }
+
+    /* PALCO DO MAPA DE AVENTURA */
+    .map-canvas-wrap {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 6%, rgba(34, 197, 94, 0.08), transparent 30%),
+        radial-gradient(circle at 80% 34%, rgba(240, 194, 84, 0.08), transparent 34%),
+        radial-gradient(circle at 20% 65%, rgba(168, 85, 247, 0.09), transparent 34%),
+        radial-gradient(circle at 55% 92%, rgba(244, 63, 94, 0.09), transparent 32%),
+        linear-gradient(180deg, #0b101e, #080b15 50%, #0b0d19);
+      border: 1px solid rgba(184, 145, 70, 0.42);
+      border-radius: 22px;
+      padding: 36px 26px 46px;
+      box-shadow: var(--shadow), inset 0 0 90px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+    }
+
+    /* BÚSSOLA DECORATIVA NO CANTO DO MAPA */
+    .compass-rose {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 78px;
+      height: 78px;
+      opacity: 0.32;
+      pointer-events: none;
+      animation: spinSlow 90s linear infinite;
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* TRILHA CENTRAL DO MAPA (LINHA DA JORNADA) */
+    .map-trail {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    /* CADA TERRITÓRIO / FASE DO MAPA */
+    .territory {
+      position: relative;
+      border-radius: 18px;
+      padding: 22px 22px 24px;
+      background: linear-gradient(180deg, rgba(16, 22, 38, 0.88), rgba(10, 14, 25, 0.92));
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .territory::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -44px;
+      width: 4px;
+      height: 44px;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(
+        180deg,
+        var(--trail-color, rgba(147, 158, 185, 0.4)) 0 8px,
+        transparent 8px 15px
+      );
+    }
+    .territory:last-child::after { display: none; }
+
+    .territory.state-done {
+      border-color: rgba(34, 197, 94, 0.48);
+      --trail-color: #22c55e;
+    }
+    .territory.state-current {
+      border-color: var(--gold);
+      box-shadow: 0 0 38px rgba(240, 194, 84, 0.17), 0 16px 40px rgba(0, 0, 0, 0.6);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(240, 194, 84, 0.14), transparent 55%),
+        linear-gradient(180deg, rgba(24, 27, 42, 0.94), rgba(12, 15, 25, 0.96));
+      --trail-color: #f0c254;
+    }
+    .territory.state-upcoming {
+      --trail-color: rgba(168, 85, 247, 0.55);
+    }
+
+    .territory-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(184, 145, 70, 0.22);
+    }
+
+    .territory-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .territory-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      background: radial-gradient(circle at 30% 25%, rgba(240, 194, 84, 0.24), #0c101d);
+      border: 1px solid var(--border-gold);
+      flex-shrink: 0;
+    }
+
+    .territory-title-row h2 {
+      font-size: 1.24rem;
+      color: var(--gold-soft);
+      line-height: 1.2;
+    }
+
+    .territory-lore {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .territory-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* MARCADOR DO HERÓI ("ONDE ESTAMOS NO MAPA") */
+    .hero-beacon-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(240, 194, 84, 0.17), rgba(168, 85, 247, 0.12), rgba(15, 20, 35, 0.85));
+      border: 1px solid rgba(240, 194, 84, 0.65);
+      box-shadow: 0 0 28px rgba(240, 194, 84, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-sprite-stage {
+      position: relative;
+      width: 88px;
+      height: 92px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .hero-ring {
+      position: absolute;
+      bottom: 4px;
+      width: 72px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, rgba(240, 194, 84, 0.42), transparent 72%);
+      animation: pulseRing 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .hero-sprite-stage img {
+      position: relative;
+      z-index: 2;
+      height: 88px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85));
+      animation: heroBreath 2.6s ease-in-out infinite;
+    }
+    @keyframes heroBreath {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.025); }
+    }
+
+    .hero-speech {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .hero-speech-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #1a1204;
+      background: linear-gradient(90deg, #f0c254, #fde68a);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .hero-speech h3 {
+      font-size: 1.05rem;
+      color: #fffaf0;
+      margin-bottom: 3px;
+    }
+
+    .hero-speech p {
+      font-size: 0.82rem;
+      color: #d6dcef;
+      line-height: 1.45;
+    }
+
+    .hero-switcher {
+      display: flex;
+      gap: 5px;
+      flex-direction: column;
+    }
+
+    /* GRADE DE CARDS (NÓS DO MAPA) */
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+
+    .node-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 29, 48, 0.96), rgba(14, 18, 32, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .node-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62), 0 0 20px rgba(240, 194, 84, 0.15);
+    }
+
+    .node-card.status-done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(180deg, rgba(16, 32, 28, 0.9), rgba(12, 18, 28, 0.96));
+    }
+
+    .node-card.status-current {
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(240, 194, 84, 0.18);
+      background:
+        radial-gradient(circle at top right, rgba(240, 194, 84, 0.14), transparent 60%),
+        linear-gradient(180deg, #1d2236, #121728);
+    }
+
+    .node-card.status-idea {
+      border-color: rgba(56, 189, 248, 0.55);
+      border-style: dashed;
+    }
+
+    .node-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .node-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(184, 145, 70, 0.45);
+      background: #090d17;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .node-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .badge-done { color: #86efac; border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.12); }
+    .badge-current { color: #fef08a; border-color: var(--gold); background: rgba(240, 194, 84, 0.16); }
+    .badge-planned { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); background: rgba(168, 85, 247, 0.12); }
+    .badge-effort { color: #cbd5e1; border-color: #334155; background: rgba(15, 23, 42, 0.8); }
+    .badge-money { color: #fde68a; border-color: rgba(240, 194, 84, 0.45); background: rgba(181, 136, 43, 0.14); }
+
+    .node-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .node-summary {
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .node-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.73rem;
+      color: #b4bdd6;
+    }
+
+    .node-cta {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    /* MODAL DETALHADO DA TAREFA */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 11, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #141a2e, #0c101d);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.88), 0 0 40px rgba(240, 194, 84, 0.14);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(184, 145, 70, 0.28);
+    }
+
+    .modal-title-wrap { display: flex; gap: 13px; align-items: center; }
+    .modal-title-wrap h2 { font-size: 1.32rem; color: var(--gold); line-height: 1.2; }
+
+    .modal-section {
+      background: rgba(8, 11, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .modal-section h4 {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-soft);
+      margin-bottom: 7px;
+    }
+
+    .modal-section p {
+      font-size: 0.86rem;
+      color: #dbe2f2;
+      line-height: 1.55;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .impact-box {
+      background: rgba(15, 20, 35, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .impact-box span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .impact-box strong { font-size: 0.92rem; color: #fff; margin-top: 2px; display: block; }
+
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+    .check-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 0.84rem;
+      color: #dce2f2;
+      line-height: 1.4;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tech-tag {
+      font-family: Consolas, monospace;
+      font-size: 0.74rem;
+      background: #0a0e1a;
+      border: 1px solid #303d5e;
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-header { grid-template-columns: 1fr; }
+      .impact-grid { grid-template-columns: 1fr; }
+      .hero-beacon-banner { flex-direction: column; text-align: center; }
+      .hero-switcher { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cartography-grid"></div>
+
+  <div class="shell">
+    <!-- CABEÇALHO -->
+    <header class="hero-header">
+      <div>
+        <div class="brand-kicker">🗺️ Mapa Oficial de Desenvolvimento • Grimhold</div>
+        <h1>Grimhold: Mapa da Crônica</h1>
+        <p class="hero-sub">
+          Acompanhe a jornada completa de evolução do RPG — da base 2.5D e monetização Asaas até Guildas, World Boss Global e Temporadas Recorrentes. <strong>Clique em qualquer marco do mapa</strong> para abrir o pergaminho detalhado da tarefa.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn-gold" id="btn-jump-here">📍 Ir Para Onde Estamos</button>
+          <a class="link-btn btn-arcane" href="index.html">⚔️ Abrir o Jogo (Grimhold)</a>
+        </div>
+      </div>
+
+      <div class="progress-panel">
+        <div class="prog-row">
+          <div>
+            <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">Progresso Total da Crônica</div>
+            <div style="font-size:0.86rem; color:#dbe2f2; margin-top:2px;" id="progress-caption">Carregando marcos...</div>
+          </div>
+          <div class="prog-pct" id="progress-pct">0%</div>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="progress-fill" style="width:0%;"></div></div>
+        <div class="stat-chips">
+          <div class="stat-chip"><strong id="stat-done" style="color:#86efac;">0</strong><span>Concluídos</span></div>
+          <div class="stat-chip"><strong id="stat-current" style="color:var(--gold);">0</strong><span>Fase Atual</span></div>
+          <div class="stat-chip"><strong id="stat-planned" style="color:#d8b4fe;">0</strong><span>Próximos</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS E BUSCA -->
+    <div class="controls-bar">
+      <div class="filter-group" id="filter-buttons">
+        <button class="active" data-filter="all">🗺️ Todo o Mapa</button>
+        <button data-filter="done">✅ Concluídos</button>
+        <button data-filter="current">🔥 Onde Estamos</button>
+        <button data-filter="planned">🧭 Próximos</button>
+        <button data-filter="revenue">💰 Alto Impacto Receita</button>
+      </div>
+      <input type="text" class="search-box" id="search-input" placeholder="🔍 Filtrar tarefa, fase ou sistema..." />
+    </div>
+
+    <!-- MAPA DE AVENTURA -->
+    <main class="map-canvas-wrap">
+      <!-- BÚSSOLA DECORATIVA -->
+      <svg class="compass-rose" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" stroke="#f0c254" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="50" cy="50" r="32" stroke="#f0c254" stroke-width="1"/>
+        <polygon points="50,4 58,42 50,50 42,42" fill="#f0c254"/>
+        <polygon points="50,96 58,58 50,50 42,58" fill="#939eb9"/>
+        <polygon points="4,50 42,42 50,50 42,58" fill="#939eb9"/>
+        <polygon points="96,50 58,42 50,50 58,58" fill="#f0c254"/>
+        <circle cx="50" cy="50" r="6" fill="#0b0f1b" stroke="#f0c254" stroke-width="2"/>
+      </svg>
+
+      <div class="map-trail" id="map-trail"></div>
+    </main>
+  </div>
+
+  <!-- MODAL DETALHADO DE CADA MARCO -->
+  <div class="modal-backdrop" id="task-modal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-top">
+        <div class="modal-title-wrap">
+          <div class="node-icon-box" id="m-icon" style="width:54px; height:54px; font-size:1.65rem;"></div>
+          <div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:5px;" id="m-badges"></div>
+            <h2 id="m-title">Título</h2>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;" id="m-territory"></div>
+          </div>
+        </div>
+        <button id="btn-close-modal" style="flex-shrink:0;">✕ Fechar</button>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-box"><span>⏱️ Esforço Estimado</span><strong id="m-effort">—</strong></div>
+        <div class="impact-box"><span>📈 Impacto em Retenção</span><strong id="m-retention">—</strong></div>
+        <div class="impact-box"><span>💰 Impacto em Receita</span><strong id="m-revenue">—</strong></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>📜 Visão Geral & Objetivo</h4>
+        <p id="m-desc"></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>✅ Entregáveis & Checklist Técnico</h4>
+        <ul class="check-list" id="m-checklist"></ul>
+      </div>
+
+      <div class="modal-section">
+        <h4>💡 Por que entra neste momento do Mapa?</h4>
+        <p id="m-why"></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>⚙️ Arquitetura & Arquivos Envolvidos</h4>
+        <div class="tech-tags" id="m-tech"></div>
+      </div>
+
+      <div class="modal-nav">
+        <button id="btn-prev-task">← Marco Anterior</button>
+        <span style="font-size:0.76rem; color:var(--muted);" id="m-counter">1 / 1</span>
+        <button id="btn-next-task" class="btn-gold">Próximo Marco →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         HERO SPRITES DISPONÍVEIS NO MARCADOR "VOCÊ ESTÁ AQUI"
+         ======================================================================= */
+      const HERO_AVATARS = [
+        { id: 'warrior', label: '🛡️ Guerreiro', src: 'assets/sprites25d/hero_warrior_idle.png', fallback: 'assets/hero_warrior.jpg' },
+        { id: 'mage',    label: '🔮 Mago',      src: 'assets/sprites25d/hero_mage_idle.png',    fallback: 'assets/hero_mage.jpg' },
+        { id: 'rogue',   label: '🗡️ Ladino',    src: 'assets/sprites25d/hero_rogue_idle.png',   fallback: 'assets/hero_rogue.jpg' }
+      ];
+      let activeHeroIdx = 0;
+
+      /* =======================================================================
+         FONTE ÚNICA DE VERDADE DO ROADMAP — CADA NOVA IDEIA ENTRA AQUI!
+         Status possíveis: 'done' | 'current' | 'planned'
+         ======================================================================= */
+      const ROADMAP_DATA = [
+        {
+          id: 't0_foundation',
+          phaseLabel: 'REINO 0 • CONQUISTADO',
+          title: 'Fundações de Grimhold (v1.0 Live)',
+          emblem: '🏰',
+          lore: 'A cidadela foi erguida em grimhold.modesto.pro: motor 2.5D, contas na nuvem, economia grindy e base Asaas prontos.',
+          state: 'done',
+          items: [
+            {
+              id: 'm_engine_25d',
+              title: 'Arena 2.5D 60 FPS, 28 Monstros & 15 Ícones HD',
+              iconImg: 'assets/items/dagger.jpg',
+              status: 'done',
+              effort: 'Concluído',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '🔥🔥 Alto',
+              highRevenue: false,
+              summary: 'Combate cinematográfico com poses de ataque/defesa, 28 sprites de monstros, 15 ícones exclusivos de itens e 4 Auras 2.5D.',
+              desc: 'Motor gráfico 100% em Canvas HTML5 a 60 FPS com parallax de câmera, hit-stop, partículas, sombras projetadas, poses de ataque/defesa para as 3 classes, 28 sprites dedicados de inimigos/chefes e 15 artes exclusivas estilo Diablo IV para cada subtipo de equipamento (Adaga, Machado, Cajado, Foice, Coroa, Capuz, Anel, etc.).',
+              why: 'Primeira impressão visual é o maior fator de retenção nos primeiros 60 segundos de um browser RPG.',
+              checklist: [
+                { done: true, text: 'Motor Canvas 2.5D com câmera dinâmica, hit-stop e Web Audio sintetizado' },
+                { done: true, text: '28 sprites de corpo inteiro em assets/sprites25d/monsters/' },
+                { done: true, text: '15 ícones HD individuais em assets/items/ (cada subtipo com identidade própria)' },
+                { done: true, text: '4 Auras 2.5D cosméticas renderizadas ao vivo na Arena' }
+              ],
+              tech: ['index.html', 'assets/items/*.jpg', 'assets/sprites25d/**']
+            },
+            {
+              id: 'm_supabase_cloud',
+              title: 'Login Obrigatório, Multi-Heróis & Ranking Online',
+              iconImg: 'assets/items/crown.jpg',
+              status: 'done',
+              effort: 'Concluído',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '🔥🔥 Alto',
+              highRevenue: false,
+              summary: 'Contas reais no Supabase Auth, salvamento automático no PostgreSQL com RLS e Ranking Global Online Puro com PvP.',
+              desc: 'Migração completa de localStorage para Supabase (Auth + PostgreSQL com Row Level Security), suportando até 6+ personagens por conta, recuperação de senha por e-mail, sincronização automática e aba Ranking Online com Top 3 Coroas, tags VIP/Fundador e duelos PvP assíncronos.',
+              why: 'Sem conta persistente e ranking real entre jogadores, não existe comunidade competitiva nem base segura para monetização.',
+              checklist: [
+                { done: true, text: 'Tabelas public.profiles e public.characters com políticas RLS' },
+                { done: true, text: 'Tela de Login Dark Fantasy obrigatória + Recuperação de Senha' },
+                { done: true, text: 'RPC get_global_leaderboard_v2 + filtro "Somente Online" com Top 3' },
+                { done: true, text: 'Trigger anti-cheat sanitizando level, elo e teto de poder no banco' }
+              ],
+              tech: ['Supabase Auth', 'PostgreSQL RLS', 'supabase/schema.sql', 'grimhold.modesto.pro']
+            },
+            {
+              id: 'm_monetization_core',
+              title: 'Loja VIP, Passe T1, Cupons & Edge Functions Asaas',
+              iconImg: 'assets/items/signet.jpg',
+              status: 'done',
+              effort: 'Concluído',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰💰 Crítico',
+              highRevenue: true,
+              summary: 'Catálogo em R$, carteira server-side anti-cheat, Passe de Temporada (20 níveis), Cupons e Edge Functions PIX/Cartão Asaas.',
+              desc: 'Estrutura comercial 100% serverless no Supabase: carteira de Cristais de Cinza somente leitura no cliente, catálogo oficial em BRL (Pacote Fundador R$ 9,90, VIP 30d R$ 14,90, Passe T1 R$ 19,90, Pacotes de Cristais com 2x na 1ª compra), cupons promocionais (GRIMHOLD2026 e CINZASVIP) e 2 Edge Functions (asaas-checkout + asaas-webhook) já implantadas.',
+              why: 'Garante que toda compra e benefício seja validado no servidor com zero custo fixo de backend.',
+              checklist: [
+                { done: true, text: 'Tabela public.account_entitlements bloqueada contra escrita pelo DevTools' },
+                { done: true, text: 'Edge Functions asaas-checkout e asaas-webhook ativas no Supabase' },
+                { done: true, text: 'Passe de Temporada 1 (20 níveis Grátis + Premium) e Sistema de Cupons' },
+                { done: true, text: 'Drop rates grindy rebalanceados (Mítico ~0,09% mob normal / ~2,8% Boss Z7 Inferno)' }
+              ],
+              tech: ['asaas-checkout', 'asaas-webhook', 'account_entitlements', 'RPCs transacionais']
+            }
+          ]
+        },
+        {
+          id: 't1_launch',
+          phaseLabel: 'FASE 1 • ONDE ESTAMOS AGORA',
+          title: 'Portão Comercial & Lançamento Oficial',
+          emblem: '🔥',
+          lore: 'O momento decisivo: ligar a chave do Asaas, polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
+          state: 'current',
+          heroNote: 'Estamos exatamente aqui! O jogo e as Edge Functions já estão no ar — falta virar a chave comercial do Asaas e fechar os polimentos de vitrine para divulgar.',
+          items: [
+            {
+              id: 'm_asaas_live',
+              title: 'Ativar Chaves Asaas & Teste PIX Ponta a Ponta',
+              icon: '⚡',
+              status: 'current',
+              effort: 'Baixo (15 min)',
+              retention: '⭐ Base',
+              revenue: '💰💰💰 Crítico',
+              highRevenue: true,
+              summary: 'Cadastrar ASAAS_API_KEY + ASAAS_WEBHOOK_TOKEN no Supabase, configurar o webhook no Asaas e validar o primeiro PIX real.',
+              desc: 'Último passo operacional para o dinheiro começar a cair na sua conta Asaas automaticamente. Inclui teste em Sandbox ($aact_hmlg_) ou PIX real de R$ 5,90 validando geração do QR Code, recebimento do webhook PAYMENT_RECEIVED e crédito instantâneo na tela do jogador.',
+              why: 'Sem ativar as chaves e testar um pagamento real, a loja não converte tráfego em receita.',
+              checklist: [
+                { done: false, text: 'Salvar ASAAS_API_KEY e ASAAS_WEBHOOK_TOKEN nos Secrets do Supabase' },
+                { done: false, text: 'Cadastrar webhook https://vnnldzmeoajwwslvsupw.supabase.co/functions/v1/asaas-webhook no Asaas' },
+                { done: false, text: 'Executar 1 teste completo de PIX (QR Code -> Pagamento -> Crédito automático)' },
+                { done: false, text: 'Verificar pedido marcado como PAID em public.payment_orders' }
+              ],
+              tech: ['Supabase Secrets', 'Asaas Dashboard', 'asaas-checkout', 'asaas-webhook']
+            },
+            {
+              id: 'm_seo_og_favicon',
+              title: 'Favicon, Open Graph & Cartão de Compartilhamento',
+              icon: '🖼️',
+              status: 'current',
+              effort: 'Baixo (30 min)',
+              retention: '🔥 Médio',
+              revenue: '💰💰 Alto',
+              highRevenue: true,
+              summary: 'Ícone épico na aba do navegador e preview cinematográfico ao mandar o link grimhold.modesto.pro no WhatsApp, Discord e TikTok.',
+              desc: 'Adiciona meta tags Open Graph, Twitter Card, favicon PNG/ICO gerado a partir do brasão de Grimhold e descrição otimizada para SEO. Quando alguém cola o link no Discord ou WhatsApp, aparece uma miniatura Dark Fantasy irresistível em vez de um link sem imagem.',
+              why: 'Multiplica em 2x a 3x a taxa de cliques (CTR) quando você começar a divulgar o link do jogo.',
+              checklist: [
+                { done: false, text: 'Criar favicon 64x64 / 192x192 e og-banner.jpg (1200x630)' },
+                { done: false, text: 'Adicionar tags og:title, og:description, og:image e twitter:card em index.html' },
+                { done: false, text: 'Validar preview real no WhatsApp e Discord' }
+              ],
+              tech: ['index.html <head>', 'assets/og-banner.jpg', 'favicon.png']
+            },
+            {
+              id: 'm_droprates_ui_legal',
+              title: 'Modal de Drop Rates In-Game & Termos de Uso',
+              icon: '📜',
+              status: 'current',
+              effort: 'Baixo (45 min)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰 Alto',
+              highRevenue: true,
+              summary: 'Botão "ℹ️ Chances" nos Baús/Zonas mostrando os drop rates exatos + rodapé discreto com Termos de Uso e Privacidade.',
+              desc: 'Jogadores gastam muito mais quando confiam nas probabilidades dos baús e sabem exatamente quanto o Amuleto da Fortuna e a dificuldade Inferno aumentam suas chances. Além disso, Termos de Uso e Política de Privacidade claros protegem você juridicamente em cobranças PIX/Cartão.',
+              why: 'Aumenta a transparência da Loja VIP e atende exigências de gateways de pagamento e plataformas de anúncio.',
+              checklist: [
+                { done: false, text: 'Botão "ℹ️ Ver Drop Rates" na aba Loja VIP e na aba Combate/Zonas' },
+                { done: false, text: 'Modal dinâmico calculando chances reais com a Sorte e Dificuldade atuais do jogador' },
+                { done: false, text: 'Modal de Termos de Uso, Política de Reembolso de Bens Digitais e Privacidade (LGPD)' }
+              ],
+              tech: ['index.html UI', 'InventorySystem.rollRarity']
+            },
+            {
+              id: 'm_auth_emails_telemetry',
+              title: 'E-mails Personalizados & Telemetria de Jogadores',
+              icon: '📊',
+              status: 'current',
+              effort: 'Baixo (45 min)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰 Médio',
+              highRevenue: false,
+              summary: 'Templates de e-mail em PT-BR no Supabase Auth e tabela leve de eventos para medir DAU, retenção e conversão.',
+              desc: 'Personaliza os e-mails de confirmação e recuperação de senha com a marca Grimhold em português e cria uma tabela enxuta de telemetria (login diário, abertura da loja, checkout iniciado) para você enxergar quantas pessoas jogam por dia e onde travam.',
+              why: 'Sem medir quantos abrem a loja e quantos concluem o PIX, você otimiza no escuro.',
+              checklist: [
+                { done: false, text: 'Traduzir templates de e-mail (Confirm Signup / Reset Password) no Supabase Dashboard' },
+                { done: false, text: 'Criar tabela public.analytics_events leve (login, shop_open, checkout_start)' },
+                { done: false, text: 'Consulta SQL pronta para ver DAU, cadastros/dia e funil de conversão' }
+              ],
+              tech: ['Supabase Auth Templates', 'public.analytics_events']
+            }
+          ]
+        },
+        {
+          id: 't2_content',
+          phaseLabel: 'FASE 2 • SEMANAS 2–3',
+          title: 'Terras de Conteúdo 2.5D & World Boss',
+          emblem: '🎨',
+          lore: 'Expandir a atmosfera visual de cada região, criar eventos globais cooperativos e adicionar novos desejos cosméticos.',
+          state: 'upcoming',
+          items: [
+            {
+              id: 'm_7_biomes_bg',
+              title: '7 Cenários 2.5D Exclusivos (1 por Zona)',
+              iconImg: 'assets/sprites25d/bg_cathedral.jpg',
+              status: 'planned',
+              effort: 'Médio (2h)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰 Médio',
+              highRevenue: false,
+              summary: 'Pinturas de fundo 2.5D únicas para cada uma das 7 Zonas (Floresta, Catacumbas, Pântano, Cidadela, Geada, Abismo e Trono).',
+              desc: 'Hoje todas as 7 Zonas compartilham o fundo da Catedral com variação de cor. Gerar 6 novos cenários cinematográficos dedicados faz o desbloqueio de cada nova Zona parecer um novo capítulo de jogo AAA, incentivando o jogador a continuar grindando para ver o próximo mapa.',
+              why: 'Desbloquear uma nova área visualmente inédita é uma das maiores recompensas emocionais de um RPG.',
+              checklist: [
+                { done: false, text: 'Gerar 6 cenários 16:9 dark-fantasy (Floresta, Catacumbas, Pântano, Vulcão, Neve, Abismo)' },
+                { done: false, text: 'Mapear cada zona no BattleRenderer com iluminação ambiente e partículas do bioma' },
+                { done: false, text: 'Pré-carregamento sob demanda para não pesar o carregamento inicial' }
+              ],
+              tech: ['assets/sprites25d/bg_*.jpg', 'BattleRenderer.drawBackdrop']
+            },
+            {
+              id: 'm_world_boss',
+              title: 'World Boss Global (Co-op Online de Fim de Semana)',
+              iconImg: 'assets/boss_solarius.jpg',
+              status: 'planned',
+              effort: 'Médio (4h)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰💰 Alto',
+              highRevenue: true,
+              summary: 'Chefe Mundial com barra de HP compartilhada entre TODOS os jogadores online, premiando por dano causado e participação.',
+              desc: 'Todo fim de semana surge um Titã Global (ex.: 50.000.000 HP) armazenado no Supabase. Cada jogador faz até 3 ataques diários (ou compra ingressos extras com Cristais) somando dano à barra global. Ao cair, todos recebem recompensas escaladas pelo ranking de dano!',
+              why: 'Cria senso de evento vivo, pico de acessos no fim de semana e motivo real para melhorar a build e o DPS.',
+              checklist: [
+                { done: false, text: 'Tabelas public.world_bosses e public.world_boss_hits no Supabase' },
+                { done: false, text: 'RPC atômica attack_world_boss com validação de dano e limite diário' },
+                { done: false, text: 'Barra de HP global ao vivo + Ranking de Dano + Entrega de recompensas' }
+              ],
+              tech: ['PostgreSQL RPC', 'index.html Arena 2.5D', 'Supabase Realtime']
+            },
+            {
+              id: 'm_pets_25d',
+              title: 'Companheiros / Pets Flutuantes na Arena 2.5D',
+              icon: '🐉',
+              status: 'planned',
+              effort: 'Médio (3h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰💰 Altíssimo',
+              highRevenue: true,
+              summary: 'Mascotes sombrios (Corvo das Cinzas, Lobo Espectral, Dragãozinho Abissal) voando ao lado do herói com bônus sutis.',
+              desc: 'Pets que acompanham o herói diretamente no Canvas 2.5D com animação própria de voo/flutuação, dando bônus leves de qualidade de vida (ex.: +8% Ouro, +5% Sorte, coleta automática de poções). 1 Pet gratuito por conquista + Pets épicos/míticos na Loja de Cristais e Passe.',
+              why: 'Pets cosméticos são historicamente o item #1 em receita recorrente em RPGs online sem causar Pay-to-Win tóxico.',
+              checklist: [
+                { done: false, text: 'Gerar sprites PNG transparentes de 4 a 6 Pets Dark Fantasy' },
+                { done: false, text: 'Renderização flutuante do Pet ao lado do herói no BattleRenderer' },
+                { done: false, text: 'Persistência segura de Pets em public.account_entitlements' }
+              ],
+              tech: ['assets/sprites25d/pets/', 'BattleRenderer', 'account_entitlements']
+            },
+            {
+              id: 'm_audio_music',
+              title: 'Trilha Sonora Dark Fantasy & Mixer de Áudio',
+              icon: '🎵',
+              status: 'planned',
+              effort: 'Baixo (2h)',
+              retention: '🔥🔥 Alto',
+              revenue: '⭐ Indireto',
+              highRevenue: false,
+              summary: 'Música ambiente orquestral/sombria para exploração e tema tenso de Boss Fight, com volumes separados.',
+              desc: 'Adiciona trilha ambiente Dark Fantasy leve (em loop suave) que muda automaticamente para tema épico durante Boss Fights e Fase 2, com sliders individuais de Música e Efeitos Sonoros salvos nas configurações.',
+              why: 'Eleva drasticamente a imersão e faz o jogo parecer um título completo de Steam/Mobile.',
+              checklist: [
+                { done: false, text: 'Faixas leves comprimidas (MP3/OGG) ou sintetizador ambiental Web Audio' },
+                { done: false, text: 'Crossfade automático entre Exploração e Boss Fight' },
+                { done: false, text: 'Controles de Volume (Música / SFX) no HUD e Configurações' }
+              ],
+              tech: ['SoundEngine', 'Web Audio API']
+            },
+            {
+              id: 'm_unique_boss_sprites',
+              title: 'Artes Originais Exclusivas para os 7 Chefes',
+              iconImg: 'assets/boss_vespera.jpg',
+              status: 'planned',
+              effort: 'Médio (2h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰 Médio',
+              highRevenue: false,
+              summary: 'Substituir as variantes cromáticas por pinturas 2.5D 100% únicas para Malakor, Vespera, Ignis, Cryos, Aethel e Solarius.',
+              desc: 'Como cada um dos 28 monstros já aponta para seu próprio arquivo individual em assets/sprites25d/monsters/<id>.png, podemos trocar cada Chefe 1-para-1 por uma pintura inédita de corpo inteiro recortada em PNG transparente — sem alterar uma única linha de lógica.',
+              why: 'Chefes visualmente inesquecíveis geram ótimos clipes para TikTok/Shorts e aumentam o orgulho de derrotá-los.',
+              checklist: [
+                { done: false, text: 'Gerar artes 2.5D exclusivas para Vespera (Aranha), Malakor (Lich), Ignis, Cryos, Aethel e Solarius' },
+                { done: false, text: 'Recorte PNG transparente anti-serrilhado mantendo o mesmo nome de arquivo' },
+                { done: false, text: 'Validar enquadramento e escala na Arena 2.5D' }
+              ],
+              tech: ['assets/sprites25d/monsters/boss_*.png']
+            }
+          ]
+        },
+        {
+          id: 't3_social',
+          phaseLabel: 'FASE 3 • MÊS 2',
+          title: 'Cidadela Social, Guildas & Crescimento Viral',
+          emblem: '⚔️',
+          lore: 'Jogadores ficam por causa do combate, mas permanecem por meses por causa de amigos, guildas e prestígio social.',
+          state: 'upcoming',
+          items: [
+            {
+              id: 'm_realtime_chat',
+              title: 'Chat Global & Anúncio ao Vivo de Drop Mítico',
+              icon: '💬',
+              status: 'planned',
+              effort: 'Médio (3h)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰 Alto',
+              highRevenue: true,
+              summary: 'Chat em tempo real via Supabase Realtime + banner dourado global toda vez que alguém dropar um Mítico ou vencer um Boss.',
+              desc: 'Adiciona um mini-chat retrátil conectado ao Supabase Realtime. Além de conversar, sempre que qualquer jogador dropar um item Mítico ou derrotar Solarius no Inferno, o sistema anuncia no chat global: "🌟 [Pedro] encontrou Foice Transcendente (MÍTICO)!" — gerando emoção coletiva e FOMO saudável.',
+              why: 'Faz o jogo parecer vivo mesmo com 10–30 jogadores simultâneos e dispara o desejo por drops raros e Auras.',
+              checklist: [
+                { done: false, text: 'Tabela public.chat_messages com rate-limit anti-spam e Realtime ativo' },
+                { done: false, text: 'Widget de Chat retrátil no canto inferior com badges ★ FUNDADOR e 👑 VIP' },
+                { done: false, text: 'Broadcast automático para drops Míticos, Renascimentos e Recordes de Torre' }
+              ],
+              tech: ['Supabase Realtime', 'public.chat_messages', 'RLS rate-limit']
+            },
+            {
+              id: 'm_referral_viral',
+              title: 'Sistema "Convide um Amigo" (?ref=CODIGO)',
+              icon: '🤝',
+              status: 'planned',
+              effort: 'Baixo (2h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰💰 Alto',
+              highRevenue: true,
+              summary: 'Link único de convite por jogador: quando o amigo alcança Nível 15, ambos ganham +40 Cristais no servidor.',
+              desc: 'Cada conta recebe um código de indicação único (ex.: grimhold.modesto.pro/?ref=PEDRO). Ao criar conta por esse link e atingir Nível 15 (evitando contas fakes), o servidor credita automaticamente +40 Cristais para quem convidou e +40 Cristais + 1 Baú para o convidado.',
+              why: 'Gera crescimento orgânico viral a custo zero de marketing.',
+              checklist: [
+                { done: false, text: 'Colunas referral_code e referred_by em public.profiles' },
+                { done: false, text: 'Detecção automática de ?ref= na tela de Cadastro' },
+                { done: false, text: 'RPC claim_referral_reward liberada apenas quando convidado chega ao Nível 15' }
+              ],
+              tech: ['public.profiles', 'PostgreSQL RPC', 'URL ?ref=']
+            },
+            {
+              id: 'm_profile_inspect',
+              title: 'Inspeção de Build no Ranking Global',
+              icon: '🔍',
+              status: 'planned',
+              effort: 'Baixo (2h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰 Alto',
+              highRevenue: false,
+              summary: 'Clicar em qualquer jogador do Top 50 para inspecionar seus 6 equipamentos, Sets, Gemas, Auras e Estatísticas.',
+              desc: 'Transforma o Ranking em vitrine real de builds e cosméticos: ao clicar no nome de um rival no Top 50, abre um modal mostrando o herói, Aura equipada, 6 itens com +upgrade e bônus de Set — valorizando ainda mais ter itens raros e Auras exclusivas.',
+              why: 'Exibe conquistas e cosméticos pagos para outros jogadores, aumentando muito o valor percebido da Loja.',
+              checklist: [
+                { done: false, text: 'RPC get_public_hero_build(character_id) expondo apenas equipamento e stats públicos' },
+                { done: false, text: 'Modal de inspeção de build acessível direto nas linhas do Ranking Online' }
+              ],
+              tech: ['PostgreSQL RPC', 'UIRenderer.renderRanking']
+            },
+            {
+              id: 'm_guilds',
+              title: 'Guildas Reais, Bônus Coletivo & Ranking de Guildas',
+              icon: '🛡️',
+              status: 'planned',
+              effort: 'Alto (6h)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰 Alto',
+              highRevenue: true,
+              summary: 'Criar/entrar em Guildas (até 30 jogadores), brasão, bônus passivo de XP/Ouro da Guilda e disputa semanal de pontuação.',
+              desc: 'Permite fundar Guildas (custo em Ouro ou Cristais), convidar membros, subir o Nível da Guilda contribuindo com abates/ouro e disputar o Top 10 de Guildas de Grimhold.',
+              why: 'Guildas são o mecanismo #1 de retenção de 90+ dias em RPGs de navegador.',
+              checklist: [
+                { done: false, text: 'Tabelas public.guilds e public.guild_members com cargos (Líder, Oficial, Membro)' },
+                { done: false, text: 'Aba Guilda expandida com busca, criação, membros e bônus coletivos' },
+                { done: false, text: 'Ranking de Guildas por Poder Somado e Pontos de Temporada' }
+              ],
+              tech: ['public.guilds', 'public.guild_members', 'Supabase RLS']
+            }
+          ]
+        },
+        {
+          id: 't4_hardening',
+          phaseLabel: 'FASE 4 • MÊS 2–3',
+          title: 'Fortaleza Blindada, PWA Mobile & Admin',
+          emblem: '🛡️',
+          lore: 'Preparar o jogo para escalar com segurança contra trapaças, virar app instalável no celular e dar controle total ao fundador.',
+          state: 'upcoming',
+          items: [
+            {
+              id: 'm_pwa_mobile',
+              title: 'PWA Instalável (App Android/iOS) + UX Mobile',
+              icon: '📱',
+              status: 'planned',
+              effort: 'Baixo (2h)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰💰 Alto',
+              highRevenue: true,
+              summary: 'Instalar Grimhold direto na tela inicial do celular em tela cheia como app nativo, sem pagar 30% de taxa para lojas.',
+              desc: 'Adiciona manifest.json, ícones adaptativos, Service Worker com cache inteligente das imagens 2.5D (carregamento instantâneo no 4G!) e ajustes finos de ergonomia mobile para jogar com uma mão.',
+              why: 'Mais de 65% dos jogadores de browser RPG no Brasil acessam pelo celular; ter o ícone na tela inicial dobra o retorno diário.',
+              checklist: [
+                { done: false, text: 'Criar manifest.json e ícones PWA (192x192 e 512x512)' },
+                { done: false, text: 'Service Worker com cache stale-while-revalidate para assets/' },
+                { done: false, text: 'Barra de navegação mobile fixa e botões de combate maiores em telas pequenas' }
+              ],
+              tech: ['manifest.json', 'sw.js', 'CSS Responsive']
+            },
+            {
+              id: 'm_admin_panel',
+              title: 'Painel Admin Privado (Receita, Cupons & Eventos)',
+              icon: '👑',
+              status: 'planned',
+              effort: 'Médio (4h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰💰 Alto',
+              highRevenue: true,
+              summary: 'Dashboard exclusivo para sua conta acompanhar vendas PIX Asaas, criar cupons em 1 clique e ativar eventos 2x XP/Drop.',
+              desc: 'Uma página admin.html protegida por role de administrador no Supabase Auth (app_metadata.role = "admin") permitindo acompanhar faturamento diário/mensal do Asaas, gerar cupons promocionais para campanhas (ex.: TIKTOK50), disparar eventos globais de fim de semana e moderar o Ranking.',
+              why: 'Permite operar o jogo como um negócio real em 5 minutos por dia, sem precisar escrever SQL manualmente.',
+              checklist: [
+                { done: false, text: 'Definir app_metadata.role = "admin" para sua conta' },
+                { done: false, text: 'Criar admin.html com gráficos de receita Asaas, usuários ativos e pedidos' },
+                { done: false, text: 'Formulário para criar/pausar cupons e ligar/desligar Eventos 2x XP/Drop' }
+              ],
+              tech: ['admin.html', 'public.global_events', 'Supabase app_metadata']
+            },
+            {
+              id: 'm_server_pvp',
+              title: 'Combate PvP & Ranking Validados no Servidor',
+              icon: '⚖️',
+              status: 'planned',
+              effort: 'Alto (5h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰 Médio',
+              highRevenue: false,
+              summary: 'Edge Function pvp-duel simulando batalhas ranqueadas no servidor para blindar o Top 100 contra edições no DevTools.',
+              desc: 'Quando o jogo ganhar tração competitiva, mover a resolução de duelos PvP e atualização de ELO para uma Supabase Edge Function impede que trapaceiros alterem ELO ou forjem vitórias pelo console do navegador.',
+              why: 'Protege a integridade das premiações de Temporada quando houver disputa real pelo Top 10.',
+              checklist: [
+                { done: false, text: 'Edge Function pvp-duel lendo builds reais do PostgreSQL e calculando resultado + log' },
+                { done: false, text: 'Impedir cliente de alterar coluna elo diretamente via UPDATE' },
+                { done: false, text: 'Histórico de defesas PvP (ver quem te atacou enquanto você estava offline!)' }
+              ],
+              tech: ['Supabase Edge Function', 'PostgreSQL RLS', 'pvp_history']
+            }
+          ]
+        },
+        {
+          id: 't5_seasons',
+          phaseLabel: 'FASE 5 • EXPANSÃO CONTÍNUA',
+          title: 'Picos da Eternidade — Temporadas & Escala',
+          emblem: '🌌',
+          lore: 'O ciclo perpétuo de receita recorrente e novidades: novas classes, novas zonas endgame e temporadas a cada 60 dias.',
+          state: 'upcoming',
+          items: [
+            {
+              id: 'm_seasons_loop',
+              title: 'Temporada 2+ (Passe Bimestral & Troféus Permanentes)',
+              icon: '🏆',
+              status: 'planned',
+              effort: 'Médio (por temporada)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰💰 Recorrente',
+              highRevenue: true,
+              summary: 'Novo Passe de Batalha a cada 60 dias com Aura temática exclusiva, Troféus do Top 100 e novas metas de temporada.',
+              desc: 'A cada 60 dias inicia-se uma nova Temporada com novo Passe Premium (R$ 19,90), recompensas cosméticas inéditas e Hall da Fama eternizando os campeões da temporada anterior.',
+              why: 'Cria receita recorrente previsível com os mesmos jogadores engajados sem precisar inflacionar preços.',
+              checklist: [
+                { done: false, text: 'Tabela public.seasons com data de início/fim e premiação automática' },
+                { done: false, text: 'Hall da Fama exibindo Top 3 de cada Temporada encerrada' },
+                { done: false, text: 'Nova Aura Exclusiva e novo Conjunto (Set) temático por temporada' }
+              ],
+              tech: ['public.seasons', 'public.hall_of_fame', 'Battle Pass']
+            },
+            {
+              id: 'm_new_classes',
+              title: 'Novas Classes Jogáveis (Paladino & Necromante)',
+              icon: '💀',
+              status: 'planned',
+              effort: 'Alto (5h)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰 Alto',
+              highRevenue: true,
+              summary: 'Duas novas classes com sprites 2.5D exclusivos (idle/ataque/defesa) e 4 habilidades próprias cada, valorizando os slots extras de herói.',
+              desc: 'Paladino da Luz Caída (foco em Defesa, Escudos e Cura Sagrada) e Necromante das Cinzas (maldições, dreno de vida e invocações). Como a conta permite múltiplos personagens, novas classes incentivam jogadores a criar novos heróis e comprar slots extras.',
+              why: 'Rejuvenesce toda a base de jogadores e cria sinergia direta com a venda de Slots Extras de Herói.',
+              checklist: [
+                { done: false, text: 'Gerar sprites 2.5D completos (idle, attack, defend) + retratos HD das novas classes' },
+                { done: false, text: 'Balancear 4 habilidades ativas e passiva de classe para cada uma' },
+                { done: false, text: 'Atualizar CHECK constraint de class_id em public.characters' }
+              ],
+              tech: ['GameData.classes', 'assets/sprites25d/', 'PostgreSQL migration']
+            },
+            {
+              id: 'm_growth_engine',
+              title: 'Motor de Divulgação (TikTok, Shorts & Discord)',
+              icon: '📣',
+              status: 'planned',
+              effort: 'Contínuo',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰💰 Crítico',
+              highRevenue: true,
+              summary: 'Clipes curtos de Boss Fight 2.5D + drop Mítico com cupons rastreáveis (TIKTOK50, SHORTS50) e comunidade no Discord.',
+              desc: 'Roteiro simples de aquisição orgânica: vídeos de 15–30s mostrando a Arena 2.5D, evolução do herói e drop de item Mítico no celular/PC, sempre com link grimhold.modesto.pro e cupom exclusivo por canal para medir qual rede traz mais jogadores e vendas.',
+              why: 'O melhor jogo do mundo sem distribuição não fatura — cupons por canal permitem saber exatamente onde investir energia.',
+              checklist: [
+                { done: false, text: 'Criar servidor oficial do Discord de Grimhold e adicionar link discreto no jogo' },
+                { done: false, text: 'Cadastrar cupons rastreáveis (TIKTOK50, REELS50, DISCORD50) em public.promo_codes' },
+                { done: false, text: 'Publicar 3 clipes curtos/semana de Boss Fights, Novidades do Roadmap e Drops' }
+              ],
+              tech: ['public.promo_codes', 'Discord', 'TikTok / Reels / Shorts']
+            }
+          ]
+        }
+      ];
+
+      /* =======================================================================
+         RENDERIZAÇÃO DO MAPA, FILTROS & MODAL INTERATIVO
+         ======================================================================= */
+      let currentFilter = 'all';
+      let currentSearch = '';
+      let flatVisibleItems = [];
+      let currentModalIdx = -1;
+
+      function getAllItems() {
+        const list = [];
+        ROADMAP_DATA.forEach(t => {
+          t.items.forEach(it => list.push({ ...it, territory: t }));
+        });
+        return list;
+      }
+
+      function updateTopStats() {
+        const all = getAllItems();
+        const done = all.filter(i => i.status === 'done').length;
+        const curr = all.filter(i => i.status === 'current').length;
+        const plan = all.filter(i => i.status === 'planned').length;
+        const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+
+        document.getElementById('stat-done').textContent = done;
+        document.getElementById('stat-current').textContent = curr;
+        document.getElementById('stat-planned').textContent = plan;
+        document.getElementById('progress-pct').textContent = `${pct}%`;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+        document.getElementById('progress-caption').textContent = `${done} de ${all.length} marcos conquistados • Próxima meta: Fase 1 (Ativação Comercial)`;
+      }
+
+      function matchesFilter(item, territory) {
+        if (currentFilter === 'done' && item.status !== 'done') return false;
+        if (currentFilter === 'current' && item.status !== 'current') return false;
+        if (currentFilter === 'planned' && item.status !== 'planned') return false;
+        if (currentFilter === 'revenue' && !item.highRevenue) return false;
+        if (currentSearch) {
+          const hay = `${item.title} ${item.summary} ${item.desc} ${territory.title} ${(item.tech || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(currentSearch)) return false;
+        }
+        return true;
+      }
+
+      function renderStatusBadge(status) {
+        if (status === 'done') return '<span class="badge badge-done">✅ Concluído</span>';
+        if (status === 'current') return '<span class="badge badge-current">🔥 Fase Atual</span>';
+        return '<span class="badge badge-planned">🧭 Planejado</span>';
+      }
+
+      function renderMap() {
+        const container = document.getElementById('map-trail');
+        flatVisibleItems = [];
+        const hero = HERO_AVATARS[activeHeroIdx];
+
+        const htmlParts = [];
+        ROADMAP_DATA.forEach(t => {
+          const visible = t.items.filter(it => matchesFilter(it, t));
+          if (visible.length === 0) return;
+
+          const doneInT = t.items.filter(i => i.status === 'done').length;
+          const isCurrentTerritory = t.state === 'current';
+
+          const heroBannerHtml = isCurrentTerritory ? `
+            <div class="hero-beacon-banner" id="where-we-are">
+              <div class="hero-sprite-stage">
+                <div class="hero-ring"></div>
+                <img src="${hero.src}" onerror="this.onerror=null;this.src='${hero.fallback}';" alt="${hero.label}" />
+              </div>
+              <div class="hero-speech">
+                <span class="hero-speech-tag">📍 VOCÊ ESTÁ AQUI NO MAPA</span>
+                <h3>${t.title}</h3>
+                <p>${t.heroNote || t.lore}</p>
+              </div>
+              <div class="hero-switcher">
+                ${HERO_AVATARS.map((h, idx) => `<button class="${idx === activeHeroIdx ? 'active' : ''}" data-pick-hero="${idx}" style="padding:5px 9px; font-size:0.72rem;">${h.label}</button>`).join('')}
+              </div>
+            </div>` : '';
+
+          const cardsHtml = visible.map(it => {
+            const globalIdx = flatVisibleItems.length;
+            flatVisibleItems.push({ ...it, territory: t });
+            const iconHtml = it.iconImg
+              ? `<img src="${it.iconImg}" alt="${it.title}" />`
+              : `<span>${it.icon || '⚔️'}</span>`;
+            const doneChecks = (it.checklist || []).filter(c => c.done).length;
+            const totalChecks = (it.checklist || []).length;
+            return `
+              <article class="node-card status-${it.status}" data-open-idx="${globalIdx}">
+                <div class="node-top">
+                  <div class="node-icon-box">${iconHtml}</div>
+                  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                    ${renderStatusBadge(it.status)}
+                    ${it.highRevenue ? '<span class="badge badge-money">💰 Receita</span>' : ''}
+                  </div>
+                </div>
+                <div class="node-title">${it.title}</div>
+                <div class="node-summary">${it.summary}</div>
+                <div class="node-footer">
+                  <span>📋 ${doneChecks}/${totalChecks} itens • ⏱️ ${it.effort}</span>
+                  <span class="node-cta">Ver detalhes →</span>
+                </div>
+              </article>`;
+          }).join('');
+
+          htmlParts.push(`
+            <section class="territory state-${t.state}" id="territory-${t.id}">
+              <div class="territory-head">
+                <div class="territory-title-row">
+                  <div class="territory-emblem">${t.emblem}</div>
+                  <div>
+                    <div style="font-size:0.68rem; letter-spacing:1.4px; text-transform:uppercase; color:var(--gold); font-weight:800;">${t.phaseLabel}</div>
+                    <h2>${t.title}</h2>
+                    <div class="territory-lore">${t.lore}</div>
+                  </div>
+                </div>
+                <div class="territory-meta">
+                  <span class="badge badge-effort">${doneInT}/${t.items.length} marcos concluídos</span>
+                </div>
+              </div>
+              ${heroBannerHtml}
+              <div class="nodes-grid">${cardsHtml}</div>
+            </section>
+          `);
+        });
+
+        container.innerHTML = htmlParts.length
+          ? htmlParts.join('')
+          : `<div class="empty-state">🧭 Nenhum marco encontrado para este filtro. Tente limpar a busca ou selecionar "Todo o Mapa".</div>`;
+      }
+
+      function openModal(idx) {
+        if (idx < 0 || idx >= flatVisibleItems.length) return;
+        currentModalIdx = idx;
+        const item = flatVisibleItems[idx];
+
+        document.getElementById('m-icon').innerHTML = item.iconImg
+          ? `<img src="${item.iconImg}" alt="${item.title}" />`
+          : `<span>${item.icon || '⚔️'}</span>`;
+        document.getElementById('m-badges').innerHTML =
+          `${renderStatusBadge(item.status)} ${item.highRevenue ? '<span class="badge badge-money">💰 Alto Impacto em Receita</span>' : ''}`;
+        document.getElementById('m-title').textContent = item.title;
+        document.getElementById('m-territory').textContent = `${item.territory.emblem} ${item.territory.phaseLabel} — ${item.territory.title}`;
+        document.getElementById('m-effort').textContent = item.effort;
+        document.getElementById('m-retention').textContent = item.retention;
+        document.getElementById('m-revenue').textContent = item.revenue;
+        document.getElementById('m-desc').textContent = item.desc;
+        document.getElementById('m-why').textContent = item.why;
+
+        document.getElementById('m-checklist').innerHTML = (item.checklist || []).map(c => `
+          <li>
+            <span style="flex-shrink:0;">${c.done ? '✅' : '⬜'}</span>
+            <span style="${c.done ? 'color:#86efac;' : ''}">${c.text}</span>
+          </li>`).join('');
+
+        document.getElementById('m-tech').innerHTML = (item.tech || []).map(t => `<span class="tech-tag">${t}</span>`).join('');
+        document.getElementById('m-counter').textContent = `Marco ${idx + 1} de ${flatVisibleItems.length}`;
+        document.getElementById('btn-prev-task').disabled = idx === 0;
+        document.getElementById('btn-next-task').disabled = idx === flatVisibleItems.length - 1;
+
+        document.getElementById('task-modal').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('task-modal').classList.remove('open');
+      }
+
+      // EVENTOS
+      document.getElementById('filter-buttons').addEventListener('click', e => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('#filter-buttons button').forEach(b => b.classList.toggle('active', b === btn));
+        renderMap();
+      });
+
+      document.getElementById('search-input').addEventListener('input', e => {
+        currentSearch = e.target.value.trim().toLowerCase();
+        renderMap();
+      });
+
+      document.getElementById('map-trail').addEventListener('click', e => {
+        const heroBtn = e.target.closest('[data-pick-hero]');
+        if (heroBtn) {
+          activeHeroIdx = Number(heroBtn.dataset.pickHero);
+          renderMap();
+          return;
+        }
+        const card = e.target.closest('[data-open-idx]');
+        if (card) openModal(Number(card.dataset.openIdx));
+      });
+
+      document.getElementById('btn-jump-here').addEventListener('click', () => {
+        if (currentFilter !== 'all' && currentFilter !== 'current') {
+          currentFilter = 'all';
+          currentSearch = '';
+          document.getElementById('search-input').value = '';
+          document.querySelectorAll('#filter-buttons button').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+          renderMap();
+        }
+        const el = document.getElementById('where-we-are');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('task-modal').addEventListener('click', e => {
+        if (e.target.id === 'task-modal') closeModal();
+      });
+      document.getElementById('btn-prev-task').addEventListener('click', () => openModal(currentModalIdx - 1));
+      document.getElementById('btn-next-task').addEventListener('click', () => openModal(currentModalIdx + 1));
+      window.addEventListener('keydown', e => {
+        if (!document.getElementById('task-modal').classList.contains('open')) return;
+        if (e.key === 'Escape') closeModal();
+        else if (e.key === 'ArrowLeft' && currentModalIdx > 0) openModal(currentModalIdx - 1);
+        else if (e.key === 'ArrowRight' && currentModalIdx < flatVisibleItems.length - 1) openModal(currentModalIdx + 1);
+      });
+
+      updateTopStats();
+      renderMap();
+    })();
+  </script>
+</body>
+</html>
