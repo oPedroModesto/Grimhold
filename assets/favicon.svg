@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a0"/><stop offset=".5" stop-color="#e0ab3c"/><stop offset="1" stop-color="#8a5c14"/></linearGradient>
+    <radialGradient id="f" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#a32626"/><stop offset=".6" stop-color="#4d0f14"/><stop offset="1" stop-color="#14070c"/></radialGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#f4f6fb"/><stop offset=".5" stop-color="#a9b3c8"/></linearGradient>
+    <g id="s">
+      <path d="M32 5l4 6v29h-8V11z" fill="url(#b)" stroke="#0a0a10" stroke-width="1.6"/>
+      <path d="M22 39h20v5H22z" fill="url(#g)" stroke="#0a0a10" stroke-width="1.4"/>
+      <path d="M30 44h4v9h-4z" fill="#6b3a1c" stroke="#0a0a10" stroke-width="1.2"/>
+      <circle cx="32" cy="55" r="3.4" fill="url(#g)" stroke="#0a0a10" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <path d="M32 2l27 7v22c0 15-11 25-27 31C16 56 5 46 5 31V9z" fill="url(#g)"/>
+  <path d="M32 6.500l22.700 5.800V31c0 12.600-9 21.200-22.700 26.600C18.300 52.200 9.300 43.600 9.300 31V12.300z" fill="url(#f)" stroke="#0a0a10" stroke-width="1"/>
+  <g transform="translate(0 -1)"><use href="#s" transform="rotate(42 32 32) translate(3.200 3.200) scale(.9)"/><use href="#s" transform="rotate(-42 32 32) translate(3.200 3.200) scale(.9)"/></g>
+</svg>
