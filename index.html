@@ -2307,6 +2307,18 @@
           return stage;
         },
 
+        // Pet: também só baixa quando algum herói na tela tem um
+        pets: {},
+        getPetSprite(id) {
+          if (!(id in this.pets)) {
+            this.pets[id] = null;
+            const img = new Image();
+            img.onload = () => { this.pets[id] = img; this.shadows25d['pet_' + id] = this.buildShadow(img); };
+            img.src = `assets/pets/${id}.webp`;
+          }
+          return this.pets[id];
+        },
+
         // look: 'm' (menino) ou 'f' (menina). Enquanto a arte da menina não carrega, usa a do menino.
         getHeroSprite25D(classId, state = 'idle', look = 'm') {
           const base = `hero_${classId}`;
@@ -5550,6 +5562,18 @@
       /* =======================================================================
          9. BATTLE RENDERER — MOTOR 2.5D CINEMATOGRÁFICO (CORPO INTEIRO & POSES)
          ======================================================================= */
+      // height: tamanho perto do herói (245). tail: quanto a cauda balança. legs: onde começam as pernas (0 topo, 1 chão).
+      // spark: de onde saem as fagulhas (x, y de 0 a 1 na arte), a cor e se sobem ou caem.
+      const PETS = {
+        fox_ember:     { name: 'Raposinha de Brasa',  color: '#fb923c', height: 104, tail: 1,    legs: 0.66, gait: 'trot', spark: { x: 0.14, y: 0.45, color: '#fbbf24', rise: true, every: 0.12 } },
+        fox_frost:     { name: 'Raposinha de Gelo',   color: '#93c5fd', height: 100, tail: 0.35, legs: 0.78, gait: 'hop',  spark: { x: 0.5, y: 0.1, color: '#dbeafe', rise: false, every: 0.24 } },
+        fox_shadow:    { name: 'Raposinha de Sombra', color: '#a855f7', height: 104, tail: 0.5,  legs: 0.68, gait: 'trot', spark: { x: 0.12, y: 0.92, color: '#a855f7', rise: true, every: 0.13 } },
+        ash_raven:     { name: 'Corvo das Cinzas',    color: '#f97316', height: 78,  tail: 0.3,  legs: 0.8,  gait: 'hop',  spark: { x: 0.5, y: 0.25, color: '#f97316', rise: true, every: 0.18 } },
+        spectral_wolf: { name: 'Lobo Espectral',      color: '#67e8f9', height: 124, tail: 0.5,  legs: 0.62, gait: 'trot', ghost: true, spark: { x: 0.45, y: 0.9, color: '#67e8f9', rise: true, every: 0.14 } },
+        abyss_dragon:  { name: 'Dragãozinho Abissal', color: '#2dd4bf', height: 108, tail: 0.6,  legs: 0.76, gait: 'trot', spark: { x: 0.6, y: 0.5, color: '#2dd4bf', rise: true, every: 0.2 } },
+        venom_dragon:  { name: 'Dragãozinho Venenoso', color: '#a3e635', height: 108, tail: 0.6, legs: 0.76, gait: 'trot', spark: { x: 0.95, y: 0.42, color: '#a3e635', rise: false, every: 0.2 } }
+      };
+
       const BattleRenderer = {
         canvas: null, ctx: null, w: 960, h: 460, time: 0, lastTs: 0, hitStop: 0,
         dynamicCam: true, mouseX: 0, mouseY: 0,
@@ -5558,6 +5582,7 @@
         tintBuf: null, tintCtx: null,
         heroAnim: { x: 0, y: 0, lean: 0, flash: 0, flashColor: '#fff', state: 'idle', timer: 0, dur: 0.4, afterimages: [] },
         enemyAnim: { x: 0, y: 0, lean: 0, flash: 0, flashColor: '#fff', state: 'idle', timer: 0, dur: 0.4 },
+        petAnim: { x: 0, step: 0, moving: 0, jump: 0, strike: 0, stroll: 3, goal: 0, spark: 0 },
         particles: [], ambient: [], mist: [], slashes: [], projectiles: [], lightnings: [], floats: [],
         top: 0, titanRise: 0, titanBanner: 0, // top negativo: a arena do Titã é mais alta, e o chão fica no mesmo lugar
 
@@ -5630,6 +5655,7 @@
           }
           this.heroAnim.state = 'attack';
           this.heroAnim.timer = 0.44; this.heroAnim.dur = 0.44;
+          this.petAnim.strike = 0.6;
 
           if (vfx === 'slash' || vfx === 'crimson' || vfx === 'poison') {
             const color = vfx === 'crimson' ? '#ef4444' : vfx === 'poison' ? '#84cc16' : (isCrit ? '#fbbf24' : '#f1f5f9');
@@ -5752,6 +5778,8 @@
             if (this.heroAnim.timer === 0) { this.heroAnim.state = 'idle'; this.heroAnim.x = 0; this.heroAnim.y = 0; this.heroAnim.lean = 0; this.heroAnim.afterimages = []; }
           }
 
+          this.updatePet(dt);
+
           if (this.enemyAnim.flash > 0) this.enemyAnim.flash = Math.max(0, this.enemyAnim.flash - dt);
           if (this.enemyAnim.timer > 0) {
             this.enemyAnim.timer = Math.max(0, this.enemyAnim.timer - dt);
@@ -5806,6 +5834,101 @@
             if (a.x > this.w + 10) a.x = -10;
           });
           this.mist.forEach(m => { m.x -= m.speed * dt; if (m.x + m.w < -60) m.x = this.w + 60; });
+        },
+
+        petId() { const id = MonetizationSystem.entitlements.equipped_pet; return PETS[id] ? id : null; },
+
+        // Parado, o pet respira e às vezes dá uns passos; no golpe do herói, corre junto e volta
+        updatePet(dt) {
+          const id = this.petId(), p = this.petAnim;
+          if (!id) return;
+          const pet = PETS[id];
+          if (p.strike > 0) {
+            p.strike = Math.max(0, p.strike - dt);
+            p.goal = p.strike > 0.28 ? 250 : 0;
+            if (p.strike === 0) p.stroll = 3;
+          } else if ((p.stroll -= dt) <= 0) {
+            p.goal = p.goal ? 0 : 26 + Math.random() * 16;
+            p.stroll = p.goal ? 1.6 : 4 + Math.random() * 4;
+          }
+          const gap = p.goal - p.x;
+          const speed = p.strike > 0 || Math.abs(p.x) > 60 ? 900 : 34;
+          const dx = Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
+          p.x += dx;
+          p.moving += ((Math.abs(dx) > 0.01 ? 1 : 0) - p.moving) * Math.min(1, dt * 10);
+          p.step += dt * (speed > 100 ? 26 : 9) * (Math.abs(dx) > 0.01 ? 1 : 0);
+          p.jump = speed > 100 ? Math.sin(Math.min(1, Math.max(0, p.x) / 250) * Math.PI) * 34 : pet.gait === 'hop' ? Math.abs(Math.sin(p.step)) * 7 * p.moving : 0;
+
+          p.spark -= dt;
+          if (p.spark <= 0 && AssetManager.getPetSprite(id)) {
+            const s = pet.spark, img = AssetManager.getPetSprite(id), k = this.top < 0 ? 0.755 : 1;
+            const h = pet.height * k, w = h * img.width / img.height;
+            p.spark = s.every;
+            this.particles.push({
+              x: this.petX() + p.x + (s.x - 0.5) * w + (Math.random() - 0.5) * w * 0.22, y: 416 - p.jump - h * (1 - s.y) + (Math.random() - 0.5) * h * 0.16,
+              vx: (Math.random() - 0.5) * 14, vy: s.rise ? -70 - Math.random() * 30 : -8, r: 0.9 + Math.random() * 1.5, color: s.color, life: 0.6, maxLife: 0.8
+            });
+          }
+        },
+
+        petX() { return this.top < 0 ? 165 : 108; },
+
+        // O corpo é desenhado em uma grade, e cada ponto dela se move: pernas no passo, cauda balançando, peito respirando
+        drawPet(ctx, id, pxMid, groundY, scale) {
+          const img = AssetManager.getPetSprite(id);
+          if (!img) return;
+          const pet = PETS[id], p = this.petAnim, t = this.time;
+          const h = pet.height * scale, w = h * img.width / img.height;
+          const x = this.petX() + p.x + pxMid, y = groundY + 14;
+          const sh = AssetManager.shadows25d['pet_' + id];
+          ctx.save();
+          ctx.translate(x, y);
+          const glow = ctx.createRadialGradient(0, -h * 0.45, 4, 0, -h * 0.45, h * 0.75);
+          glow.addColorStop(0, pet.color + '3a'); glow.addColorStop(1, pet.color + '00');
+          ctx.fillStyle = glow; ctx.fillRect(-h * 0.75, -h * 1.2, h * 1.5, h * 1.5);
+          ctx.fillStyle = 'rgba(0,0,0,0.5)';
+          ctx.beginPath(); ctx.ellipse(0, 0, w * 0.36, h * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+          if (sh) {
+            ctx.save();
+            ctx.transform(1, 0, -0.4, 0.2, 0, 0);
+            ctx.globalAlpha = 0.4; ctx.drawImage(sh, -w / 2, -h, w, h);
+            ctx.restore();
+          }
+          ctx.translate(0, -p.jump);
+          // O fantasma é montado à parte e só então fica transparente, senão a grade aparece
+          let g = ctx;
+          if (pet.ghost) {
+            if (!this.petBuf) this.petBuf = document.createElement('canvas');
+            this.petBuf.width = Math.ceil(w * 1.6 * 2); this.petBuf.height = Math.ceil(h * 1.3 * 2);
+            g = this.petBuf.getContext('2d');
+            g.save(); g.scale(2, 2); g.translate(w * 0.8, h * 1.15);
+          }
+          const cols = 12, rows = 16, breath = Math.sin(t * 2.6);
+          const legPhase = pet.gait === 'trot' ? p.step : 0;
+          const at = (u, v) => {
+            const leg = Math.max(0, (v - pet.legs) / (1 - pet.legs));
+            const tail = Math.pow(Math.max(0, 1 - u / 0.42), 1.4) * pet.tail * Math.min(1, v * 6);
+            const up = 1 - v;
+            return [
+              (u - 0.5) * w + Math.sin(legPhase + (u > 0.55 ? Math.PI : 0) + u * 2) * leg * h * 0.05 * p.moving
+                + Math.sin(t * 1.7) * up * up * h * 0.012 + Math.sin(t * 2.3 + v * 2.2) * tail * h * 0.035,
+              -up * h - breath * Math.min(1, up / 0.4) * h * 0.012 + Math.cos(t * 2.3 + u * 3) * tail * h * 0.02 * (1 - leg)
+            ];
+          };
+          const sw = img.width / cols, sH = img.height / rows;
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const [x0, y0] = at(c / cols, r / rows), [x1] = at((c + 1) / cols, r / rows), [, y1] = at(c / cols, (r + 1) / rows);
+            g.drawImage(img, c * sw, r * sH, sw, sH, x0, y0, x1 - x0 + 0.35, y1 - y0 + 0.35);
+          }
+          if (pet.ghost) {
+            const fade = g.createLinearGradient(0, -h, 0, 0);
+            fade.addColorStop(0, 'rgba(0,0,0,0.92)'); fade.addColorStop(0.55, 'rgba(0,0,0,0.85)'); fade.addColorStop(1, 'rgba(0,0,0,0.15)');
+            g.globalCompositeOperation = 'destination-in';
+            g.fillStyle = fade; g.fillRect(-w, -h * 1.2, w * 2, h * 1.4);
+            g.restore();
+            ctx.drawImage(this.petBuf, -w * 0.8, -h * 1.15, w * 1.6, h * 1.3);
+          }
+          ctx.restore();
         },
 
         drawSprite25D(ctx, spriteKey, img, baseX, groundY, targetH, anim, isHero, filterStr = 'none', mirror = false, showShield = false, isBoss = false, bossImminent = false) {
@@ -5960,6 +6083,8 @@
             if (hSp.img) {
               this.drawSprite25D(ctx, hSp.key, hSp.img, 270 + pxMid, groundY, heroH, this.heroAnim, true, 'none', false, defending, false, false);
             }
+            const pet = this.petId();
+            if (pet) this.drawPet(ctx, pet, pxMid, groundY, heroH / 245);
             this.drawUnitBar(ctx, 270 + this.heroAnim.x + pxMid, groundY - heroH - 30, playerState.name, playerState.currentHp, ProgressionSystem.computeStats().maxHp, '#22c55e', false);
           };
 

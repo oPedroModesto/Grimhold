@@ -59,6 +59,12 @@ Cada Titã tem arena e corpo próprios em `assets/titans/`, criados com o Stable
 - `ferramentas/titas/gerar.py`: textos e sprites de partida usados para criar as imagens.
 - `ferramentas/titas/acabar.py`: recorta o corpo e separa a beirada da plataforma, que cobre os pés dele.
 
+## Pets
+Os sete pets ficam em `assets/pets/`, criados com o Stable Diffusion XL 1.0. Tamanho, passo e fagulhas de cada um ficam em `PETS`, no `index.html`, e `BattleRenderer.drawPet()` anima a imagem parada. O jogo só mostra o pet de `account_entitlements.equipped_pet`, coluna que ainda não existe no banco: por enquanto nenhum jogador vê um pet.
+
+- `ferramentas/pets/gerar.py`: textos usados para criar as imagens.
+- `ferramentas/pets/acabar.py`: tira o fundo, vira para a direita e grava em `assets/pets/`.
+
 ## Artes dos itens
 Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`.
 Para mudar ou criar peças, edite `ferramentas/itens/temas.py` (cores e lista) e `modelar.py` (formas), e rode:
