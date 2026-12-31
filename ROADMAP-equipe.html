@@ -855,6 +855,7 @@
                 { done: true, text: '138 artes em assets/items/: uma por tipo e raridade, mais 8 peças em cada um dos 6 conjuntos' },
                 { done: true, text: 'Armário de Sets: 2 espaços grátis e até 3 extras por 200, 300 e 500 Cristais, ou os três por 800' },
                 { done: true, text: 'Ver o item de perto: arte grande que gira com o toque, comparação com o que está em uso e coleção de cada conjunto' },
+                { done: true, text: 'Versão menino e menina de cada classe, com arte própria' },
                 { done: true, text: '4 Auras 2.5D cosméticas renderizadas ao vivo na Arena' }
               ],
               tech: ['index.html', 'assets/items/*.jpg', 'assets/sprites25d/**']
@@ -875,6 +876,7 @@
                 { done: true, text: 'Tabelas public.profiles e public.characters com políticas RLS' },
                 { done: true, text: 'Tela de Login Dark Fantasy obrigatória + Recuperação de Senha' },
                 { done: true, text: 'RPC get_global_leaderboard_v2 + filtro "Somente Online" com Top 3' },
+                { done: true, text: 'Save só na nuvem: exportação e importação por JSON removidas' },
                 { done: true, text: 'Trigger anti-cheat sanitizando level, elo e teto de poder no banco' }
               ],
               tech: ['Supabase Auth', 'PostgreSQL RLS', 'supabase/schema.sql', 'grimhold.modesto.pro']
@@ -908,7 +910,7 @@
           emblem: '🔥',
           lore: 'O momento decisivo: polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
           state: 'current',
-          heroNote: 'O PIX já funciona com crédito automático. Para divulgar, faltam concluir as páginas legais e começar a medir quem joga.',
+          heroNote: 'O PIX já funciona com crédito automático. O site está no ar pelo Cloudflare e já mede quem volta. Para divulgar, faltam as páginas legais, que estão em pausa, e os e-mails em português.',
           items: [
             {
               id: 'm_asaas_live',
@@ -1006,7 +1008,7 @@
                 { done: true, text: 'Consulta de retenção no dia 1, 7 e 30: SELECT * FROM public.player_report()' },
                 { done: true, text: 'Jogadores por dia, cadastros por dia e funil de conversão na mesma consulta' },
                 { done: true, text: 'Aplicar supabase/migrations/20261230_retorno_dos_jogadores.sql no Supabase' },
-                { done: false, text: 'Publicar o site para a contagem começar' }
+                { done: true, text: 'Site publicado: a contagem começou em 31/12/2026' }
               ],
               tech: ['public.player_days', 'record_visit', 'player_report']
             },
@@ -1093,7 +1095,9 @@
                 { done: true, text: 'Funções no servidor com limite de 3 ataques por dia e teto de pontos por ataque' },
                 { done: true, text: 'Barra de vida global, placar de dano e prêmio na segunda-feira' },
                 { done: true, text: 'Aplicar a migração no Supabase' },
-                { done: false, text: 'Publicar o site (o mapa público sai na mesma publicação, por isso o marco já aparece como concluído)' }
+                { done: true, text: 'Publicar o site' },
+                { done: true, text: 'Arena própria e corpo gigante para os três Titãs: Vorgath, Nhalgor e Hrimgar' },
+                { done: false, text: 'Testar a luta em um celular de verdade' }
               ],
               tech: ['PostgreSQL RPC', 'index.html Arena 2.5D', 'Supabase Realtime']
             },
@@ -1110,8 +1114,8 @@
               desc: 'Pets que acompanham o herói diretamente no Canvas 2.5D com animação própria de voo/flutuação, dando bônus leves de qualidade de vida (ex.: +8% Ouro, +5% Sorte, coleta automática de poções). 1 Pet gratuito por conquista + Pets épicos/míticos na Loja de Cristais e Passe.',
               why: 'Pets cosméticos são historicamente o item #1 em receita recorrente em RPGs online sem causar Pay-to-Win tóxico.',
               checklist: [
-                { done: false, text: 'Próximo passo: criar as raposinhas, com animação de andar e de parada' },
-                { done: false, text: 'Gerar sprites PNG transparentes de 4 a 6 Pets Dark Fantasy' },
+                { done: false, text: 'Em andamento: modelos de raposinha, corvo, lobo e dragãozinho, para aprovar antes das artes finais' },
+                { done: false, text: 'Artes finais em PNG transparente, começando pelas raposinhas, com animação de andar e de parada' },
                 { done: false, text: 'Renderização flutuante do Pet ao lado do herói no BattleRenderer' },
                 { done: false, text: 'Persistência segura de Pets em public.account_entitlements' }
               ],
@@ -1180,7 +1184,7 @@
               checklist: [
                 { done: false, text: 'Tabela public.chat_messages com rate-limit anti-spam e Realtime ativo' },
                 { done: false, text: 'Widget de Chat retrátil no canto inferior com badges ★ FUNDADOR e 👑 VIP' },
-                { done: false, text: 'Broadcast automático para drops Míticos, Renascimentos e Recordes de Torre' }
+                { done: false, text: 'Broadcast automático para drops Míticos, níveis Paragon e Recordes de Torre' }
               ],
               tech: ['Supabase Realtime', 'public.chat_messages', 'RLS rate-limit']
             },
@@ -1289,7 +1293,8 @@
                 { done: true, text: 'Criar manifest.webmanifest e ícones PWA (192x192 e 512x512)' },
                 { done: true, text: 'Service Worker com cache stale-while-revalidate para assets/' },
                 { done: true, text: 'Barra de navegação mobile fixa e botões de combate maiores em telas pequenas' },
-                { done: false, text: 'Publicar o site e testar a instalação em um Android e um iPhone de verdade' }
+                { done: true, text: 'Publicar o site' },
+                { done: false, text: 'Testar a instalação em um Android e um iPhone de verdade' }
               ],
               tech: ['manifest.json', 'sw.js', 'CSS Responsive']
             },
