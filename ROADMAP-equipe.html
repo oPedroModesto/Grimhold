@@ -910,7 +910,7 @@
           emblem: '🔥',
           lore: 'O momento decisivo: polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
           state: 'current',
-          heroNote: 'O PIX já funciona com crédito automático. O site está no ar pelo Cloudflare e já mede quem volta. Para divulgar, faltam as páginas legais, que estão em pausa, e os e-mails em português.',
+          heroNote: 'O PIX já funciona com crédito automático. O site está no ar pelo Cloudflare e já mede quem volta. Para divulgar, faltam as páginas legais, que estão em pausa.',
           items: [
             {
               id: 'm_asaas_live',
@@ -1025,7 +1025,10 @@
               desc: 'Personaliza os e-mails de confirmação de cadastro e recuperação de senha com a marca Grimhold em português.',
               why: 'O e-mail de confirmação é o primeiro contato fora do jogo; em português, passa mais confiança.',
               checklist: [
-                { done: false, text: 'Traduzir templates de e-mail (Confirm Signup / Reset Password) no Supabase Dashboard' }
+                { done: true, text: 'Modelos em português de confirmação de cadastro e troca de senha, em supabase/templates/' },
+                { done: true, text: 'Modelos ativos no Supabase, com envio próprio pelo Resend' },
+                { done: true, text: 'E-mail de troca de senha testado e entregue' },
+                { done: false, text: 'Testar a confirmação de cadastro com uma conta nova' }
               ],
               tech: ['Supabase Auth Templates']
             },
