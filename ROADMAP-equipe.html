@@ -1113,16 +1113,18 @@
               retention: '🔥🔥 Alto',
               revenue: '💰💰💰 Altíssimo',
               highRevenue: true,
-              summary: 'Mascotes (Raposinhas, Corvo das Cinzas, Lobo Espectral, Dragãozinho Abissal) ao lado do herói com bônus sutis.',
+              summary: 'Sete mascotes (três raposinhas, corvo, lobo espectral e dois dragõezinhos) ao lado do herói com bônus sutis.',
               desc: 'Pets que acompanham o herói diretamente no Canvas 2.5D com animação própria de voo/flutuação, dando bônus leves de qualidade de vida (ex.: +8% Ouro, +5% Sorte, coleta automática de poções). 1 Pet gratuito por conquista + Pets épicos/míticos na Loja de Cristais e Passe.',
               why: 'Pets cosméticos são historicamente o item #1 em receita recorrente em RPGs online sem causar Pay-to-Win tóxico.',
               checklist: [
-                { done: false, text: 'Em andamento: modelos de raposinha, corvo, lobo e dragãozinho, para aprovar antes das artes finais' },
-                { done: false, text: 'Artes finais em PNG transparente, começando pelas raposinhas, com animação de andar e de parada' },
-                { done: false, text: 'Renderização flutuante do Pet ao lado do herói no BattleRenderer' },
-                { done: false, text: 'Persistência segura de Pets em public.account_entitlements' }
+                { done: true, text: 'Modelos aprovados e arte final animada dos sete pets, em assets/pets/' },
+                { done: true, text: 'Pet animado ao lado do herói na arena' },
+                { done: true, text: 'Tela de pets com bônus: Raposinha de Brasa grátis no primeiro Chefe e seis à venda por Cristais' },
+                { done: true, text: 'Pets guardados e conferidos no banco (20261231_pets.sql, aplicado)' },
+                { done: true, text: 'Publicado em 31/12/2026' },
+                { done: false, text: 'Testar uma compra de pet em uma conta real' }
               ],
-              tech: ['assets/sprites25d/pets/', 'BattleRenderer', 'account_entitlements']
+              tech: ['assets/pets/', 'BattleRenderer', 'account_entitlements']
             },
             {
               id: 'm_audio_music',
