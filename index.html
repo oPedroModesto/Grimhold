@@ -845,6 +845,20 @@
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .store-card:hover { transform: translateY(-2px); border-color: var(--border-gold); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+    .pets-box { max-width: 920px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .pets-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .pets-head h2 { margin: 0; flex: 1; }
+    .pets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 11px; }
+    .pet-card { text-align: center; }
+    .pet-card.active { border-color: var(--pet); box-shadow: 0 0 18px color-mix(in srgb, var(--pet) 35%, transparent); }
+    .pet-card img { height: 128px; width: 100%; object-fit: contain; background: radial-gradient(ellipse at 50% 65%, color-mix(in srgb, var(--pet) 26%, transparent), transparent 68%); }
+    .pet-card.locked img { filter: brightness(0.62) saturate(0.7); }
+    .pet-perk { font-size: 0.82rem; font-weight: 700; color: var(--pet); flex: 1; }
+    @media (max-width: 520px) {
+      .pets-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .pet-card { padding: 9px; }
+      .pet-card img { height: 96px; }
+    }
     .store-card.featured {
       border-color: var(--gold);
       background: radial-gradient(circle at top right, rgba(240, 194, 84, 0.16), transparent 60%), linear-gradient(180deg, #1d1a14, #11131d);
@@ -1125,6 +1139,7 @@
               <button class="btn-sm btn-gold" id="btn-cam25d">🎥 Câmera: ON</button>
               <button class="btn-sm" id="btn-speed">⏩ 1x</button>
               <button class="btn-sm" id="btn-autobattle">🤖 Auto: OFF</button>
+              <button class="btn-sm btn-arcane" id="btn-pets">🐾 Pets</button>
               <button class="btn-sm btn-success" id="btn-rest">🏕️ Descansar [R]</button>
             </div>
           </div>
@@ -1305,6 +1320,12 @@
             <span class="badge badge-purple" id="equipped-aura-badge">Aura: Nenhuma</span>
           </div>
           <div class="store-grid" id="auras-shop-grid"></div>
+        </div>
+        <div class="panel" style="margin-bottom:12px;">
+          <div class="panel-title">
+            <span>🐾 Pets: companheiros ao lado do herói, com bônus leves</span>
+            <button class="btn-sm btn-arcane" id="btn-pets-store">Ver os 7 pets</button>
+          </div>
         </div>
         <div class="panel">
           <div class="panel-title"><span>⚡ Boosts Temporários, Qualidade de Vida & Relíquias</span></div>
@@ -1661,6 +1682,19 @@
         <li>Abra o Grimhold pelo novo ícone e entre na sua conta.</li>
       </ol>
       <button class="btn-gold" id="btn-close-install" style="width:100%;">Entendi</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PETS -->
+  <div class="modal-backdrop" id="modal-pets" role="dialog" aria-modal="true" aria-labelledby="pets-title">
+    <div class="modal-box pets-box">
+      <div class="pets-head">
+        <h2 id="pets-title" style="color:var(--gold);">🐾 Pets</h2>
+        <span id="pets-crystals" style="color:#38bdf8; font-weight:700;"></span>
+        <button class="btn-sm" id="btn-close-pets">✕ Fechar</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">Um pet por vez acompanha o herói, e o bônus vale só enquanto ele está ao seu lado. Os pets são da conta e servem para todos os seus personagens.</p>
+      <div class="pets-grid" id="pets-grid"></div>
     </div>
   </div>
 
@@ -3304,6 +3338,49 @@
           return lv >= 20 ? { cur: 0, need: 0 } : { cur: (this.entitlements.season_xp || 0) - levels[lv - 1], need: levels[lv] - levels[lv - 1] };
         },
         seasonEnded() { return Boolean(this.season && new Date(this.season.ends_at).getTime() <= Date.now()); },
+        // Pets: sem a coluna no banco, tudo aparece como "Em breve"
+        petsReady() { return Array.isArray(this.entitlements.owned_pets); },
+        ownsPet(id) { return this.petsReady() && this.entitlements.owned_pets.includes(id); },
+        petBonus(stat) { const pet = PETS[this.entitlements.equipped_pet]; return (pet && pet.bonus[stat]) || 0; },
+        petCall: false,
+        petConfirm: null,
+        // Raposinha de Brasa: o servidor confere no save se a conta já venceu um Chefe
+        canClaimPet() {
+          return this.petsReady() && !this.ownsPet('fox_ember')
+            && Object.values((accountData && accountData.characters) || {}).some(ch => ch && ch.world && (ch.world.bossesDefeated || []).some(Boolean));
+        },
+        async petRequest(run, message) {
+          if (this.petCall || !CloudService.isLoggedIn()) return;
+          this.petCall = true;
+          this.petConfirm = null;
+          UIRenderer.renderPets();
+          try {
+            const { data, error } = await run();
+            if (error) throw error;
+            this.entitlements = data.entitlements || data;
+            SoundEngine.play('mythic');
+            UIRenderer.toast(message);
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Não foi possível falar com o servidor.'}`);
+          } finally {
+            this.petCall = false;
+            UIRenderer.renderPets();
+            UIRenderer.renderAll();
+          }
+        },
+        claimFreePet() {
+          if (!this.canClaimPet()) return;
+          return this.petRequest(async () => {
+            await CloudService.pushCharacterNow();
+            return CloudService.client.rpc('claim_free_pet');
+          }, '🦊 A Raposinha de Brasa é sua: +8% Ouro com ela ao seu lado!');
+        },
+        equipPet(id) {
+          return this.petRequest(() => CloudService.client.rpc('equip_pet', { p_pet_id: id }), id ? `🐾 ${PETS[id].name} ao seu lado: ${PETS[id].perk}.` : '🐾 O pet foi descansar.');
+        },
+        buyPet(id) {
+          return this.petRequest(() => CloudService.client.rpc('spend_grimshards', { p_item_id: 'pet_' + id }), `🐾 ${PETS[id].name} é seu: ${PETS[id].perk}!`);
+        },
         getEquippedAuraObj() { return this.entitlements.equipped_aura ? this.AURAS[this.entitlements.equipped_aura] || null : null; },
 
         formatRemaining(iso) {
@@ -4173,8 +4250,8 @@
           return {
             atk:  (1 + (c.blade || 0) * 0.12) * (1 + lg.atkPct / 100),
             defHp:(1 + (c.bastion || 0) * 0.12) * (1 + lg.atkPct / 120),
-            xp:   (1 + (c.wisdom || 0) * 0.15) * (1 + this.paragonBonus('insight') / 100) * vipMult * xpElixir,
-            gold: (1 + (c.fortune || 0) * 0.15) * (1 + this.paragonBonus('greed') / 100) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * ((sets.gilded || 0) >= 2 ? 1.15 : 1) * vipMult * xpElixir,
+            xp:   (1 + (c.wisdom || 0) * 0.15) * (1 + this.paragonBonus('insight') / 100) * (1 + MonetizationSystem.petBonus('xp') / 100) * vipMult * xpElixir,
+            gold: (1 + (c.fortune || 0) * 0.15) * (1 + this.paragonBonus('greed') / 100) * (1 + MonetizationSystem.petBonus('gold') / 100) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * ((sets.gilded || 0) >= 2 ? 1.15 : 1) * vipMult * xpElixir,
             luckBonus: (c.fortune || 0) * 6 + this.paragonBonus('fate') + vipLuck + boostLuck,
             upgradeCostMult: Math.max(0.35, 1 - (c.forge || 0) * 0.04),
             upgradePowerStep: 0.09 + (c.forge || 0) * 0.015
@@ -4222,6 +4299,12 @@
           const vigor = 1 + this.paragonBonus('vigor') / 100;
           s.maxHp = Math.floor(s.maxHp * vigor); s.def = Math.floor(s.def * vigor);
           s.spd = Math.floor(s.spd * (1 + this.paragonBonus('haste') / 100));
+
+          // Pet ao lado do herói: arredonda para cima, para o bônus aparecer desde o nível 1
+          [['atk', 'atk'], ['hp', 'maxHp'], ['spd', 'spd'], ['luck', 'luck']].forEach(([bonus, stat]) => {
+            s[stat] += Math.ceil(s[stat] * MonetizationSystem.petBonus(bonus) / 100);
+          });
+          s.crit += MonetizationSystem.petBonus('crit');
 
           s.crit = Math.min(92, +s.crit.toFixed(1));
           s.power = Math.floor(s.atk * 3.2 + s.def * 2.2 + s.maxHp * 0.35 + s.spd * 1.6 + s.crit * 5);
@@ -5562,16 +5645,18 @@
       /* =======================================================================
          9. BATTLE RENDERER — MOTOR 2.5D CINEMATOGRÁFICO (CORPO INTEIRO & POSES)
          ======================================================================= */
+      // Pets da conta. cost: Cristais, par de public.pet_cost() no banco (mude os dois juntos); 0 é o grátis do primeiro Chefe.
+      // bonus: só vale com o pet ao lado do herói. perk: o mesmo bônus, em texto.
       // height: tamanho perto do herói (245). tail: quanto a cauda balança. legs: onde começam as pernas (0 topo, 1 chão).
       // spark: de onde saem as fagulhas (x, y de 0 a 1 na arte), a cor e se sobem ou caem.
       const PETS = {
-        fox_ember:     { name: 'Raposinha de Brasa',  color: '#fb923c', height: 104, tail: 1,    legs: 0.66, gait: 'trot', spark: { x: 0.14, y: 0.45, color: '#fbbf24', rise: true, every: 0.12 } },
-        fox_frost:     { name: 'Raposinha de Gelo',   color: '#93c5fd', height: 100, tail: 0.35, legs: 0.78, gait: 'hop',  spark: { x: 0.5, y: 0.1, color: '#dbeafe', rise: false, every: 0.24 } },
-        fox_shadow:    { name: 'Raposinha de Sombra', color: '#a855f7', height: 104, tail: 0.5,  legs: 0.68, gait: 'trot', spark: { x: 0.12, y: 0.92, color: '#a855f7', rise: true, every: 0.13 } },
-        ash_raven:     { name: 'Corvo das Cinzas',    color: '#f97316', height: 78,  tail: 0.3,  legs: 0.8,  gait: 'hop',  spark: { x: 0.5, y: 0.25, color: '#f97316', rise: true, every: 0.18 } },
-        spectral_wolf: { name: 'Lobo Espectral',      color: '#67e8f9', height: 124, tail: 0.5,  legs: 0.62, gait: 'trot', ghost: true, spark: { x: 0.45, y: 0.9, color: '#67e8f9', rise: true, every: 0.14 } },
-        abyss_dragon:  { name: 'Dragãozinho Abissal', color: '#2dd4bf', height: 108, tail: 0.6,  legs: 0.76, gait: 'trot', spark: { x: 0.6, y: 0.5, color: '#2dd4bf', rise: true, every: 0.2 } },
-        venom_dragon:  { name: 'Dragãozinho Venenoso', color: '#a3e635', height: 108, tail: 0.6, legs: 0.76, gait: 'trot', spark: { x: 0.95, y: 0.42, color: '#a3e635', rise: false, every: 0.2 } }
+        fox_ember:     { name: 'Raposinha de Brasa',  cost: 0, bonus: { gold: 8 }, perk: '+8% Ouro', color: '#fb923c', height: 104, tail: 1,    legs: 0.66, gait: 'trot', spark: { x: 0.14, y: 0.45, color: '#fbbf24', rise: true, every: 0.12 } },
+        fox_frost:     { name: 'Raposinha de Gelo',   cost: 250, bonus: { hp: 5 }, perk: '+5% Vida máxima', color: '#93c5fd', height: 100, tail: 0.35, legs: 0.78, gait: 'hop',  spark: { x: 0.5, y: 0.1, color: '#dbeafe', rise: false, every: 0.24 } },
+        fox_shadow:    { name: 'Raposinha de Sombra', cost: 300, bonus: { luck: 5 }, perk: '+5% Sorte', color: '#a855f7', height: 104, tail: 0.5,  legs: 0.68, gait: 'trot', spark: { x: 0.12, y: 0.92, color: '#a855f7', rise: true, every: 0.13 } },
+        ash_raven:     { name: 'Corvo das Cinzas',    cost: 200, bonus: { xp: 5 }, perk: '+5% XP', color: '#f97316', height: 78,  tail: 0.3,  legs: 0.8,  gait: 'hop',  spark: { x: 0.5, y: 0.25, color: '#f97316', rise: true, every: 0.18 } },
+        spectral_wolf: { name: 'Lobo Espectral',      cost: 350, bonus: { spd: 6 }, perk: '+6% Velocidade', color: '#67e8f9', height: 124, tail: 0.5,  legs: 0.62, gait: 'trot', ghost: true, spark: { x: 0.45, y: 0.9, color: '#67e8f9', rise: true, every: 0.14 } },
+        abyss_dragon:  { name: 'Dragãozinho Abissal', cost: 400, bonus: { crit: 3 }, perk: '+3 pontos de Crítico', color: '#2dd4bf', height: 108, tail: 0.6,  legs: 0.76, gait: 'trot', spark: { x: 0.6, y: 0.5, color: '#2dd4bf', rise: true, every: 0.2 } },
+        venom_dragon:  { name: 'Dragãozinho Venenoso', cost: 450, bonus: { atk: 4 }, perk: '+4% Ataque', color: '#a3e635', height: 108, tail: 0.6, legs: 0.76, gait: 'trot', spark: { x: 0.95, y: 0.42, color: '#a3e635', rise: false, every: 0.2 } }
       };
 
       const BattleRenderer = {
@@ -5836,7 +5921,7 @@
           this.mist.forEach(m => { m.x -= m.speed * dt; if (m.x + m.w < -60) m.x = this.w + 60; });
         },
 
-        petId() { const id = MonetizationSystem.entitlements.equipped_pet; return PETS[id] ? id : null; },
+        petId() { const id = MonetizationSystem.entitlements.equipped_pet; return id && PETS[id] ? id : null; },
 
         // Parado, o pet respira e às vezes dá uns passos; no golpe do herói, corre junto e volta
         updatePet(dt) {
@@ -6726,6 +6811,7 @@
                 if (firstTimeAuto) {
                   this.log(`🤖 AUTO-FARM DESBLOQUEADO para ${zone.name}!`, 'mythic');
                   UIRenderer.toast(`🤖 Auto-Farm desbloqueado em ${zone.name}!`);
+                  setTimeout(() => MonetizationSystem.claimFreePet(), 1500); // primeiro Chefe da conta: ganha a raposinha
                 }
                 if (zone.id === 5) playerState.stats.abyssBossKilled++;
                 if (zone.id === 6) playerState.stats.godBossKilled++;
@@ -7689,6 +7775,34 @@
                   <div class="bp-mission-count">${cur.toLocaleString('pt-BR')} / ${m.target.toLocaleString('pt-BR')}</div>
                 </div>`;
               }).join('')}
+            </div>`;
+          }).join('');
+        },
+
+        openPets() {
+          MonetizationSystem.petConfirm = null;
+          this.renderPets();
+          document.getElementById('modal-pets').classList.add('open');
+        },
+
+        renderPets() {
+          const M = MonetizationSystem, ent = M.entitlements;
+          document.getElementById('pets-crystals').textContent = `💠 ${(ent.grimshards || 0).toLocaleString('pt-BR')}`;
+          document.getElementById('pets-grid').innerHTML = Object.entries(PETS).sort((a, b) => a[1].cost - b[1].cost).map(([id, pet]) => {
+            const owned = M.ownsPet(id), active = owned && ent.equipped_pet === id, wait = M.petCall ? 'disabled' : '';
+            let action;
+            if (!M.petsReady()) action = '<button class="btn-sm" disabled>🔒 Em breve</button>';
+            else if (owned) action = `<button class="btn-sm ${active ? '' : 'btn-success'}" data-pet-equip="${active ? '' : id}" ${wait}>${active ? 'Deixar descansar' : '🐾 Levar comigo'}</button>`;
+            else if (!pet.cost) action = M.canClaimPet() ? `<button class="btn-sm btn-gold" data-pet-claim ${wait}>🎁 Receber grátis</button>` : '<button class="btn-sm" disabled>Vença o 1º Chefe</button>';
+            else if ((ent.grimshards || 0) < pet.cost) action = `<button class="btn-sm btn-arcane" disabled>💠 ${pet.cost} Cristais</button>`;
+            else if (M.petConfirm === id) action = `<button class="btn-sm btn-gold" data-pet-buy="${id}" ${wait}>Confirmar: 💠 ${pet.cost}</button>`;
+            else action = `<button class="btn-sm btn-arcane" data-pet-ask="${id}" ${wait}>💠 ${pet.cost} Cristais</button>`;
+            return `<div class="store-card pet-card ${active ? 'active' : ''} ${owned ? '' : 'locked'}" style="--pet:${pet.color};">
+              ${active ? '<span class="store-badge">Ao seu lado</span>' : ''}
+              <img src="assets/pets/${id}.webp" alt="" loading="lazy" />
+              <strong style="font-size:0.9rem;">${pet.name}</strong>
+              <div class="pet-perk">${pet.perk}</div>
+              ${action}
             </div>`;
           }).join('');
         },
@@ -8856,6 +8970,19 @@
         document.getElementById('btn-hunt').addEventListener('click', () => CombatEngine.spawnEnemy(false));
         document.getElementById('btn-boss').addEventListener('click', () => CombatEngine.spawnEnemy(true));
         document.getElementById('btn-rest').addEventListener('click', () => CombatEngine.rest());
+        ['btn-pets', 'btn-pets-store'].forEach(id => document.getElementById(id).addEventListener('click', () => UIRenderer.openPets()));
+        const petsModal = document.getElementById('modal-pets');
+        petsModal.addEventListener('click', e => {
+          if (e.target === petsModal || e.target.closest('#btn-close-pets')) { petsModal.classList.remove('open'); return; }
+          const b = e.target.closest('button');
+          if (!b || b.disabled) return;
+          const d = b.dataset;
+          if (d.petAsk) { MonetizationSystem.petConfirm = d.petAsk; UIRenderer.renderPets(); }
+          else if (d.petBuy) MonetizationSystem.buyPet(d.petBuy);
+          else if (d.petEquip !== undefined) MonetizationSystem.equipPet(d.petEquip || null);
+          else if (d.petClaim !== undefined) MonetizationSystem.claimFreePet();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') petsModal.classList.remove('open'); });
         document.getElementById('btn-cam25d').addEventListener('click', e => {
           BattleRenderer.dynamicCam = !BattleRenderer.dynamicCam;
           e.target.textContent = BattleRenderer.dynamicCam ? '🎥 Câmera: ON' : '🎥 Câmera: OFF';

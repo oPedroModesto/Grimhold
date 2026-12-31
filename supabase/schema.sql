@@ -6,7 +6,7 @@
 -- supabase/tools/exportar_esquema.sql. O conteúdo entre BEGIN e COMMIT é a saída
 -- da exportação, só com as quebras de linha padronizadas: nada aqui foi deduzido.
 -- Já inclui tudo o que há em supabase/migrations, inclusive 20261230_chefe_mundial.sql,
--- 20261230_retorno_dos_jogadores.sql e 20261231_paragon.sql (estes três copiados das migrações, no fim do arquivo):
+-- 20261230_retorno_dos_jogadores.sql, 20261231_paragon.sql e 20261231_pets.sql (estes quatro copiados das migrações, no fim do arquivo):
 -- em um banco criado por este arquivo, não rode essas migrações de novo.
 --
 -- PARA QUE SERVE: recriar o banco em um projeto Supabase NOVO e VAZIO (Postgres 17).
@@ -46,6 +46,8 @@ CREATE TABLE public.account_entitlements (
   season_xp integer DEFAULT 0 NOT NULL,
   owned_auras text[] DEFAULT ARRAY[]::text[] NOT NULL,
   equipped_aura text,
+  owned_pets text[] DEFAULT ARRAY[]::text[] NOT NULL,
+  equipped_pet text,
   extra_bag_slots integer DEFAULT 0 NOT NULL,
   extra_char_slots integer DEFAULT 0 NOT NULL,
   extra_wardrobe_slots integer DEFAULT 0 NOT NULL,
@@ -748,6 +750,7 @@ DECLARE
   v_cost INTEGER;
   v_grant_chest BOOLEAN := FALSE;
   v_wardrobe INTEGER := 0;
+  v_pet TEXT := CASE WHEN p_item_id LIKE 'pet\_%' THEN substr(p_item_id, 5) END;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
   INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
@@ -774,6 +777,10 @@ BEGIN
     IF NOT public.paid_chests_enabled() THEN RAISE EXCEPTION 'Baú indisponível no momento. Nenhum Cristal foi gasto.'; END IF;
     v_cost := 150; v_grant_chest := TRUE;
   ELSIF p_item_id = 'item_forge_shield' THEN v_cost := 90;
+  ELSIF v_pet IS NOT NULL THEN
+    v_cost := public.pet_cost(v_pet);
+    IF v_cost IS NULL THEN RAISE EXCEPTION 'Este pet não está à venda. Nenhum Cristal foi gasto.'; END IF;
+    IF v_pet = ANY(v_ent.owned_pets) THEN RAISE EXCEPTION 'Você já tem este pet! Nenhum Cristal foi gasto.'; END IF;
   ELSE RAISE EXCEPTION 'Item inválido na Loja de Cristais.'; END IF;
 
   IF v_ent.grimshards < v_cost THEN RAISE EXCEPTION 'Cristais insuficientes (necessário: % 💠).', v_cost; END IF;
@@ -782,6 +789,8 @@ BEGIN
     grimshards = grimshards - v_cost,
     owned_auras = CASE WHEN p_item_id IN ('aura_crimson', 'aura_astral', 'aura_solar') THEN array_append(owned_auras, p_item_id) ELSE owned_auras END,
     equipped_aura = CASE WHEN p_item_id IN ('aura_crimson', 'aura_astral', 'aura_solar') THEN p_item_id ELSE equipped_aura END,
+    owned_pets = CASE WHEN v_pet IS NOT NULL THEN array_append(owned_pets, v_pet) ELSE owned_pets END,
+    equipped_pet = COALESCE(v_pet, equipped_pet),
     boost_xp_until = CASE WHEN p_item_id = 'boost_xp_2h' THEN GREATEST(COALESCE(boost_xp_until, NOW()), NOW()) + INTERVAL '2 hours' ELSE boost_xp_until END,
     boost_luck_until = CASE WHEN p_item_id = 'boost_luck_2h' THEN GREATEST(COALESCE(boost_luck_until, NOW()), NOW()) + INTERVAL '2 hours' ELSE boost_luck_until END,
     extra_bag_slots = CASE WHEN p_item_id = 'qol_bag_20' THEN extra_bag_slots + 20 ELSE extra_bag_slots END,
@@ -1402,5 +1411,74 @@ $function$
 REVOKE ALL ON ROUTINE public.get_global_leaderboard_v2(integer) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON ROUTINE public.get_global_leaderboard_v2(integer) TO anon, authenticated, service_role;
 -- <<< Paragon e era dos saves
+
+-- >>> Pets (20261231_pets.sql)
+-- Preço em Cristais dos pets à venda. Par de PETS em index.html: mude os dois juntos. A Raposinha de Brasa não se vende.
+CREATE OR REPLACE FUNCTION public.pet_cost(p_pet_id text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT CASE p_pet_id
+    WHEN 'ash_raven' THEN 200
+    WHEN 'fox_frost' THEN 250
+    WHEN 'fox_shadow' THEN 300
+    WHEN 'spectral_wolf' THEN 350
+    WHEN 'abyss_dragon' THEN 400
+    WHEN 'venom_dragon' THEN 450
+  END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.equip_pet(p_pet_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+  IF p_pet_id IS NOT NULL AND NOT (p_pet_id = ANY(v_ent.owned_pets)) THEN RAISE EXCEPTION 'Você ainda não tem este pet.'; END IF;
+  UPDATE public.account_entitlements SET equipped_pet = p_pet_id WHERE user_id = v_uid RETURNING * INTO v_ent;
+  RETURN to_jsonb(v_ent);
+END;
+$function$
+;
+
+-- Raposinha de Brasa: grátis para a conta que já venceu um Chefe de zona com qualquer herói.
+CREATE OR REPLACE FUNCTION public.claim_free_pet()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_ent public.account_entitlements%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF;
+  INSERT INTO public.account_entitlements (user_id) VALUES (v_uid) ON CONFLICT (user_id) DO NOTHING;
+  SELECT * INTO v_ent FROM public.account_entitlements WHERE user_id = v_uid FOR UPDATE;
+  IF 'fox_ember' = ANY(v_ent.owned_pets) THEN RETURN to_jsonb(v_ent); END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.characters c WHERE c.user_id = v_uid AND c.save_data#>'{world,bossesDefeated}' @> 'true'::jsonb) THEN
+    RAISE EXCEPTION 'Vença o primeiro Chefe para ganhar a Raposinha de Brasa.';
+  END IF;
+  UPDATE public.account_entitlements SET owned_pets = array_append(owned_pets, 'fox_ember'), equipped_pet = COALESCE(equipped_pet, 'fox_ember')
+  WHERE user_id = v_uid RETURNING * INTO v_ent;
+  RETURN to_jsonb(v_ent);
+END;
+$function$
+;
+
+REVOKE ALL ON ROUTINE public.pet_cost(text), public.equip_pet(text), public.claim_free_pet() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.equip_pet(text), public.claim_free_pet() TO authenticated, service_role;
+GRANT EXECUTE ON ROUTINE public.pet_cost(text) TO service_role;
+-- <<< Pets
 
 COMMIT;

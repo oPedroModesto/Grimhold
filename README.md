@@ -60,7 +60,7 @@ Cada Titã tem arena e corpo próprios em `assets/titans/`, criados com o Stable
 - `ferramentas/titas/acabar.py`: recorta o corpo e separa a beirada da plataforma, que cobre os pés dele.
 
 ## Pets
-Os sete pets ficam em `assets/pets/`, criados com o Stable Diffusion XL 1.0. Tamanho, passo e fagulhas de cada um ficam em `PETS`, no `index.html`, e `BattleRenderer.drawPet()` anima a imagem parada. O jogo só mostra o pet de `account_entitlements.equipped_pet`, coluna que ainda não existe no banco: por enquanto nenhum jogador vê um pet.
+Os sete pets ficam em `assets/pets/`, criados com o Stable Diffusion XL 1.0. Preço, bônus, tamanho, passo e fagulhas de cada um ficam em `PETS`, no `index.html`, e `BattleRenderer.drawPet()` anima a imagem parada. O preço também está em `public.pet_cost()`: mude os dois juntos. A Raposinha de Brasa é grátis para quem vence o primeiro Chefe (`claim_free_pet()`). Sem a migração `20261231_pets.sql`, a tela mostra "Em breve".
 
 - `ferramentas/pets/gerar.py`: textos usados para criar as imagens.
 - `ferramentas/pets/acabar.py`: tira o fundo, vira para a direita e grava em `assets/pets/`.
