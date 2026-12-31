@@ -1672,7 +1672,7 @@
     <div class="modal-box">
       <h2 id="new-era-title" style="color:var(--gold); margin-bottom:8px;">🌅 Um novo começo em Grimhold</h2>
       <p style="font-size:0.88rem; margin-bottom:10px;">Para a disputa ser justa com quem chega agora, todos os heróis voltaram ao <strong>nível 1</strong>.</p>
-      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Seus heróis continuam com o mesmo nome, classe e aparência. Cristais, VIP, Passe, auras, espaços extras e tudo o que você comprou continuam na sua conta.</p>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Seus heróis continuam com o mesmo nome, classe e aparência. Cristais, Pacote Fundador, VIP, Passe Premium, auras, espaços extras e tudo o que você comprou continuam na sua conta. O nível do Passe também recomeça.</p>
       <button class="btn-gold" id="btn-close-new-era" style="width:100%;">Começar a nova jornada</button>
     </div>
   </div>
@@ -3875,7 +3875,6 @@
           const hero = createDefaultState(String(old.name || 'Herói').slice(0, 20), old.classId, old.look === 'f' ? 'f' : 'm');
           hero.charId = old.charId;
           if (old.heldChests > 0) hero.heldChests = old.heldChests; // baús do Passe ainda fechados
-          if (old.seasonTrack) hero.seasonTrack = old.seasonTrack;  // missões do Passe
           if (old.settings && old.settings.sound === false) hero.settings.sound = false;
           giveStarterKit(hero);
           return hero;

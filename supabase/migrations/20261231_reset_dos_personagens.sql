@@ -2,16 +2,17 @@
 --
 -- Zera: nível, XP, Ouro, itens, mochila, gemas, materiais, Armário (as peças), zonas, Torre, bestiário, conquistas,
 --       Constelações, Fragmentos Astrais, Renascimentos, liga e ELO, contratos e sequência diária.
--- Fica: a conta, e em cada herói o nome, a classe, a aparência, os baús do Passe ainda fechados e as missões do Passe.
--- Não toca em account_entitlements (Cristais, Fundador, VIP, Passe, auras, espaços extras, elixires, martelos e baús
--- guardados), pagamentos, cupons nem Chefe Mundial.
+--       Do Passe: o XP e as missões cumpridas. Recompensas já resgatadas ficam com o jogador e não saem de novo.
+-- Fica: a conta, e em cada herói o nome, a classe, a aparência e os baús do Passe ainda fechados.
+-- Em account_entitlements só muda season_xp: Cristais, Fundador, VIP, Passe Premium, auras, espaços extras, elixires,
+-- martelos e baús guardados ficam iguais. Pagamentos, cupons e Chefe Mundial também.
 --
--- Antes de mudar qualquer coisa, copia os heróis inteiros para public.characters_antes_do_reset. A cópia guarda dados
--- de jogadores: apague a tabela quando ela não for mais necessária.
+-- Antes de mudar qualquer coisa, copia os heróis inteiros para public.characters_antes_do_reset e o Passe para
+-- public.passe_antes_do_reset. São dados de jogadores: apague as duas tabelas quando não forem mais necessárias.
 
 BEGIN;
 
-LOCK TABLE public.characters IN ACCESS EXCLUSIVE MODE;
+LOCK TABLE public.characters, public.account_entitlements, public.season_mission_claims IN ACCESS EXCLUSIVE MODE;
 
 DO $do$
 BEGIN
@@ -25,6 +26,18 @@ ALTER TABLE public.characters_antes_do_reset ADD FOREIGN KEY (user_id) REFERENCE
 ALTER TABLE public.characters_antes_do_reset ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.characters_antes_do_reset FROM PUBLIC, anon, authenticated, service_role;
 
+CREATE TABLE public.passe_antes_do_reset AS
+  SELECT e.user_id, e.season_id, e.season_xp,
+    (SELECT jsonb_agg(to_jsonb(m)) FROM public.season_mission_claims m WHERE m.user_id = e.user_id) AS missoes
+  FROM public.account_entitlements e;
+ALTER TABLE public.passe_antes_do_reset ADD PRIMARY KEY (user_id);
+ALTER TABLE public.passe_antes_do_reset ADD FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE public.passe_antes_do_reset ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.passe_antes_do_reset FROM PUBLIC, anon, authenticated, service_role;
+
+UPDATE public.account_entitlements SET season_xp = 0;
+DELETE FROM public.season_mission_claims;
+
 -- updated_at fica como está: a vida do Chefe Mundial depende de quantas contas jogaram nos últimos 7 dias.
 ALTER TABLE public.characters DISABLE TRIGGER trg_characters_updated_at;
 
@@ -34,7 +47,7 @@ UPDATE public.characters SET
   difficulty = 'normal', weapon_rarity = 'uncommon', armor_rarity = 'common',
   save_data = jsonb_strip_nulls(jsonb_build_object(
     'charId', slot_id, 'name', name, 'classId', class_id, 'look', save_data->'look',
-    'heldChests', save_data->'heldChests', 'seasonTrack', save_data->'seasonTrack',
+    'heldChests', save_data->'heldChests',
     'settings', jsonb_build_object('sound', save_data#>'{settings,sound}')));
 
 ALTER TABLE public.characters ENABLE TRIGGER trg_characters_updated_at;

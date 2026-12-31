@@ -27,9 +27,9 @@ O site fica no projeto `grimhold` do Cloudflare Pages (https://grimhold-55p.page
 No nível 100, o XP passa a encher níveis Paragon, sem fim. Cada um dá 1 ponto para distribuir. Os bônus e os tetos ficam em `GameData.paragon`, no `index.html`, e o banco confere os mesmos tetos em `validate_character_save()`: mude os dois juntos. O ritmo fica em `BALANCE.PARAGON_XP_BASE` e `PARAGON_XP_GROWTH`.
 
 ## Reset dos personagens
-Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a era atual. O jogo recomeça no nível 1 todo herói de uma era anterior, e o banco recusa esses saves. Compras ficam em `account_entitlements` e não mudam.
+Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a era atual. O jogo recomeça no nível 1 todo herói de uma era anterior, e o banco recusa esses saves. Compras ficam em `account_entitlements` e não mudam; do Passe, só o XP e as missões recomeçam.
 
-Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset`.
+Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset` e do Passe em `passe_antes_do_reset`.
 
 ## Retorno dos jogadores
 O jogo registra um dia jogado por conta (`player_days`). Para ver jogadores por dia, quantos voltaram depois de 1, 7 e 30 dias e quantos abriram a loja e pagaram, rode no SQL Editor do Supabase:
