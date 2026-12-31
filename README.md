@@ -15,6 +15,22 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 - **`ferramentas/cavaleiro/`**: scripts que geram os quadros do cavaleiro (`mundo/arte/cavaleiro.webp`). O cavalo é modelado em 3D no Blender e o Guerreiro vem da arte da arena.
 - **`ferramentas/mundo/`**: scripts que geram o cenário pintado. `mundo.py` modela e renderiza cada peça no Blender (módulo `bpy`) e `acabar.py` dá o acabamento e monta os atlas em `mundo/arte/` e o índice `mundo/pecas.js`. As cores de cada terra são aplicadas no navegador, por `mundo/cena.js`.
 
+## Mudança para o Cloudflare Pages
+O site ainda sai pelo GitHub Pages, no botão "Publicar site". Tudo está pronto para o Cloudflare Pages, com o DNS continuando na KingHost.
+
+1. No Cloudflare, crie um projeto **Pages** (não Workers, que exige o DNS no Cloudflare) ligado a este repositório, com:
+   - Production branch: `main`
+   - Build command: `bash ferramentas/publicar/montar.sh`
+   - Build output directory: `dist`
+2. Em Settings > Build > Branch control, desligue a publicação automática de produção e as prévias dos outros branches.
+3. Confira o jogo no endereço `.pages.dev`.
+4. Em Custom domains, adicione `grimhold.modesto.pro`. **Só depois disso** mexa no DNS; na ordem inversa o site cai com erro 522.
+5. Na KingHost, troque o destino do CNAME `grimhold` de `opedromodesto.github.io` para `<projeto>.pages.dev`.
+6. Para voltar atrás, devolva o CNAME ao valor antigo. Mantenha o GitHub Pages ligado até o Cloudflare estar estável.
+
+O login do Supabase e o webhook do Asaas não mudam, porque o endereço do jogo continua o mesmo.
+O plano grátis proíbe coletar dados de cartão no próprio site: o pagamento com cartão deve continuar na página do Asaas.
+
 ## Retorno dos jogadores
 O jogo registra um dia jogado por conta (`player_days`). Para ver jogadores por dia, quantos voltaram depois de 1, 7 e 30 dias e quantos abriram a loja e pagaram, rode no SQL Editor do Supabase:
 

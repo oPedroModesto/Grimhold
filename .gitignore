@@ -6,3 +6,7 @@ index_classic.html
 Thumbs.db
 *.log
 __pycache__/
+
+# Montagem do site (ferramentas/publicar/montar.sh)
+dist/
+.wrangler/
