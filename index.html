@@ -1052,7 +1052,7 @@
         <h1>
           <span id="hud-name">Viajante</span>
           <span class="badge badge-gold" id="hud-level">Nv. 1</span>
-          <span class="badge badge-purple" id="hud-rebirth" style="display:none;">Renascimento 0</span>
+          <span class="badge badge-purple" id="hud-paragon" style="display:none;">Paragon 0</span>
         </h1>
         <div class="hud-sub" id="hud-class-info">Classe: —</div>
         <div class="hud-sub" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:3px; align-items:center;">
@@ -1104,7 +1104,7 @@
       <button class="nav-tab" data-tab="ranking">🏅 Ranking Online</button>
       <button class="nav-tab" data-tab="skills">📜 Habilidades</button>
       <button class="nav-tab" data-tab="contracts">📋 Guilda<span class="tab-dot" id="dot-contracts" style="display:none;"></span></button>
-      <button class="nav-tab" data-tab="achievements">🌌 Prestígio</button>
+      <button class="nav-tab" data-tab="achievements">♾️ Paragon</button>
       <button class="nav-tab" data-tab="settings">⚙️ Save</button>
     </nav>
 
@@ -1355,7 +1355,7 @@
             <button class="btn-sm btn-gold" data-rank-sort="elo">⚔️ Liga & ELO</button>
             <button class="btn-sm" data-rank-sort="power">⚡ Poder</button>
             <button class="btn-sm" data-rank-sort="tower">🗼 Torre</button>
-            <button class="btn-sm" data-rank-sort="rebirths">🌌 Prestígio</button>
+            <button class="btn-sm" data-rank-sort="level">♾️ Nível e Paragon</button>
           </div>
           <div class="rank-table" id="ranking-table"></div>
         </div>
@@ -1405,18 +1405,21 @@
       </div>
     </section>
 
-    <!-- ABA 7: PRESTÍGIO, CONSTELAÇÕES & CONQUISTAS -->
+    <!-- ABA 7: PARAGON, CONSTELAÇÕES & CONQUISTAS -->
     <section class="tab-panel" id="tab-achievements">
       <div class="grid-2-eq">
         <div class="panel">
+          <div class="panel-title">
+            <span>♾️ Níveis Paragon</span>
+            <span class="badge badge-gold" id="paragon-points-badge">0 pontos</span>
+          </div>
+          <div id="paragon-panel" style="margin-bottom:16px;"></div>
+
           <div class="panel-title">
             <span>✨ Árvore de Constelações (Permanente)</span>
             <span class="badge badge-purple" id="constellation-shards-badge">0 🌌</span>
           </div>
           <div class="constellation-grid" id="constellations-grid"></div>
-
-          <div class="panel-title" style="margin-top:16px;"><span>🌌 Altar do Renascimento (Nível 100)</span></div>
-          <div class="item-card" id="rebirth-panel" style="flex-direction:column;"></div>
         </div>
 
         <div class="panel">
@@ -1433,23 +1436,13 @@
     <section class="tab-panel" id="tab-settings">
       <div class="grid-2-eq">
         <div class="panel">
-          <div class="panel-title"><span>☁️ Banco de Dados (Supabase) & Backup Local</span></div>
+          <div class="panel-title"><span>☁️ Save na Nuvem</span></div>
           <div id="settings-cloud-box" class="item-card" style="flex-direction:column; margin-bottom:12px; border-color:rgba(139,92,246,0.45);"></div>
           <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
-            Auto-save a cada <strong>15 segundos</strong> e após ações críticas (sincronizado automaticamente com o banco PostgreSQL quando logado).
+            O jogo salva sozinho na sua conta a cada <strong>15 segundos</strong> e depois de cada ação importante. É só entrar com o mesmo e-mail para continuar em outro aparelho.
           </p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <button class="btn-gold" id="btn-save-now">💾 Salvar Agora</button>
-            <button class="btn-arcane" id="btn-export-b64">📋 Código Base64</button>
-            <button class="btn-sm" id="btn-export-json">⬇️ Baixar .JSON</button>
-            <label style="display:inline-flex; align-items:center;">
-              <input type="file" id="input-import-json" accept=".json" style="display:none;" />
-              <span class="btn-sm" style="border:1px solid var(--border); background:var(--bg-card); border-radius:7px; padding:6px 10px; cursor:pointer; font-weight:600; font-size:0.78rem;">⬆️ Carregar .JSON</span>
-            </label>
-          </div>
-          <textarea id="save-textarea" placeholder="Código Base64 do save..."></textarea>
-          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-            <button class="btn-success" id="btn-import-b64">📥 Importar Base64</button>
             <button class="btn-danger" id="btn-reset-save" style="margin-left:auto;">🗑️ Apagar Save</button>
           </div>
         </div>
@@ -1674,6 +1667,16 @@
     </div>
   </div>
 
+  <!-- MODAL: RECOMEÇO DO REINO -->
+  <div class="modal-backdrop" id="modal-new-era" role="dialog" aria-modal="true" aria-labelledby="new-era-title">
+    <div class="modal-box">
+      <h2 id="new-era-title" style="color:var(--gold); margin-bottom:8px;">🌅 Um novo começo em Grimhold</h2>
+      <p style="font-size:0.88rem; margin-bottom:10px;">Para a disputa ser justa com quem chega agora, todos os heróis voltaram ao <strong>nível 1</strong>.</p>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Seus heróis continuam com o mesmo nome, classe e aparência. Cristais, VIP, Passe, auras, espaços extras e tudo o que você comprou continuam na sua conta.</p>
+      <button class="btn-gold" id="btn-close-new-era" style="width:100%;">Começar a nova jornada</button>
+    </div>
+  </div>
+
   <!-- MODAL: CHANCES DE DROP -->
   <div class="modal-backdrop" id="modal-odds" role="dialog" aria-modal="true" aria-labelledby="odds-title">
     <div class="modal-box odds-box">
@@ -1836,6 +1839,8 @@
         XP_UNDER_GRACE: 3,          // níveis abaixo do recomendado ainda sem perda de XP
         XP_UNDER_DECAY: 0.85,
         XP_MIN: 0.01,
+        PARAGON_XP_BASE: 0.25,      // 1º nível Paragon: fração do XP que o nível 100 pediria
+        PARAGON_XP_GROWTH: 0.04,    // cada nível Paragon pede mais 4% do valor do primeiro
         LEVEL_GAP_STEP: 0.04,       // por nível abaixo do recomendado: menos dano causado e mais dano recebido
         LEVEL_GAP_MAX: 0.5,
         ARMOR_PER_LEVEL: 8,         // reduz o peso da defesa dos monstros conforme o herói sobe de nível
@@ -1989,21 +1994,21 @@
         ],
 
         rivals: [
-          { id: 'rv1',  name: 'Garrick',      guild: 'Vigia do Norte',  classId: 'warrior', lv: 6,   elo: 220,  power: 280,    tower: 2,  rebirths: 0, rar: 'uncommon' },
-          { id: 'rv2',  name: 'Selene',       guild: 'Vela Cinzenta',   classId: 'mage',    lv: 11,  elo: 420,  power: 520,    tower: 5,  rebirths: 0, rar: 'rare', look: 'f' },
-          { id: 'rv3',  name: 'Vex',          guild: 'Adaga Silente',   classId: 'rogue',   lv: 16,  elo: 640,  power: 840,    tower: 8,  rebirths: 0, rar: 'rare' },
-          { id: 'rv4',  name: 'Thane Borin',  guild: 'Martelo Negro',   classId: 'warrior', lv: 22,  elo: 920,  power: 1350,   tower: 12, rebirths: 0, rar: 'rare' },
-          { id: 'rv5',  name: 'Morgath',      guild: 'Ordem da Cinza',  classId: 'mage',    lv: 28,  elo: 1180, power: 1950,   tower: 16, rebirths: 0, rar: 'epic' },
-          { id: 'rv6',  name: 'Nyxia',        guild: 'Eclipse Rubro',   classId: 'rogue',   lv: 34,  elo: 1480, power: 2700,   tower: 21, rebirths: 0, rar: 'epic', look: 'f' },
-          { id: 'rv7',  name: 'Valerius',     guild: 'Legião de Ferro', classId: 'warrior', lv: 42,  elo: 1780, power: 3900,   tower: 26, rebirths: 0, rar: 'epic' },
-          { id: 'rv8',  name: 'Isolde',       guild: 'Chama Astral',    classId: 'mage',    lv: 50,  elo: 2150, power: 5400,   tower: 32, rebirths: 0, rar: 'legendary', look: 'f' },
-          { id: 'rv9',  name: 'Kaelthas',     guild: 'Lâmina Oculta',   classId: 'rogue',   lv: 58,  elo: 2520, power: 7600,   tower: 38, rebirths: 1, rar: 'legendary' },
-          { id: 'rv10', name: 'Draven',       guild: 'Trono de Sangue', classId: 'warrior', lv: 67,  elo: 2950, power: 10800,  tower: 45, rebirths: 1, rar: 'legendary' },
-          { id: 'rv11', name: 'Seraphina',    guild: 'Círculo do Vazio',classId: 'mage',    lv: 76,  elo: 3450, power: 15200,  tower: 54, rebirths: 2, rar: 'legendary', look: 'f' },
-          { id: 'rv12', name: 'Riven',        guild: 'Sombras Eternas', classId: 'rogue',   lv: 84,  elo: 3980, power: 21500,  tower: 64, rebirths: 2, rar: 'mythic' },
-          { id: 'rv13', name: 'Aurelion',     guild: 'Deicidas',        classId: 'warrior', lv: 92,  elo: 4550, power: 31000,  tower: 76, rebirths: 3, rar: 'mythic' },
-          { id: 'rv14', name: 'Lady Noctis',  guild: 'Coven Primordial',classId: 'mage',    lv: 98,  elo: 5180, power: 44000,  tower: 92, rebirths: 5, rar: 'mythic', look: 'f' },
-          { id: 'rv15', name: 'Arthas Cinza', guild: 'Imortais',        classId: 'warrior', lv: 100, elo: 5900, power: 68000,  tower: 115,rebirths: 8, rar: 'mythic' }
+          { id: 'rv1',  name: 'Garrick',      guild: 'Vigia do Norte',  classId: 'warrior', lv: 6,   elo: 220,  power: 280,    tower: 2,  paragon: 0, rar: 'uncommon' },
+          { id: 'rv2',  name: 'Selene',       guild: 'Vela Cinzenta',   classId: 'mage',    lv: 11,  elo: 420,  power: 520,    tower: 5,  paragon: 0, rar: 'rare', look: 'f' },
+          { id: 'rv3',  name: 'Vex',          guild: 'Adaga Silente',   classId: 'rogue',   lv: 16,  elo: 640,  power: 840,    tower: 8,  paragon: 0, rar: 'rare' },
+          { id: 'rv4',  name: 'Thane Borin',  guild: 'Martelo Negro',   classId: 'warrior', lv: 22,  elo: 920,  power: 1350,   tower: 12, paragon: 0, rar: 'rare' },
+          { id: 'rv5',  name: 'Morgath',      guild: 'Ordem da Cinza',  classId: 'mage',    lv: 28,  elo: 1180, power: 1950,   tower: 16, paragon: 0, rar: 'epic' },
+          { id: 'rv6',  name: 'Nyxia',        guild: 'Eclipse Rubro',   classId: 'rogue',   lv: 34,  elo: 1480, power: 2700,   tower: 21, paragon: 0, rar: 'epic', look: 'f' },
+          { id: 'rv7',  name: 'Valerius',     guild: 'Legião de Ferro', classId: 'warrior', lv: 42,  elo: 1780, power: 3900,   tower: 26, paragon: 0, rar: 'epic' },
+          { id: 'rv8',  name: 'Isolde',       guild: 'Chama Astral',    classId: 'mage',    lv: 50,  elo: 2150, power: 5400,   tower: 32, paragon: 0, rar: 'legendary', look: 'f' },
+          { id: 'rv9',  name: 'Kaelthas',     guild: 'Lâmina Oculta',   classId: 'rogue',   lv: 58,  elo: 2520, power: 7600,   tower: 38, paragon: 0, rar: 'legendary' },
+          { id: 'rv10', name: 'Draven',       guild: 'Trono de Sangue', classId: 'warrior', lv: 67,  elo: 2950, power: 10800,  tower: 45, paragon: 0, rar: 'legendary' },
+          { id: 'rv11', name: 'Seraphina',    guild: 'Círculo do Vazio',classId: 'mage',    lv: 76,  elo: 3450, power: 15200,  tower: 54, paragon: 0, rar: 'legendary', look: 'f' },
+          { id: 'rv12', name: 'Riven',        guild: 'Sombras Eternas', classId: 'rogue',   lv: 84,  elo: 3980, power: 21500,  tower: 64, paragon: 0, rar: 'mythic' },
+          { id: 'rv13', name: 'Aurelion',     guild: 'Deicidas',        classId: 'warrior', lv: 92,  elo: 4550, power: 31000,  tower: 76, paragon: 0, rar: 'mythic' },
+          { id: 'rv14', name: 'Lady Noctis',  guild: 'Coven Primordial',classId: 'mage',    lv: 98,  elo: 5180, power: 44000,  tower: 92, paragon: 0, rar: 'mythic', look: 'f' },
+          { id: 'rv15', name: 'Arthas Cinza', guild: 'Imortais',        classId: 'warrior', lv: 100, elo: 5900, power: 68000,  tower: 115,paragon: 25, rar: 'mythic' }
         ],
 
         difficulties: {
@@ -2099,7 +2104,7 @@
           },
           {
             id: 6, name: 'Santuário dos Deuses Caídos', theme: 'sanctuary', recLv: 85, killsToBoss: 50,
-            desc: 'Ruínas celestiais corrompidas. O ápice mortal antes dos Renascimentos eternos.',
+            desc: 'Ruínas celestiais corrompidas. O ápice mortal, onde começa a escada sem fim dos níveis Paragon.',
             dropMat: 'void_prism', offlineGoldRate: 10500, offlineXpRate: 24000,
             enemies: [
               { id: 'seraph_b', name: 'Serafim Quebrado', model: 'spirit', color: '#b45309', eye: '#fef08a', hp: 20000, atk: 4500, def: 840, spd: 64, xp: 58000, gold: 13500 },
@@ -2111,6 +2116,16 @@
               mechanic: { every: 3, name: 'Julgamento Solar', type: 'void_nova', mult: 2.3, healPct: 0.04, desc: 'Chama divina (230% ATK, ignora 45% DEF e cura 4% HP)!' }
             }
           }
+        ],
+
+        // Níveis Paragon: 1 ponto por nível. max null = sem teto. O servidor confere os mesmos tetos em validate_character_save().
+        paragon: [
+          { id: 'might',     name: 'Força',    icon: '⚔️', per: 0.5, max: null, unit: '% ATK' },
+          { id: 'vigor',     name: 'Vigor',    icon: '❤️', per: 0.5, max: null, unit: '% HP e DEF' },
+          { id: 'haste',     name: 'Rapidez',  icon: '💨', per: 0.5, max: 50,   unit: '% Velocidade' },
+          { id: 'insight',   name: 'Estudo',   icon: '📖', per: 1,   max: 50,   unit: '% XP' },
+          { id: 'greed',     name: 'Cobiça',   icon: '🪙', per: 1,   max: 50,   unit: '% Ouro' },
+          { id: 'fate',      name: 'Destino',  icon: '🍀', per: 1,   max: 50,   unit: ' Sorte' }
         ],
 
         constellations: [
@@ -2147,7 +2162,7 @@
           { id: 'epic_gear', name: 'Toque Lendário', desc: 'Obtenha um equipamento Lendário.', rewardGold: 2200, rewardShards: 3, check: s => s.stats.legendariesFound >= 1 },
           { id: 'mythic_gear', name: 'Relíquia Mítica', desc: 'Obtenha um equipamento Mítico.', rewardGold: 18000, rewardShards: 12, check: s => s.stats.mythicsFound >= 1 },
           { id: 'upgrade_10', name: 'Mestre Ferreiro', desc: 'Aprimore um item até +10.', rewardGold: 6500, rewardShards: 6, check: s => s.stats.maxUpgradeReached >= 10 },
-          { id: 'rebirth_1', name: 'Eterno Renascido', desc: 'Realize seu primeiro Renascimento.', rewardGold: 12000, rewardShards: 15, check: s => s.prestige.rebirths >= 1 }
+          { id: 'paragon_1', name: 'Além do Ápice', desc: 'Alcance o primeiro nível Paragon.', rewardGold: 12000, rewardShards: 15, check: s => s.paragon.level >= 1 }
         ]
       };
 
@@ -2683,6 +2698,8 @@
       let accountData = null;
       let playerState = null;
       let currentRankSort = 'elo';
+      // Era dos saves. Quando o servidor aumenta o número (public.save_era), todo herói de uma era anterior volta ao nível 1.
+      let saveEra = 1;
 
       const CloudService = {
         client: null,
@@ -2779,9 +2796,17 @@
           return power;
         },
 
+        async loadSaveEra() {
+          const { data, error } = await this.client.rpc('save_era');
+          // Banco ainda sem a função: nenhum reset foi feito. Outro erro interrompe o login, para não carregar um save antigo.
+          if (error && error.code !== 'PGRST202') throw error;
+          saveEra = Math.max(1, Number(data) || 1);
+        },
+
         async pullAccountFromCloud() {
           if (!this.isLoggedIn()) return null;
           const uid = this.user.id;
+          await this.loadSaveEra();
           const [{ data: prof, error: pErr }, { data: rows, error: cErr }] = await Promise.all([
             this.client.from('profiles').select('*').eq('id', uid).maybeSingle(),
             this.client.from('characters').select('*').eq('user_id', uid).order('updated_at', { ascending: false })
@@ -2795,12 +2820,13 @@
             active_slot_id: null
           };
 
-          const cloudChars = {};
+          const cloudChars = {}, restarted = [];
           (rows || []).forEach(r => {
             const migrated = SaveManager.migrate(r.save_data);
             if (migrated && GameData.classes[migrated.classId]) {
               migrated.charId = r.slot_id;
               cloudChars[r.slot_id] = migrated;
+              if ((r.save_data.era || 1) < saveEra) restarted.push(migrated);
             }
           });
 
@@ -2819,6 +2845,8 @@
             accountData = { accountVersion: 4, activeSlotId, characters: cloudChars };
             localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accountData));
           }
+          for (const ch of restarted) await this.pushCharacterNow(ch);
+          if (restarted.length > 0) document.getElementById('modal-new-era').classList.add('open');
 
           this.lastSyncAt = new Date();
           this.lastError = null;
@@ -2871,7 +2899,6 @@
               elo: ch.ranking?.elo || 150,
               power,
               max_tower_floor: ch.world?.maxTowerFloor || 0,
-              rebirths: ch.prestige?.rebirths || 0,
               difficulty: ch.world?.difficulty || 'normal',
               weapon_rarity: ch.equipment?.weapon?.rarity || 'common',
               armor_rarity: ch.equipment?.armor?.rarity || 'common',
@@ -2887,6 +2914,8 @@
             return true;
           } catch (err) {
             console.error('Supabase push error:', err);
+            // Página aberta desde antes do reset: recarrega para buscar o herói recomeçado
+            if (String(err.message).includes('SAVE_DE_ERA_ANTERIOR')) { location.reload(); return false; }
             this.lastError = err.message || 'Falha ao salvar no banco';
             if (el) el.textContent = '⚠️ Local (erro nuvem)';
             this.updateAuthUI();
@@ -2929,7 +2958,7 @@
               elo: r.elo || 150,
               power: r.power || 100,
               tower: r.tower || 0,
-              rebirths: r.rebirths || 0,
+              paragon: r.paragon || 0,
               rar: r.rar || 'common',
               armRar: r.arm_rar || 'common',
               isFounder: Boolean(r.is_founder),
@@ -3278,7 +3307,7 @@
           return t;
         },
         missionProgress(m) {
-          if (m.metric === 'level') return playerState.prestige.rebirths > 0 ? m.target : playerState.level;
+          if (m.metric === 'level') return playerState.level;
           if (m.metric === 'tower_floor') return playerState.world.maxTowerFloor || 0;
           if (m.kind === 'daily') {
             SaveManager.checkDailyReset();
@@ -3759,7 +3788,7 @@
         return { ...e, id: String(e.id), name: String(e.name || 'Herói').slice(0, 40), guild: String(e.guild || 'Grimhold').slice(0, 40),
           classId: Object.hasOwn(GameData.classes, e.classId) ? e.classId : 'warrior',
           look: e.look === 'f' ? 'f' : 'm',
-          lv: int(e.lv, 1), elo: int(e.elo, 0), power: int(e.power, 1), tower: int(e.tower, 0), rebirths: int(e.rebirths, 0),
+          lv: int(e.lv, 1), elo: int(e.elo, 0), power: int(e.power, 1), tower: int(e.tower, 0), paragon: int(e.paragon, 0),
           rar: rar(e.rar), armRar: rar(e.armRar) };
       }
 
@@ -3799,6 +3828,7 @@
 
         return {
           saveVersion: CURRENT_SAVE_VERSION,
+          era: saveEra,
           createdAt: Date.now(),
           lastLoginTimestamp: Date.now(),
           name, classId,
@@ -3815,7 +3845,8 @@
           world: { mode: 'world', difficulty: 'normal', currentZone: 0, unlockedZone: 0, zoneKills: [0,0,0,0,0,0,0], bossesDefeated: [false,false,false,false,false,false,false], towerFloor: 1, maxTowerFloor: 0 },
           bestiary: {}, // { monsterId: kills }
           ranking: { elo: 150, wins: 0, losses: 0, claimedLeagues: ['bronze'], friends: [] },
-          prestige: { rebirths: 0, astralShards: 0, constellations: { blade: 0, bastion: 0, wisdom: 0, fortune: 0, forge: 0, chronos: 0 } },
+          paragon: { level: 0, xp: 0, points: {} },
+          prestige: { astralShards: 0, constellations: { blade: 0, bastion: 0, wisdom: 0, fortune: 0, forge: 0, chronos: 0 } },
           daily: { lastClaimDate: '', streak: 0, contracts: createDailyContracts(today) },
           achievements: [],
           stats: { enemiesKilled: 0, bossesKilled: 0, abyssBossKilled: 0, godBossKilled: 0, goldEarned: 150, itemsCrafted: 0, legendariesFound: 0, mythicsFound: 0, maxUpgradeReached: 0, deaths: 0 },
@@ -3823,9 +3854,37 @@
         };
       }
 
+      // Equipamento inicial. generateItem usa o herói ativo, então ele é trocado durante a criação.
+      function giveStarterKit(hero) {
+        const active = playerState;
+        try {
+          playerState = hero;
+          hero.equipment.weapon = InventorySystem.generateItem(1, 'weapon', 'uncommon');
+          InventorySystem.addGem('ruby', 1);
+          const st = ProgressionSystem.computeStats();
+          hero.currentHp = st.maxHp;
+          hero.currentMp = st.maxMp;
+        } finally { playerState = active; }
+      }
+
       const SaveManager = {
+        // Recomeço da era: o herói volta ao nível 1 e guarda só quem ele é e o que veio de compras.
+        // O resto das compras fica em account_entitlements, que o reset não toca.
+        restart(old) {
+          if (!GameData.classes[old.classId]) return null;
+          const hero = createDefaultState(String(old.name || 'Herói').slice(0, 20), old.classId, old.look === 'f' ? 'f' : 'm');
+          hero.charId = old.charId;
+          if (old.heldChests > 0) hero.heldChests = old.heldChests; // baús do Passe ainda fechados
+          if (old.seasonTrack) hero.seasonTrack = old.seasonTrack;  // missões do Passe
+          if (old.settings && old.settings.sound === false) hero.settings.sound = false;
+          giveStarterKit(hero);
+          return hero;
+        },
+
         migrate(data) {
           if (!data || typeof data !== 'object') return null;
+          if ((data.era || 1) < saveEra) data = this.restart(data);
+          if (!data) return null;
           if (!data.equipment) data.equipment = {};
           ['weapon', 'armor', 'helm', 'boots', 'ring', 'amulet'].forEach(sl => {
             if (data.equipment[sl] === undefined) data.equipment[sl] = null;
@@ -3852,11 +3911,15 @@
           if (!Array.isArray(data.ranking.friends)) data.ranking.friends = [];
           if (!Array.isArray(data.ranking.claimedLeagues)) data.ranking.claimedLeagues = ['bronze'];
 
-          if (!data.prestige) data.prestige = { rebirths: 0, astralShards: 0, constellations: {} };
+          if (!data.prestige) data.prestige = { astralShards: 0, constellations: {} };
           if (!data.prestige.constellations) data.prestige.constellations = {};
           GameData.constellations.forEach(c => {
             if (typeof data.prestige.constellations[c.id] !== 'number') data.prestige.constellations[c.id] = 0;
           });
+          delete data.prestige.rebirths; // o Renascimento deu lugar aos níveis Paragon
+          if (Array.isArray(data.achievements)) data.achievements = data.achievements.filter(id => GameData.achievements.some(a => a.id === id));
+          if (!data.paragon) data.paragon = { level: 0, xp: 0, points: {} };
+          ProgressionSystem.fixParagonPoints(data.paragon);
 
           const today = getTodayKey();
           if (!data.daily) data.daily = { lastClaimDate: '', streak: 0, contracts: createDailyContracts(today) };
@@ -3898,7 +3961,7 @@
               : `✓ ${reason} (${new Date().toLocaleTimeString('pt-BR')})`;
           }
           if (CloudService.isLoggedIn()) {
-            const urgent = immediateCloud || ['Manual', 'Criação', 'Level Up', 'Renascimento', 'Chefe', 'Troca', 'Importação', 'Import JSON', 'Saída'].includes(reason);
+            const urgent = immediateCloud || ['Manual', 'Criação', 'Level Up', 'Chefe', 'Troca', 'Paragon', 'Saída'].includes(reason);
             CloudService.schedulePush(playerState, urgent);
           }
         },
@@ -4046,7 +4109,6 @@
         },
 
         getMultipliers() {
-          const r = playerState.prestige.rebirths || 0;
           const c = playerState.prestige.constellations || {};
           const lg = this.getCurrentLeague();
           const passives = this.getActivePassives();
@@ -4056,12 +4118,11 @@
           const vipLuck = MonetizationSystem.isVip() ? 20 : 0;
           const boostLuck = MonetizationSystem.hasLuckBoost() ? 60 : 0;
           return {
-            atk:  (1 + r * 0.20) * (1 + (c.blade || 0) * 0.12) * (1 + lg.atkPct / 100),
-            defHp:(1 + r * 0.20) * (1 + (c.bastion || 0) * 0.12) * (1 + lg.atkPct / 120),
-            base: (1 + r * 0.20),
-            xp:   (1 + r * 0.30) * (1 + (c.wisdom || 0) * 0.15) * vipMult * xpElixir,
-            gold: (1 + r * 0.30) * (1 + (c.fortune || 0) * 0.15) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * ((sets.gilded || 0) >= 2 ? 1.15 : 1) * vipMult * xpElixir,
-            luckBonus: (c.fortune || 0) * 6 + vipLuck + boostLuck,
+            atk:  (1 + (c.blade || 0) * 0.12) * (1 + lg.atkPct / 100),
+            defHp:(1 + (c.bastion || 0) * 0.12) * (1 + lg.atkPct / 120),
+            xp:   (1 + (c.wisdom || 0) * 0.15) * (1 + this.paragonBonus('insight') / 100) * vipMult * xpElixir,
+            gold: (1 + (c.fortune || 0) * 0.15) * (1 + this.paragonBonus('greed') / 100) * (1 + lg.goldPct / 100) * (passives.has('midas') ? 1.25 : 1) * ((sets.gilded || 0) >= 2 ? 1.15 : 1) * vipMult * xpElixir,
+            luckBonus: (c.fortune || 0) * 6 + this.paragonBonus('fate') + vipLuck + boostLuck,
             upgradeCostMult: Math.max(0.35, 1 - (c.forge || 0) * 0.04),
             upgradePowerStep: 0.09 + (c.forge || 0) * 0.015
           };
@@ -4075,12 +4136,12 @@
 
           const s = {
             maxHp: Math.floor((cls.baseStats.maxHp + cls.growth.maxHp * lv) * m.defHp),
-            maxMp: Math.floor((cls.baseStats.maxMp + cls.growth.maxMp * lv) * m.base),
+            maxMp: Math.floor(cls.baseStats.maxMp + cls.growth.maxMp * lv),
             atk:   Math.floor((cls.baseStats.atk + cls.growth.atk * lv) * m.atk),
             def:   Math.floor((cls.baseStats.def + cls.growth.def * lv) * m.defHp),
-            spd:   Math.floor((cls.baseStats.spd + cls.growth.spd * lv) * m.base),
+            spd:   Math.floor(cls.baseStats.spd + cls.growth.spd * lv),
             crit:  +(cls.baseStats.crit + cls.growth.crit * lv).toFixed(1),
-            luck:  Math.floor((cls.baseStats.luck + cls.growth.luck * lv) * m.base) + m.luckBonus
+            luck:  Math.floor(cls.baseStats.luck + cls.growth.luck * lv) + m.luckBonus
           };
 
           Object.values(playerState.equipment).forEach(item => {
@@ -4102,14 +4163,77 @@
           else if (playerState.classId === 'mage') { s.maxMp = Math.floor(s.maxMp * 1.25); }
           else if (playerState.classId === 'rogue') { s.crit += 12; s.spd = Math.floor(s.spd * 1.20); s.luck = Math.floor(s.luck * 1.20); }
 
+          // Paragon: por último, para o bônus valer exatamente o que a tela promete
+          s.atk = Math.floor(s.atk * (1 + this.paragonBonus('might') / 100));
+          const vigor = 1 + this.paragonBonus('vigor') / 100;
+          s.maxHp = Math.floor(s.maxHp * vigor); s.def = Math.floor(s.def * vigor);
+          s.spd = Math.floor(s.spd * (1 + this.paragonBonus('haste') / 100));
+
           s.crit = Math.min(92, +s.crit.toFixed(1));
           s.power = Math.floor(s.atk * 3.2 + s.def * 2.2 + s.maxHp * 0.35 + s.spd * 1.6 + s.crit * 5);
           return s;
         },
 
+        // ---- Níveis Paragon: depois do nível máximo, o mesmo XP sobe uma escada sem fim ----
+        paragonXpFor(level) { return Math.floor(this.xpForLevel(MAX_LEVEL) * BALANCE.PARAGON_XP_BASE * (1 + BALANCE.PARAGON_XP_GROWTH * level)); },
+        paragonPoints(id) { return (playerState.paragon && playerState.paragon.points[id]) || 0; },
+        paragonBonus(id) { return +(this.paragonPoints(id) * GameData.paragon.find(p => p.id === id).per).toFixed(1); },
+        paragonFree() { return playerState.paragon.level - GameData.paragon.reduce((sum, p) => sum + this.paragonPoints(p.id), 0); },
+        // Distribuição impossível (mais pontos que níveis, acima do teto): devolve tudo para distribuir de novo
+        fixParagonPoints(pg) {
+          pg.level = Math.max(0, Math.floor(pg.level) || 0);
+          pg.xp = Math.max(0, Math.floor(pg.xp) || 0);
+          const pts = pg.points && typeof pg.points === 'object' ? pg.points : {};
+          const clean = {};
+          GameData.paragon.forEach(p => { if (pts[p.id] > 0) clean[p.id] = Math.floor(pts[p.id]); });
+          const ok = Object.values(clean).reduce((a, b) => a + b, 0) <= pg.level && GameData.paragon.every(p => !p.max || (clean[p.id] || 0) <= p.max);
+          pg.points = ok ? clean : {};
+        },
+        spendParagon(id, qty = 1) {
+          const def = GameData.paragon.find(p => p.id === id);
+          if (!def) return;
+          const add = Math.min(qty, this.paragonFree(), def.max ? def.max - this.paragonPoints(id) : Infinity);
+          if (add <= 0) return;
+          playerState.paragon.points[id] = this.paragonPoints(id) + add;
+          SoundEngine.play('magic');
+          SaveManager.save('Paragon');
+          UIRenderer.renderAll();
+        },
+        resetParagonPoints() {
+          playerState.paragon.points = {};
+          const st = this.computeStats();
+          playerState.currentHp = Math.min(playerState.currentHp, st.maxHp);
+          SaveManager.save('Paragon');
+          UIRenderer.toast('♾️ Pontos Paragon devolvidos. Distribua como quiser.');
+          UIRenderer.renderAll();
+        },
+        gainParagonXp(amount) {
+          const pg = playerState.paragon, before = pg.level;
+          let shards = 0;
+          pg.xp += amount;
+          while (pg.xp >= this.paragonXpFor(pg.level)) {
+            pg.xp -= this.paragonXpFor(pg.level);
+            pg.level++;
+            shards += pg.level % 10 === 0 ? 6 : 1; // Fragmentos Astrais para as Constelações
+          }
+          if (pg.level === before) return;
+          playerState.prestige.astralShards += shards;
+          const st = this.computeStats();
+          playerState.currentHp = st.maxHp;
+          playerState.currentMp = st.maxMp;
+          SoundEngine.play('levelup');
+          CombatEngine.log(`♾️ PARAGON ${pg.level}! +${pg.level - before} ponto(s) para distribuir e +${shards} Frag. Astrais.`, 'mythic');
+          BattleRenderer.spawnBurst(200, 235, '#c084fc', 32, true);
+          BattleRenderer.addFloat(200, 120, `PARAGON ${pg.level}!`, '#c084fc', 1.4);
+          UIRenderer.toast(`♾️ Nível Paragon ${pg.level}! Distribua o ponto na aba Paragon. +${shards}🌌`);
+          this.checkAchievements();
+          SaveManager.save('Level Up');
+        },
+
         gainXp(amount) {
-          if (playerState.level >= MAX_LEVEL) return;
-          playerState.xp += Math.floor(amount);
+          amount = Math.floor(amount);
+          if (playerState.level >= MAX_LEVEL) { this.gainParagonXp(amount); return; }
+          playerState.xp += amount;
           let leveledUp = false;
           while (playerState.level < MAX_LEVEL && playerState.xp >= this.xpForLevel(playerState.level)) {
             playerState.xp -= this.xpForLevel(playerState.level);
@@ -4117,7 +4241,8 @@
             playerState.skillPoints++;
             leveledUp = true;
           }
-          if (playerState.level >= MAX_LEVEL) playerState.xp = 0;
+          let overflow = 0;
+          if (playerState.level >= MAX_LEVEL) { overflow = playerState.xp; playerState.xp = 0; }
 
           if (leveledUp) {
             const st = this.computeStats();
@@ -4131,6 +4256,7 @@
             this.checkAchievements();
             SaveManager.save('Level Up');
           }
+          if (overflow > 0) this.gainParagonXp(overflow);
         },
 
         checkLeaguePromotion() {
@@ -4221,39 +4347,6 @@
             }
           });
           if (unlockedAny) SaveManager.save('Conquista');
-        },
-
-        performRebirth() {
-          if (playerState.level < MAX_LEVEL) return;
-          const shardGain = 15 + Math.floor((playerState.world.maxTowerFloor || 0) / 3);
-          if (!confirm(`Renascimento resetará Nível, Zonas e Equipamentos (incluindo Mochila e Armário), mantendo Conquistas, Liga/Ranking, Bestiário, Gemas e Constelações. Ganho: +${shardGain}🌌 e +20% Stats / +30% XP & Ouro permanentes. Confirmar?`)) return;
-
-          CombatEngine.stopAutoBattle();
-          CombatEngine.enemy = null;
-          const fresh = createDefaultState(playerState.name, playerState.classId, playerState.look);
-          fresh.achievements = [...playerState.achievements];
-          fresh.stats = { ...playerState.stats };
-          fresh.daily = JSON.parse(JSON.stringify(playerState.daily));
-          fresh.bestiary = { ...playerState.bestiary };
-          fresh.ranking = JSON.parse(JSON.stringify(playerState.ranking));
-          fresh.gems = [...playerState.gems];
-          fresh.heldChests = playerState.heldChests || 0;
-          fresh.seasonTrack = playerState.seasonTrack;
-          fresh.world.maxTowerFloor = playerState.world.maxTowerFloor;
-          fresh.prestige = {
-            rebirths: playerState.prestige.rebirths + 1,
-            astralShards: playerState.prestige.astralShards + shardGain,
-            constellations: { ...playerState.prestige.constellations }
-          };
-          fresh.equipment.weapon = InventorySystem.generateItem(1, 'weapon', 'rare');
-          playerState = fresh;
-          const st = this.computeStats();
-          playerState.currentHp = st.maxHp; playerState.currentMp = st.maxMp;
-          SoundEngine.play('mythic');
-          this.checkAchievements();
-          SaveManager.save('Renascimento');
-          UIRenderer.toast(`🌌 Renascimento #${playerState.prestige.rebirths}!`);
-          UIRenderer.renderAll();
         }
       };
 
@@ -5211,7 +5304,7 @@
             elo: playerState.ranking.elo,
             power: st.power,
             tower: playerState.world.maxTowerFloor,
-            rebirths: playerState.prestige.rebirths,
+            paragon: playerState.paragon.level,
             rar: playerState.equipment.weapon ? playerState.equipment.weapon.rarity : 'common',
             armRar: playerState.equipment.armor ? playerState.equipment.armor.rarity : 'common',
             isFounder: MonetizationSystem.isFounder(),
@@ -5229,7 +5322,7 @@
               elo: ch.ranking?.elo || 150,
               power: CloudService.computeCharacterPower(ch),
               tower: ch.world?.maxTowerFloor || 0,
-              rebirths: ch.prestige?.rebirths || 0,
+              paragon: ch.paragon?.level || 0,
               rar: ch.equipment?.weapon?.rarity || 'common',
               armRar: ch.equipment?.armor?.rarity || 'common',
               isFounder: MonetizationSystem.isFounder(),
@@ -5243,7 +5336,8 @@
           const all = MonetizationSystem.rankMode === 'online'
             ? [...cloudPlayers, ...myAlts, me]
             : [...GameData.rivals, ...playerState.ranking.friends.map(cleanRankEntry), ...myAlts, ...cloudPlayers, me];
-          all.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
+          const score = r => sortBy === 'level' ? r.lv * 1e6 + (r.paragon || 0) : r[sortBy] || 0;
+          all.sort((a, b) => score(b) - score(a));
           return all;
         },
 
@@ -5299,7 +5393,7 @@
             elo: playerState.ranking.elo,
             power: st.power,
             tower: playerState.world.maxTowerFloor,
-            rebirths: playerState.prestige.rebirths,
+            paragon: playerState.paragon.level,
             rar: playerState.equipment.weapon ? playerState.equipment.weapon.rarity : 'common',
             armRar: playerState.equipment.armor ? playerState.equipment.armor.rarity : 'common'
           };
@@ -6753,7 +6847,7 @@
           this.renderRanking();
           this.renderSkills();
           this.renderContracts();
-          this.renderPrestigeAndAchievements();
+          this.renderParagonAndAchievements();
           this.renderLifetimeStats();
           OddsModal.refresh();
         },
@@ -6762,7 +6856,9 @@
           const st = ProgressionSystem.computeStats();
           const cls = GameData.classes[playerState.classId];
           const lg = ProgressionSystem.getCurrentLeague();
-          const xpReq = ProgressionSystem.xpForLevel(playerState.level);
+          const maxed = playerState.level >= MAX_LEVEL, pg = playerState.paragon;
+          const xpNow = maxed ? pg.xp : playerState.xp;
+          const xpReq = maxed ? ProgressionSystem.paragonXpFor(pg.level) : ProgressionSystem.xpForLevel(playerState.level);
 
           const wepRar = playerState.equipment.weapon ? playerState.equipment.weapon.rarity : 'common';
           const armRar = playerState.equipment.armor ? playerState.equipment.armor.rarity : 'common';
@@ -6772,21 +6868,21 @@
           hudImg.src = AssetManager.getHeroSrc(playerState.classId, playerState.look);
 
           document.getElementById('hud-name').textContent = playerState.name;
-          document.getElementById('hud-level').textContent = playerState.level >= MAX_LEVEL ? `Nv. ${MAX_LEVEL} (MAX)` : `Nv. ${playerState.level}`;
+          document.getElementById('hud-level').textContent = `Nv. ${playerState.level}`;
           document.getElementById('hud-class-info').textContent = `${classLabel(cls.id, playerState.look)} (${playerState.look === 'f' ? cls.titleF : cls.title}) • ${cls.passiveDesc}`;
           document.getElementById('hud-league-badge').textContent = `${lg.icon} ${lg.name} (${playerState.ranking.elo} ELO)`;
           document.getElementById('hud-streak-info').textContent = playerState.daily.streak > 0 ? `🔥 ${playerState.daily.streak}d` : '';
 
-          const rebBadge = document.getElementById('hud-rebirth');
-          rebBadge.style.display = playerState.prestige.rebirths > 0 ? 'inline-block' : 'none';
-          rebBadge.textContent = `🌌 Renascimento ${playerState.prestige.rebirths}`;
+          const pgBadge = document.getElementById('hud-paragon');
+          pgBadge.style.display = maxed ? 'inline-block' : 'none';
+          pgBadge.textContent = `♾️ Paragon ${pg.level}`;
 
           document.getElementById('hud-hp-text').textContent = `${playerState.currentHp.toLocaleString('pt-BR')} / ${st.maxHp.toLocaleString('pt-BR')}`;
           document.getElementById('hud-mp-text').textContent = `${playerState.currentMp.toLocaleString('pt-BR')} / ${st.maxMp.toLocaleString('pt-BR')}`;
-          document.getElementById('hud-xp-text').textContent = playerState.level >= MAX_LEVEL ? 'NÍVEL MÁXIMO' : `${playerState.xp.toLocaleString('pt-BR')} / ${xpReq.toLocaleString('pt-BR')}`;
+          document.getElementById('hud-xp-text').textContent = `${xpNow.toLocaleString('pt-BR')} / ${xpReq.toLocaleString('pt-BR')}`;
           document.getElementById('hud-hp-bar').style.width = `${Math.min(100, (playerState.currentHp / st.maxHp) * 100)}%`;
           document.getElementById('hud-mp-bar').style.width = `${Math.min(100, (playerState.currentMp / st.maxMp) * 100)}%`;
-          document.getElementById('hud-xp-bar').style.width = playerState.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (playerState.xp / xpReq) * 100)}%`;
+          document.getElementById('hud-xp-bar').style.width = `${Math.min(100, (xpNow / xpReq) * 100)}%`;
 
           document.getElementById('hud-gold').textContent = playerState.gold.toLocaleString('pt-BR');
           document.getElementById('hud-crystals').textContent = (MonetizationSystem.entitlements.grimshards || 0).toLocaleString('pt-BR');
@@ -7434,7 +7530,7 @@
             const metric = currentRankSort === 'elo' ? `${rLg.icon} ${r.elo} ELO`
               : currentRankSort === 'power' ? `⚡ ${r.power.toLocaleString('pt-BR')}`
               : currentRankSort === 'tower' ? `🗼 Andar ${r.tower}`
-              : `🌌 ${r.rebirths} Renasc.`;
+              : r.paragon > 0 ? `♾️ Paragon ${r.paragon}` : `Nível ${r.lv}`;
             const posLabel = idx === 0 ? '👑 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`;
             const podiumCls = idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : idx === 2 ? 'top-3' : '';
             const auraObj = r.equippedAura ? MonetizationSystem.AURAS[r.equippedAura] : null;
@@ -7449,7 +7545,7 @@
                     ${r.isVip ? '<span class="badge badge-purple">👑 VIP</span>' : ''}
                     ${r.isMe ? '<span class="badge badge-gold">VOCÊ</span>' : r.isCloud ? '<span class="badge" style="border-color:#22c55e;color:#86efac;">🌐 ONLINE</span>' : r.isFriend ? '<span class="badge" style="border-color:#38bdf8;color:#7dd3fc;">AMIGO</span>' : ''}
                   </div>
-                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${classLabel(r.classId, r.look)} Nv.${r.lv} • ${escapeHtml(r.guild)}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">${GameData.classes[r.classId].icon} ${classLabel(r.classId, r.look)} Nv.${r.lv}${r.paragon > 0 ? ` ♾️${r.paragon}` : ''} • ${escapeHtml(r.guild)}</div>
                 </div>
                 <div class="rank-metric" style="font-weight:700; font-size:0.83rem; color:var(--gold); text-align:right;">${metric}</div>
                 <div>
@@ -7519,7 +7615,7 @@
             </button>`;
         },
 
-        renderPrestigeAndAchievements() {
+        renderParagonAndAchievements() {
           document.getElementById('constellation-shards-badge').textContent = `${playerState.prestige.astralShards} 🌌`;
           document.getElementById('constellations-grid').innerHTML = GameData.constellations.map(c => {
             const lv = playerState.prestige.constellations[c.id] || 0;
@@ -7534,19 +7630,7 @@
             </div>`;
           }).join('');
 
-          const m = ProgressionSystem.getMultipliers();
-          const canRebirth = playerState.level >= MAX_LEVEL;
-          const nextGain = 15 + Math.floor((playerState.world.maxTowerFloor || 0) / 3);
-          document.getElementById('rebirth-panel').innerHTML = `
-            <div class="stats-grid" style="width:100%; margin-bottom:8px;">
-              <div class="stat-pill"><span>🌌 Renascimentos</span><span>${playerState.prestige.rebirths}</span></div>
-              <div class="stat-pill"><span>⚔️ Mult. ATK Total</span><span>+${Math.round((m.atk - 1) * 100)}%</span></div>
-              <div class="stat-pill"><span>✨ Mult. XP Total</span><span>+${Math.round((m.xp - 1) * 100)}%</span></div>
-              <div class="stat-pill"><span>🪙 Mult. Ouro Total</span><span>+${Math.round((m.gold - 1) * 100)}%</span></div>
-            </div>
-            <button class="btn-mythic" id="btn-do-rebirth" ${canRebirth ? '' : 'disabled'} style="width:100%; padding:10px;">
-              ${canRebirth ? `🌌 REALIZAR RENASCIMENTO (+${nextGain}🌌)` : `Alcance o Nível ${MAX_LEVEL} (Atual: ${playerState.level})`}
-            </button>`;
+          this.renderParagon();
 
           document.getElementById('ach-count-badge').textContent = `${playerState.achievements.length} / ${GameData.achievements.length}`;
           document.getElementById('achievements-list').innerHTML = GameData.achievements.map(a => {
@@ -7556,6 +7640,33 @@
               <span class="badge ${done ? 'badge-gold' : ''}">${done ? 'Concluída' : `+${a.rewardGold}🪙 +${a.rewardShards}🌌`}</span>
             </div>`;
           }).join('');
+        },
+
+        renderParagon() {
+          const pg = playerState.paragon, open = playerState.level >= MAX_LEVEL;
+          const free = ProgressionSystem.paragonFree(), req = ProgressionSystem.paragonXpFor(pg.level);
+          document.getElementById('paragon-points-badge').textContent = `${free} ${free === 1 ? 'ponto livre' : 'pontos livres'}`;
+          document.getElementById('paragon-panel').innerHTML = `
+            <p style="font-size:0.8rem; color:var(--text-muted);">${open
+              ? 'Todo XP que você ganha agora enche a escada Paragon, que não tem fim. Cada nível dá 1 ponto e 1 🌌, e a cada 10 níveis vêm mais 5 🌌.'
+              : `🔒 Abre no nível ${MAX_LEVEL} (você está no ${playerState.level}). A partir dali, todo XP vira níveis Paragon, sem fim, e cada um dá 1 ponto para melhorar o herói.`}</p>
+            ${open ? `<div class="bar-wrap bar-xp" style="margin-top:8px;">
+              <div class="bar-label"><span>Paragon ${pg.level}</span><span>${pg.xp.toLocaleString('pt-BR')} / ${req.toLocaleString('pt-BR')}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pg.xp / req * 100)}%;"></div></div>
+            </div>` : ''}
+            <div class="constellation-grid">${GameData.paragon.map(p => {
+              const pts = ProgressionSystem.paragonPoints(p.id), full = p.max && pts >= p.max;
+              const num = v => v.toLocaleString('pt-BR');
+              const btn = qty => `<button class="btn-sm btn-arcane" style="flex:1;" data-paragon="${p.id}" data-qty="${qty}" aria-label="Pôr ${qty} em ${p.name}" ${free < 1 || full ? 'disabled' : ''}>+${qty}</button>`;
+              return `<div class="star-node">
+                <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.84rem;">
+                  <span>${p.icon} ${p.name}</span><span class="badge badge-purple">${pts}${p.max ? `/${p.max}` : ''}</span>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">+${num(p.per)}${p.unit} por ponto. Agora: <strong style="color:var(--gold);">+${num(ProgressionSystem.paragonBonus(p.id))}${p.unit}</strong></div>
+                ${full ? '<span class="badge badge-gold">MÁXIMO</span>' : `<div style="display:flex; gap:6px;">${btn(1)}${btn(10)}</div>`}
+              </div>`;
+            }).join('')}</div>
+            ${free < pg.level ? '<button class="btn-sm" id="btn-paragon-reset" style="margin-top:8px;">↩️ Redistribuir pontos (grátis)</button>' : ''}`;
         },
 
         renderLifetimeStats() {
@@ -7568,7 +7679,7 @@
             <div class="stat-pill"><span>🪙 Ouro Total</span><span>${s.goldEarned.toLocaleString('pt-BR')}</span></div>
             <div class="stat-pill"><span>🌟 Lendários / Míticos</span><span>${s.legendariesFound} / ${s.mythicsFound}</span></div>
             <div class="stat-pill"><span>⚒️ Maior Upgrade</span><span>+${s.maxUpgradeReached}</span></div>
-            <div class="stat-pill"><span>📦 Versão do Save</span><span>v${playerState.saveVersion}</span></div>`;
+            <div class="stat-pill"><span>♾️ Nível Paragon</span><span>${playerState.paragon.level}</span></div>`;
           CloudService.updateAuthUI();
         }
       };
@@ -7779,7 +7890,7 @@
           try {
             playerState = {
               classId: sim.classId, level: sim.level, equipment: {}, ranking: { elo: 0 },
-              prestige: { rebirths: 0, constellations: {} }, world: { difficulty: sim.difficulty, unlockedZone: 0 }
+              prestige: { constellations: {} }, world: { difficulty: sim.difficulty, unlockedZone: 0 }
             };
             MonetizationSystem.entitlements = { boost_luck_until: sim.amulet ? new Date(Date.now() + 3600000).toISOString() : null };
             return fn();
@@ -8135,7 +8246,7 @@
                 <li><strong>Registros técnicos:</strong> endereço IP e dados do navegador podem ser registrados pelos serviços que mantêm o jogo no ar, para segurança e funcionamento. Bases: obrigação legal e legítimo interesse.</li>
               </ul>
               <h3>3. O que outros jogadores veem</h3>
-              <p>O Ranking mostra o nome e a classe do herói, nível, ELO, poder, andar da Torre, renascimentos, raridade dos equipamentos, aura e os selos VIP e Fundador. Evite usar seu nome real no herói. E-mail e CPF não aparecem no Ranking.</p>
+              <p>O Ranking mostra o nome e a classe do herói, nível, ELO, poder, andar da Torre, nível Paragon, raridade dos equipamentos, aura e os selos VIP e Fundador. Evite usar seu nome real no herói. E-mail e CPF não aparecem no Ranking.</p>
               <h3>4. Com quem os dados são compartilhados</h3>
               <ul>
                 <li><strong>Supabase:</strong> login e banco de dados. Local de armazenamento: ${f('regiaoDados')}.</li>
@@ -8531,51 +8642,16 @@
           const btn = e.target.closest('[data-constellation]');
           if (btn && !btn.disabled) ProgressionSystem.upgradeConstellation(btn.dataset.constellation);
         });
-        document.getElementById('rebirth-panel').addEventListener('click', e => {
-          if (e.target.id === 'btn-do-rebirth') ProgressionSystem.performRebirth();
+        document.getElementById('paragon-panel').addEventListener('click', e => {
+          const btn = e.target.closest('[data-paragon]');
+          if (btn && !btn.disabled) ProgressionSystem.spendParagon(btn.dataset.paragon, Number(btn.dataset.qty));
+          else if (e.target.id === 'btn-paragon-reset') ProgressionSystem.resetParagonPoints();
         });
 
         // Save/Backup
         document.getElementById('btn-save-now').addEventListener('click', () => {
           SaveManager.save('Manual', true);
           UIRenderer.toast(CloudService.isLoggedIn() ? '☁️ Salvo localmente e no Supabase!' : '💾 Salvo localmente!');
-        });
-        document.getElementById('btn-export-b64').addEventListener('click', () => {
-          SaveManager.save('Export');
-          const b64 = SaveManager.encodeB64(playerState);
-          const ta = document.getElementById('save-textarea'); ta.value = b64; ta.select();
-          navigator.clipboard?.writeText(b64).catch(() => {});
-          UIRenderer.toast('📋 Código Base64 copiado!');
-        });
-        document.getElementById('btn-import-b64').addEventListener('click', () => {
-          const val = document.getElementById('save-textarea').value;
-          if (!val.trim()) return;
-          try {
-            const parsed = SaveManager.migrate(SaveManager.decodeB64(val));
-            if (!parsed || !GameData.classes[parsed.classId]) throw new Error();
-            playerState = parsed; CombatEngine.enemy = null;
-            SaveManager.save('Importação'); UIRenderer.toast('✅ Save importado!'); UIRenderer.renderAll();
-          } catch { UIRenderer.toast('❌ Save inválido!'); }
-        });
-        document.getElementById('btn-export-json').addEventListener('click', () => {
-          SaveManager.save('JSON');
-          const blob = new Blob([JSON.stringify(playerState, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = `grimhold_${playerState.name.toLowerCase()}.json`; a.click();
-          URL.revokeObjectURL(url);
-        });
-        document.getElementById('input-import-json').addEventListener('change', e => {
-          const file = e.target.files[0]; if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = SaveManager.migrate(stripHtmlDeep(JSON.parse(reader.result)));
-              if (!parsed || !GameData.classes[parsed.classId]) throw new Error();
-              playerState = parsed; CombatEngine.enemy = null;
-              SaveManager.save('Import JSON'); UIRenderer.toast('✅ .JSON carregado!'); UIRenderer.renderAll();
-            } catch { UIRenderer.toast('❌ .JSON inválido!'); }
-          };
-          reader.readAsText(file);
         });
         document.getElementById('btn-reset-save').addEventListener('click', async () => {
           if (!confirm('Apagar TODO o progresso da conta (incluindo todos os personagens locais e na nuvem)?')) return;
@@ -8587,6 +8663,7 @@
           });
           location.reload();
         });
+        document.getElementById('btn-close-new-era').addEventListener('click', () => document.getElementById('modal-new-era').classList.remove('open'));
         document.getElementById('btn-close-offline').addEventListener('click', () => {
           document.getElementById('modal-offline').classList.remove('open'); UIRenderer.renderAll();
         });
@@ -8648,11 +8725,7 @@
           CombatEngine.enemy = null;
           const fresh = createDefaultState(name, selectedClass, selectedLook);
           AccountManager.addCharacter(fresh);
-          playerState.equipment.weapon = InventorySystem.generateItem(1, 'weapon', 'uncommon');
-          InventorySystem.addGem('ruby', 1);
-          const initStats = ProgressionSystem.computeStats();
-          playerState.currentHp = initStats.maxHp;
-          playerState.currentMp = initStats.maxMp;
+          giveStarterKit(playerState);
           SaveManager.save('Criação');
           document.getElementById('modal-create').classList.remove('open');
           SoundEngine.play('levelup');

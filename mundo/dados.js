@@ -87,7 +87,7 @@ window.MUNDO = [
         texto: 'A cada três meses, passe novo, aura exclusiva e um Hall da Fama para eternizar os campeões de cada temporada.' },
       { id: 'm_ranking_temporada', marco: 'placares', status: 'depois', titulo: 'Dois rankings',
         texto: 'O ranking geral guarda a história de quem joga desde o começo. O da temporada mostra quanto cada um evoluiu nela, e dá chance a quem chegou agora.' },
-      { id: 'm_paragon', marco: 'escadaria', status: 'depois', titulo: 'Níveis Paragon',
+      { id: 'm_paragon', marco: 'escadaria', status: 'agora', titulo: 'Níveis Paragon',
         texto: 'Chegou ao nível máximo? O XP continua valendo. Cada nível Paragon dá um pequeno bônus à sua escolha, e a escada não tem fim.' },
       { id: 'm_new_classes', marco: 'estatuas', status: 'depois', titulo: 'Paladino e Necromante',
         texto: 'Duas novas classes. Uma protege e cura com luz caída. A outra amaldiçoa, drena vida e invoca os mortos.' },

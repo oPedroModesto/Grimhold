@@ -6,7 +6,7 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 - **Arena 2.5D 60 FPS:** Sprites de corpo inteiro com poses de ataque e defesa, câmera dinâmica, hit-stop, partículas e Web Audio sintetizado.
 - **Conta na Nuvem Multi-Personagens:** Até 6 heróis por conta salvos automaticamente no PostgreSQL, com login obrigatório e sincronização entre dispositivos.
 - **7 Zonas + Torre Infinita + 3 Dificuldades:** Normal, Pesadelo e Inferno, defesa percentual, Chefes com Fase 2 (Fúria <40% HP) e Auto-Farm desbloqueado por zona após derrotar o Chefe.
-- **Progressão Endgame:** 6 slots de equipamentos, 6 Conjuntos (Sets) com peças próprias, Armário de Sets (2 espaços grátis + até 3 compráveis), Gemas e fusão, Forja (+25), Reforja, Bestiário, Contratos Diários, Constelações, Renascimento e Ranking Global PvP.
+- **Progressão Endgame:** 6 slots de equipamentos, 6 Conjuntos (Sets) com peças próprias, Armário de Sets (2 espaços grátis + até 3 compráveis), Gemas e fusão, Forja (+25), Reforja, Bestiário, Contratos Diários, Constelações, Níveis Paragon e Ranking Global PvP.
 - **Guia de Drops (`#guia`):** chance de cada item por mundo, dificuldade, nível e Sorte, aberta a quem não tem conta. Os números saem das mesmas regras do sorteio (`LootTables`), então acompanham o balanceamento.
 
 ## Roadmap
@@ -22,6 +22,14 @@ O site fica no projeto `grimhold` do Cloudflare Pages (https://grimhold-55p.page
 - Commits na `main` não publicam nada sozinhos: a publicação automática e as prévias de branches estão desligadas em Settings > Build > Branch control.
 - Para voltar ao GitHub Pages, devolva o CNAME `grimhold` para `opedromodesto.github.io`. O botão "Publicar site" da aba Actions só atualiza essa cópia antiga.
 - O plano grátis proíbe coletar dados de cartão no próprio site: o pagamento com cartão deve continuar na página do Asaas.
+
+## Níveis Paragon
+No nível 100, o XP passa a encher níveis Paragon, sem fim. Cada um dá 1 ponto para distribuir. Os bônus e os tetos ficam em `GameData.paragon`, no `index.html`, e o banco confere os mesmos tetos em `validate_character_save()`: mude os dois juntos. O ritmo fica em `BALANCE.PARAGON_XP_BASE` e `PARAGON_XP_GROWTH`.
+
+## Reset dos personagens
+Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a era atual. O jogo recomeça no nível 1 todo herói de uma era anterior, e o banco recusa esses saves. Compras ficam em `account_entitlements` e não mudam.
+
+Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset`.
 
 ## Retorno dos jogadores
 O jogo registra um dia jogado por conta (`player_days`). Para ver jogadores por dia, quantos voltaram depois de 1, 7 e 30 dias e quantos abriram a loja e pagaram, rode no SQL Editor do Supabase:

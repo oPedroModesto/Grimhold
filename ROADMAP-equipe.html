@@ -1393,10 +1393,11 @@
               desc: 'Ao chegar ao nível máximo, o XP passa a encher níveis Paragon. Cada nível dá um ponto para um bônus pequeno (referência: 0,5% a 1% em um atributo), com teto nos atributos sensíveis para não quebrar o balanceamento.',
               why: 'Quem joga muito continua evoluindo sem ficar absurdamente mais forte.',
               checklist: [
-                { done: false, text: 'Definir os atributos, o valor de cada ponto e os tetos' },
-                { done: false, text: 'Decidir como o Paragon convive com o Renascimento e as Constelações' },
-                { done: false, text: 'Curva de XP crescente por nível Paragon' },
-                { done: false, text: 'Salvar e validar os pontos no servidor' }
+                { done: true, text: 'Seis atributos: Força e Vigor sem teto (0,5% por ponto); Rapidez, Cobiça, Destino e Estudo com teto de 50 pontos' },
+                { done: true, text: 'Paragon no lugar do Renascimento; as Constelações ficam e recebem Fragmentos Astrais a cada nível Paragon' },
+                { done: true, text: 'Curva de XP crescente: o 1º nível pede 25% do XP do nível 100 e cada um pede mais 4% desse valor' },
+                { done: true, text: 'Pontos salvos com o herói e conferidos em validate_character_save()' },
+                { done: false, text: 'Aplicar 20261231_paragon.sql, publicar o site e fazer o reset dos personagens' }
               ],
               tech: ['index.html', 'public.characters', 'ProgressionSystem']
             },
