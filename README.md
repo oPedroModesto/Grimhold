@@ -39,12 +39,10 @@ SELECT * FROM public.player_report();
 ```
 
 ## Versões menino e menina
-Cada herói guarda `look` (`m` ou `f`) no save. A arte menina sai da arte original, com `ferramentas/herois/pintar.py`:
+Cada herói guarda `look` (`m` ou `f`) no save. A arte das heroínas foi criada com o Stable Diffusion XL 1.0, a partir das poses dos heróis:
 
-```
-pip install pillow numpy
-python ferramentas/herois/pintar.py            # ou só uma: guerreira, maga, ladina
-```
+- `ferramentas/herois/gerar.py`: textos, poses de partida e retoques usados para criar as imagens.
+- `ferramentas/herois/acabar.py`: tira o fundo, põe o contorno e os escudos e grava em `assets/`.
 
 ## Artes dos itens
 Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`.
