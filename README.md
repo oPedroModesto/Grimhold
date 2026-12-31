@@ -19,6 +19,7 @@ RPG de navegador Dark Fantasy em **2.5D cinematográfico**, rodando 100% no clie
 O site fica no projeto `grimhold` do Cloudflare Pages (https://grimhold-55p.pages.dev). O DNS continua na KingHost, onde o CNAME `grimhold` aponta para `grimhold-55p.pages.dev`.
 
 - Montagem: `bash ferramentas/publicar/montar.sh`, que deixa em `dist/` só o que o jogador baixa.
+- Endereços: `_redirects` faz `/roadmap` e `/roadmap-equipe` funcionarem em minúsculas.
 - Commits na `main` não publicam nada sozinhos: a publicação automática e as prévias de branches estão desligadas em Settings > Build > Branch control.
 - Para voltar ao GitHub Pages, devolva o CNAME `grimhold` para `opedromodesto.github.io`. O botão "Publicar site" da aba Actions só atualiza essa cópia antiga.
 - O plano grátis proíbe coletar dados de cartão no próprio site: o pagamento com cartão deve continuar na página do Asaas.

@@ -1,0 +1,8 @@
+# Endereços em minúsculas do roadmap (o Cloudflare Pages diferencia maiúsculas).
+/roadmap /ROADMAP 302
+/roadmap/ /ROADMAP 302
+/Roadmap /ROADMAP 302
+/roadmap.html /ROADMAP 302
+/roadmap-equipe /ROADMAP-equipe 302
+/roadmap-equipe/ /ROADMAP-equipe 302
+/roadmap-equipe.html /ROADMAP-equipe 302
