@@ -13,6 +13,7 @@ TEMAS={
  'astral':    dict(motivo='lua',   metal='#6f6a92',friso='#c3bdd8',couro='#2c2444',pano='#241a4a',pano2='#4a4460',gema='#a05cff',brilho=2.0,runas=1.1),
  'frost':     dict(motivo='gelo',  metal='#a3bccb',friso='#d5e2ea',couro='#3b5266',pano='#24405c',pano2='#8b9aa5',gema='#6fd3ff',brilho=.9,runas=.9),
  'crimson':   dict(motivo='espinho',metal='#6b3a3a',friso='#6b4034',couro='#40151a',pano='#560f18',gema='#ff1f3a',brilho=1.6,runas=1,pelo='#5a4540',osso='#cdb795'),
+ 'venom':     dict(motivo='cobra', metal='#93a184',friso='#9c8a45',couro='#2c3d1e',pano='#1b3017',pano2='#2f3a22',gema='#8cff1a',brilho=1.9,runas=1.1,escama='#4f7a24',osso='#d8cda6'),
  'gilded':    dict(motivo='asa',   metal='#b0905a',friso='#c4923a',couro='#4a3217',pano='#14523c',gema='#22d07a',brilho=1.2,runas=.8),
 }
 SUBTIPOS=['sword','axe','staff','dagger','scythe','plate','robe','leather','helm','crown','hood','greaves','treads','signet','pendant']
@@ -22,6 +23,7 @@ CONJUNTOS={
  'astral':['sword','scythe','dagger','robe','hood','treads','signet','pendant'],
  'frost':['axe','staff','dagger','robe','crown','greaves','signet','pendant'],
  'crimson':['axe','scythe','dagger','leather','hood','treads','signet','pendant'],
+ 'venom':['sword','staff','dagger','leather','hood','treads','signet','pendant'],
  'gilded':['sword','staff','dagger','plate','crown','treads','signet','pendant'],
 }
 MODELOS={f'{s}_{t}':t for t in('comum','incomum','raro','epico','lendario','mitico') for s in SUBTIPOS}

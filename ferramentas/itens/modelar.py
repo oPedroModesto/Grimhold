@@ -70,12 +70,18 @@ def cristal(nome,cor,emis):
     m,b,l,N,ruido,faixa_,mistura,imagem,ao,relevo,quina,mult=rede(nome); c=hexa(cor); no=ruido(6.5,7,2.0); base=mistura(faixa_(no,.36,.66),rgb(c,.10),rgb(c,.95)); l.new(base,b.inputs['Base Color']); l.new(base,b.inputs['Emission Color'])
     b.inputs['Roughness'].default_value=.04; b.inputs['IOR'].default_value=1.9; b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.02; b.inputs['Transmission Weight'].default_value=.30
     lw=N('LayerWeight',{'Blend':.5}).outputs['Facing']; l.new(faixa_(lw,0,.8,emis*.30,.0),b.inputs['Emission Strength']); return m
+def escamas(nome,cor):
+    """Pele de cobra: placas pequenas, claras no meio e escuras na emenda, com brilho úmido."""
+    m,b,l,N,ruido,faixa_,mistura,imagem,ao,relevo,quina,mult=rede(nome); c=hexa(cor); g=N('Mapping',{'Vector':co_(m),'Scale':(1,1,.72)}).outputs[0]; cel=N('TexVoronoi',{'Vector':g,'Scale':30},feature='DISTANCE_TO_EDGE').outputs[0]
+    base=mistura(faixa_(ruido(5,6,.8),.38,.62),rgb(c,.30),rgb(c,1.15)); base=mistura(faixa_(cel,.02,.16,.92,0),base,rgb(c,.06)); base=mistura(mult(faixa_(cel,.2,.42),.45),base,rgb(c,2.4)); base=mistura(faixa_(ao(.10),.3,.85,.9,0),base,(.004,.007,.002,1))
+    l.new(base,b.inputs['Base Color']); b.inputs['Metallic'].default_value=.25; b.inputs['Roughness'].default_value=.34; b.inputs['Coat Weight'].default_value=.6; b.inputs['Coat Roughness'].default_value=.2; relevo([(faixa_(cel,0,.22),.75,.018),(ruido(70,4),.1,.003)]); return m
 def preparar(t):
     M.clear(); T.clear(); T.update(t); fe=t.get('ferrugem')
     M['metal']=metal('metal',t['metal'],t.get('rug',.34),fe); M['metal2']=metal('metal2',t.get('metal2',t['metal']),t.get('rug',.34)+.06,fe,martelo=.35)
     M['gravado']=metal('gravado',t['metal'],t.get('rug',.34),fe,gravado=0 if fe else 1.35)
     M['ouro']=metal('ouro',t['friso'],.30,None,martelo=.10); M['ouro2']=metal('ouro2',t['friso'],.32,None,gravado=2.1,martelo=.05)
     M['couro']=couro('couro',t['couro']); M['pano']=pano('pano',t['pano']); M['pano2']=pano('pano2',t.get('pano2',t['couro'])); M['pelo']=fosco('pelo',t.get('pelo','#cfd3d4'),.8); M['madeira']=fosco('madeira',t.get('madeira','#5a3a22'),.6,1); M['osso']=fosco('osso',t.get('osso','#b9a88a'),.5)
+    if t.get('escama'): M['escama']=escamas('escama',t['escama'])
     M['gema']=cristal('gema',t['gema'],t.get('brilho',1.2)); M['escuro']=fosco('escuro','#0b0b0d',.9)
     r=bpy.data.materials.new('runa'); r.use_nodes=True; b=r.node_tree.nodes['Principled BSDF']; c=hexa(t.get('runa',t['gema'])); b.inputs['Base Color'].default_value=c; b.inputs['Emission Color'].default_value=c; b.inputs['Emission Strength'].default_value=t.get('runas',0)*1.15; M['runa']=r
 
@@ -143,6 +149,46 @@ def cabo(z0,z1,r,mat='couro',voltas=9,aneis=True):
     n=voltas*12; tubo([(r*1.04*cos(i/12*2*pi),r*1.04*sin(i/12*2*pi),lerp(z0,z1,i/n)) for i in range(n+1)],r*.24,mat,n=6)
     if aneis: faixa((0,0,z0),r*1.05,r*.9); faixa((0,0,z1),r*1.05,r*.9)
 
+# ---------------- cobras ----------------
+def cabeca(p,d,n,s,boca=.45,pai=None):
+    """Cabeça de víbora: 'd' é para onde olha, 'n' é o alto da cabeça. Boca aberta, presas e uma gota de veneno."""
+    p,d,n=V(p),V(d).normalized(),V(n); n=(n-d*n.dot(d)).normalized(); w=d.cross(n); k=dict(pai=pai)
+    def queixo(d,n,perfil,cima,mat='escama'):
+        S=[]
+        for t,lar,alt in perfil: S.append([p+d*s*t+w*(s*lar*sin(a))+n*(s*alt*max(cos(a),-.12)*cima) for a in(2*pi*j/24 for j in range(24))])
+        return loft(S,mat,ang=60,**k)
+    queixo(d,n,[(-.25,.26,.26),(.0,.40,.34),(.25,.54,.42),(.5,.52,.44),(.8,.40,.34),(1.05,.30,.24),(1.2,.17,.14),(1.26,.03,.03)],1)
+    q=mathutils.Quaternion(w,boca); d2,n2=q@d,q@n                       # queixo de baixo, girado para abrir a boca
+    if (d2-d).dot(n)>0: q=mathutils.Quaternion(w,-boca); d2,n2=q@d,q@n
+    queixo(d2,n2,[(-.2,.24,.20),(.2,.44,.22),(.6,.36,.17),(.95,.22,.10),(1.08,.03,.02)],-1)
+    for l in(-1,1):
+        o=esfera(p+d*s*.62+w*(l*s*.41)+n*s*.24,s*.105,'runa',n=12); o.parent=pai or RAIZ
+        o=chifre(p+d*s*.5+w*(l*s*.30)+n*s*.40,p+d*s*.2+w*(l*s*.52)+n*s*.62,p-d*s*.2+w*(l*s*.60)+n*s*.60,s*.11,'escama',n=5); o.parent=pai or RAIZ
+        a=p+d*s*.98+w*(l*s*.19)-n*s*.02; f=a-n*s*.58-d*s*.16; o=chifre(a,a-n*s*.32+d*s*.10,f,s*.075,n=5); o.parent=pai or RAIZ
+        o=esfera(f-n*s*.05,s*.055,'gema',(1,1,1.5),n=10); o.parent=pai or RAIZ
+def serpente(pts,r,olha=None,alto=(0,0,1),cab=1.9,pai=None,boca=.45):
+    """Cobra pelo caminho dado, da ponta do rabo à cabeça."""
+    P=[V(p) for p in pts]; P=[P[0]*2-P[1]]+P+[P[-1]*2-P[-2]]; C=[]
+    for i in range(1,len(P)-2):
+        for j in range(8):
+            t=j/8; a,b,c,d=P[i-1:i+3]; C.append(.5*(b*2+(c-a)*t+(a*2-b*5+c*4-d)*t*t+(b*3-a-c*3+d)*t**3))
+    C.append(P[-2]); m=len(C)-1
+    tubo(C,[r*(min(1,.06+(i/m)*2.6))*(1-.30*max(0,(i/m-.8)/.2)) for i in range(m+1)],'escama',n=16,pai=pai); cabeca(C[-1],olha or (C[-1]-C[-3]),alto,r*cab,boca,pai)
+def naja(e,s):
+    """Naja de frente com o capelo aberto, dentro do vazio 'e'."""
+    L=[(0,.05),(.07,.14),(.20,.34),(.29,.55),(.27,.72),(.15,.86),(.05,.92)]; n=22
+    def larg(z): 
+        for (a,b),(c,d) in zip(L,L[1:]):
+            if b<=z<=d: return lerp(a,c,(z-b)/(d-b))
+        return .02
+    for y0,mat,q in((0,'escama',1),(-.052,'ouro',.62)):
+        S=[]
+        for i in range(n+1): z=lerp(.06,.91 if q==1 else .74,i/n); g=larg(z)*q; S.append([V((s*g*x,s*(y0-.10*(1-abs(x)**1.6)+.03*abs(x)-.10*max(0,z-.6)+yy),s*z)) for x,yy in([(x/6,0) for x in range(-6,7)]+[(x/6,.05) for x in range(6,-7,-1)])])
+        loft(S,mat,ang=60,pai=e)
+    for i in range(5): z=.24+.11*i; g=larg(z)*.55; tubo([(s*g*x,s*(-.175+.075*abs(x)**1.6-.10*max(0,z-.6)),s*(z+.03*abs(x))) for x in(-1,-.6,-.2,.2,.6,1)],s*.012,'escama',n=6,pai=e)
+    cabeca((0,-.12*s,.84*s),(0,-1,-.22),(0,-.2,1),s*.235,.5,e)
+    tubo([(.0,0,.12*s),(-.10*s,-.03*s,-.02*s),(-.02*s,-.07*s,-.13*s),(.14*s,-.05*s,-.10*s),(.20*s,0,.02*s)],[.075*s,.075*s,.065*s,.045*s,.008*s],'escama',n=12,pai=e)
+
 # ---------------- motivos: o enfeite que dá família às peças ----------------
 def ornamento(c,tam,ang=0,y=0,mot=None):
     """Enfeite apontado para 'ang' (0 = para cima), na frente da peça."""
@@ -165,6 +211,7 @@ def ornamento(c,tam,ang=0,y=0,mot=None):
     elif mot=='espinho':
         for l in (-1,1): o=chifre((l*.06*s,0,0),(l*.55*s,-.1*s,.35*s),(l*.30*s,0,s),.11*s,'osso'); o.parent=e
         o=gema((0,-.06*s,.12*s),.14*s); o.parent=e
+    elif mot=='cobra': naja(e,s*1.15)
     elif mot=='asa':
         for l in (-1,1):
             for i in range(5):
@@ -188,6 +235,7 @@ def folha(z0,L,w,mot,t=.045):
         if mot=='lua': cx=w*1.5*sin(u*pi*.9)-w*1.2*u; l=w*pt; r=w*.8*pt
         if mot=='gelo': l=w*pt*(1.05+.3*(int(u*7)%2)); r=w*pt*(1.05+.3*(int(u*7+1)%2))
         if mot=='espinho': cx=w*.6*sin(u*3*pi); l=r=w*(1-u*.35)*min(1,(1-u)/.16)
+        if mot=='cobra': cx=w*.62*sin(u*4.6*pi)*(1-.35*u); l=r=w*(1.02-.30*u)*min(1,(1-u)/.16)
         if mot=='asa': l=r=w*(.72+.5*sin(u*pi)**2)*min(1,(1-u)/.14)
         A.append((cx-l,z)); B.append((cx+r+1e-4,z))
     if mot=='rude': A=lascas(A,.016); B=lascas(B,.016)
@@ -196,6 +244,9 @@ def folha(z0,L,w,mot,t=.045):
         for i in range(6): s=(-1)**i; z=z0+L*(.1+.12*i); ponta((s*w*.6,-t*.4,z),(s*w*2.1,-t,z+L*.16),w*.3)
     if mot=='vazio':
         lamina([(x*.32,z) for x,z in A],[(x*.32,z) for x,z in B],t*1.35,'gema')
+    if mot=='cobra':                              # canal de veneno no meio da lâmina, escorrendo pelo fio
+        G=[(lerp(a[0],b[0],.5),a[1],b[0]-a[0]) for a,b in zip(A,B)][2:-3]; lamina([(x-.13*q,z) for x,z,q in G],[(x+.13*q,z) for x,z,q in G],t*1.35,'gema')
+        for i in(6,11,15,20): a=A[i] if i%2 else B[i]; esfera((a[0],-.012,a[1]-.02),.019,'gema',(1,1,1.9),n=10)
     if mot=='espinho':
         for i in range(4): s=(-1)**i; z=z0+L*(.12+.17*i); chifre((s*w*.7,0,z),(s*w*2.1,0,z+.02),(s*w*2.0,0,z+L*.13),w*.24)
     if mot in('runico','brasa','torre','lua','solar','asa'):
@@ -207,6 +258,8 @@ def guarda(z,w,mot,s=1):
     elif mot in('asa','lua','solar'):
         for l in(-1,1): chifre((0,0,z),(l*w*.8,0,z-.1),(l*w*1.15,0,z+(.22 if mot!='solar' else .02)),.075,'ouro')
         ornamento((0,z-.04),.30*s if mot!='asa' else .42*s,0 if mot!='lua' else pi,-.05)
+    elif mot=='cobra':
+        for l in(-1,1): serpente([(-l*w*.25,.05*l,z-.03),(l*w*.12,-.05,z+.02),(l*w*.55,0,z-.05),(l*w*.98,0,z-.03),(l*w*1.18,0,z+.10)],.052*(.8+.2*s),(l*.75,-.25,.62),(-l*.6,-.3,.75),1.75)
     elif mot=='espinho':
         for l in(-1,1): chifre((0,0,z),(l*w*1.1,0,z+.02),(l*w*1.0,0,z-.27),.085); chifre((0,0,z+.02),(l*w*.7,0,z+.06),(l*w*.72,0,z+.28),.06)
     else:
@@ -220,15 +273,19 @@ def pomo(z,mot):
     else: ornamento((0,z+.05),.17,pi); esfera((0,0,z+.03),.06,'ouro'); gema((0,-.055,z+.03),.04)
 def sword(m): folha(-.30,1.42,.105 if m!='torre' else .12,m); guarda(-.33,.33,m); cabo(-.78,-.38,.05); pomo(-.86,m)
 def dagger(m):
-    N=26; A=[];B=[]; w=.17; onda={'lua':.10,'espinho':.07,'brasa':.05,'solar':.045,'vazio':.03}.get(m,0)
+    N=26; A=[];B=[]; w=.17; onda={'cobra':.13,'lua':.10,'espinho':.07,'brasa':.05,'solar':.045,'vazio':.03}.get(m,0)
     for i in range(N+1):
-        u=i/N; z=-.16+.86*u; k=(.62+.55*sin(min(1,u*1.25)*pi)**1.0)*min(1,(1-u)/.42)**.8; cx=onda*sin(u*(pi if m=='lua' else 3*pi)); q=1+(.22*((u*4)%1) if m in('brasa','vazio') else .14*(int(u*7)%2) if m=='gelo' else 0)*(u<.7)
+        u=i/N; z=-.16+.86*u; k=(.62+.55*sin(min(1,u*1.25)*pi)**1.0)*min(1,(1-u)/.42)**.8; cx=onda*sin(u*(pi if m in('lua','cobra') else 3*pi)); q=1+(.22*((u*4)%1) if m in('brasa','vazio') else .14*(int(u*7)%2) if m=='gelo' else 0)*(u<.7)
         A.append((cx-w*k*q,z)); B.append((cx+w*k*(1 if m not in('gelo','vazio') else q)+1e-4,z))
+    if m=='cobra':                                # curva de presa, da guarda até a ponta
+        A=[];B=[]
+        for i in range(N+1): u=i/N; c=-.05+.10*sin(u*pi*.75)+.19*u**2.6; k=.115*(1+.25*sin(min(1,u*1.6)*pi))*(1-u**2.2)**.9; A.append((c-k,-.16+.98*u-.05*u*u)); B.append((c+k+1e-4,-.16+.98*u-.05*u*u))
     if m=='rude': A=lascas(A,.02)
     if m=='torre': A=[(-w*(1 if u<.6 else (1-u)/.4),-.16+.86*u) for u in(i/N for i in range(N+1))]; B=[(-x+1e-4,z) for x,z in A]
     lamina(A,B,.05,'metal'); 
-    if m!='rude': lamina([(a[0]*.45+b[0]*.55-.03*(1-i/N),a[1]*.9-.02) for i,(a,b) in enumerate(zip(A,B))],[(a[0]*.45+b[0]*.55+.03*(1-i/N)+.001,a[1]*.9-.02) for i,(a,b) in enumerate(zip(A,B))],.062,'escuro' if m!='vazio' else 'gema')
-    runas((0,-.04),(onda*.5,.36),3,.13,.068)
+    if m!='rude': lamina([(a[0]*.45+b[0]*.55-.03*(1-i/N),a[1]*.9-.02) for i,(a,b) in enumerate(zip(A,B))],[(a[0]*.45+b[0]*.55+.03*(1-i/N)+.001,a[1]*.9-.02) for i,(a,b) in enumerate(zip(A,B))],.062,'escuro' if m not in('vazio','cobra') else 'gema')
+    if m=='cobra': [esfera((q[0]*.97,-.012,q[1]-.02),.017,'gema',(1,1,1.9),n=10) for q in(A[8],B[13],A[18])]
+    else: runas((0,-.04),(onda*.5,.36),3,.13,.068)
     if m=='gelo': [ponta((l*.10,-.02,.0+.16*i),(l*.30,-.05,.16+.2*i),.045) for l in(-1,1) for i in range(2)]
     if m=='espinho': [chifre((l*.13,0,.02+.18*i),(l*.32,0,.02+.18*i),(l*.30,0,.2+.18*i),.035) for l in(-1,1) for i in range(2)]
     guarda(-.2,.25,m,.7); cabo(-.60,-.26,.055,voltas=6)
@@ -301,6 +358,9 @@ def staff(m):
     elif m=='gelo': ornamento((0,.5),.62); ornamento((0,.5),.42,-1.15); ornamento((0,.5),.42,1.15); torno([(.06,-.08),(.15,0),(.1,.1)],'metal2',n=6,centro=(0,0,.5),ang=20)
     elif m=='espinho':
         esfera((0,0,z),.13,'gema'); [chifre((l*.03,0,.46),(l*.48,0,.55),(l*.10,0,1.14),.07,aneis=1) for l in(-1,1)]; [chifre((l*.03,-.04,.5),(l*.25,-.22,.6),(l*.06,-.1,.98),.035) for l in(-1,1)]
+    elif m=='cobra':
+        serpente([(.052*(1+.55*min(1,i/6))*sin(i*.9)*1.35,-.052*(1+.55*min(1,i/6))*cos(i*.9)*1.35,lerp(-.36,.56,i/30)) for i in range(31)][:-1]+[(0,.02,.60)],.046,(0,0,1),(0,-1,0),.6)
+        ornamento((0,.50),.80); gema((0,-.20,.88),.085,lados=10); torno([(.05,-.05),(.12,0),(.06,.07)],'ouro',centro=(0,0,.50))
     elif m=='asa': ornamento((0,.55),.62); esfera((0,-.05,.72),.13,'gema'); torno([(.05,-.06),(.12,0),(.06,.08)],'ouro',centro=(0,0,.5))
     ornamento((0,-1.16),.2,pi) if m!='rude' else 0
 
@@ -456,7 +516,7 @@ def hood(m):
     for l in(-1,1): cinta([(l*.52,-.44,-.35),(l*.29,-.67,-.46),(l*.08,-.76,-.54)],.085,fora=fora); rebites([(l*.41,-.59,-.39),(l*.205,-.745,-.475)],.02,'metal2' if simples else 'ouro')
     placa([(-.12,-.54),(-.07,-.43),(.07,-.43),(.12,-.54),(.07,-.65),(-.07,-.65)],.05,'metal2' if simples else 'ouro2',y=-.80); gema((0,-.83,-.54),.062) if not simples else esfera((0,-.83,-.54),.035,'metal2')
     if m not in('rude','sobrio'):
-        ornamento((0,.42),.30,0,-.64)
+        ornamento((0,.42),.30 if m!='cobra' else .38,0,-.64)
         if T.get('runas'): [tubo([(l*(.085+.05*k),-.50,-.055+.016*k) for k in(0,1,2,3)],[.004,.017,.013,.001],'runa') for l in(-1,1)]
         if m!='asa': [ornamento((l*.70,-.50),.40,l*.6) for l in(-1,1)]
 
@@ -543,7 +603,8 @@ def leather(m):
         for _ in range(9500): a=R.uniform(-pi,pi); u=R.random(); g=lerp(.26,.50,u); P.append(V((g*1.08*sin(a),-g*.74*cos(a),lerp(.70,.47,u)))); Q.append(V((sin(a),-cos(a),.6-.6*u)))
         pelagem(P,Q,.13)
     if m not in('rude','sobrio'):
-        placa([(0,.27),(.11,.12),(0,-.05),(-.11,.12)],.06,'ouro2',y=-.475); gema((0,-.515,.11),.075); [ornamento((l*.70,.56),.44,l*.5) for l in(-1,1)]; ornamento((0,.18),.24,0,-.48)
+        placa([(0,.27),(.11,.12),(0,-.05),(-.11,.12)],.06,'ouro2',y=-.475); gema((0,-.515,.11),.075); [ornamento((l*.70,.56 if m!='cobra' else .47),.44,l*.5) for l in(-1,1)]; ornamento((0,.18),.24,0,-.48) if m!='cobra' else 0
+        if m=='cobra': serpente([(-.20,-.52,-.16),(-.40,-.48,.10),(-.47,-.36,.42),(-.40,-.02,.70),(-.05,.26,.78),(.36,.06,.72),(.47,-.32,.46),(.30,-.55,.26),(.10,-.62,.30)],.072,(-.45,-.85,.0),(0,-.1,1),1.7)
 
 def robe(m):
     simples=m=='rude'; frio=m=='gelo'; rasgo=.16 if m in('rude','vazio','brasa','espinho') else 0; N=300
@@ -659,6 +720,7 @@ def bota(m,metal,lado):
         if m!='rude': gema((0,-.27,1.24),.045)
     if m not in('rude','sobrio'):
         s=.42; ornamento((lado*.27,.08,1.22),s,lado*.5); ornamento((0,-.29 if metal else -.25,1.34 if metal else 1.24),.26); 
+        if m=='cobra': serpente([((.27-.03*max(0,1-i/9))*sin(i*.62+lado),.08-(.27-.03*max(0,1-i/9))*cos(i*.62+lado),lerp(.48,1.02,i/17)) for i in range(18)],.034,(0,-1,.1),(0,0,1),1.7)
         if m in('gelo','vazio','espinho','brasa','asa'): ornamento((lado*.2,.12,.42),.32,lado*1.0)
 def par(m,metal):
     global RAIZ; raiz=RAIZ
@@ -677,8 +739,10 @@ def signet(m):
     loft(S,ouro,tampas=False,ang=40); [tubo([V((sin(a),0,cos(a)))*(.585+.03*cos(a))+V((0,l*lerp(.10,.25,(.5+.5*cos(a))**2.2),0)) for a in(2*pi*i/60 for i in range(61))],.022,'metal2' if m=='rude' else 'ouro') for l in(-1,1)]
     def topo(lados,r,g,alt=1.0): torno([(r*.75,.52),(r*1.12,.64),(r*1.16,.74),(r*.95,.77)],'ouro' if m!='rude' else 'metal2',n=lados,centro=(0,0,0),ang=25); torno([(r*.95,.72),(r*.98,.80),(r*.62,.72+.17*alt),(.001,.72+.18*alt)],g,n=lados,ang=5)
     if m=='rude': topo(8,.22,'metal2',.4); return
-    topo(dict(sobrio=12,runico=6,solar=16,vazio=5,brasa=8,torre=4,lua=20,gelo=6,espinho=8,asa=10)[m],dict(sobrio=.20,torre=.30).get(m,.26),'gema',dict(gelo=1.9,vazio=2.2,torre=.8).get(m,1.2))
+    topo(dict(sobrio=12,runico=6,solar=16,vazio=5,brasa=8,torre=4,lua=20,gelo=6,espinho=8,asa=10,cobra=14)[m],dict(sobrio=.20,torre=.30).get(m,.26),'gema',dict(gelo=1.9,vazio=2.2,torre=.8).get(m,1.2))
     if m=='sobrio': return
+    if m=='cobra':                                # cobra enrolada na pedra
+        serpente([(lerp(.50,.35,min(1,i/9))*sin(i*.52-2.2),-lerp(.40,.35,min(1,i/9))*cos(i*.52-2.2),lerp(.36,.86,i/22)) for i in range(23)]+[(.18,-.30,1.04)],.062,(-.35,-.90,-.12),(0,-.1,1),1.9); return
     for l in(-1,1):
         if m in('runico','solar','brasa','gelo','vazio','asa','lua'): ornamento((l*.26,.70),.34,l*.95,-.02)
         if m=='espinho': chifre((l*.30,-.1,.62),(l*.62,-.1,.78),(l*.20,-.12,1.12),.07); chifre((l*.30,.14,.62),(l*.62,.14,.78),(l*.20,.12,1.08),.06)
@@ -703,6 +767,9 @@ def pendant(m):
     if m=='lua': ornamento((0,-.72),1.12); gema((0,-.03,-.12),.17,lados=10); [ponta((x,0,-.72+abs(x)*.3),(x,0,-1.0+abs(x)*.9),.04) for x in(-.18,0,.18)]; return
     if m=='gelo': aro(.72,6); gema((0,-.03,-.22),.2,lados=6); [ornamento((.22*sin(a),-.22+.22*cos(a)),.40 if i%2==0 else .28,a) for i in range(6) for a in(2*pi*i/6+pi,)]; return
     if m=='espinho': esfera((0,-.02,-.22),.22,'gema',(1,.6,1.15)); [chifre((l*.06,0,.12),(l*.62,0,.05),(l*.10,-.02,-.86),.085,aneis=1) for l in(-1,1)]; [chifre((l*.28,0,-.10),(l*.55,0,-.0),(l*.62,0,.22),.055) for l in(-1,1)]; return
+    if m=='cobra':                                # frasco de veneno abraçado pela cobra
+        torno([(.001,-.40),(.17,-.38),(.255,-.24),(.265,-.08),(.20,.08),(.085,.17),(.08,.25),(.001,.25)],'gema',n=40,centro=(0,0,-.32),ang=60); torno([(.085,.17),(.12,.19),(.12,.25),(.09,.28),(.09,.42),(.03,.47),(.001,.47)],'ouro',centro=(0,0,-.32)); torno([(.001,-.47),(.08,-.44),(.19,-.38),(.17,-.33)],'ouro2',centro=(0,0,-.32))
+        serpente([(lerp(.16,.325,min(1,i/7))*sin(i*.6+.4),-lerp(.16,.325,min(1,i/7))*cos(i*.6+.4),lerp(-.80,-.10,i/22)) for i in range(23)]+[(.20,-.30,.06)],.058,(-.45,-.85,-.05),(0,-.1,1),1.95); return
     if m=='asa': aro(.62,30); gema((0,-.04,-.22),.19,lados=10); [ornamento((l*.16,-.30),.62,l*.75) for l in(-1,1)]; ornamento((0,-.42),.25,pi,mot='solar')
 
 # ---------------- cena ----------------

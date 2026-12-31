@@ -8,7 +8,7 @@ window.MUNDO = [
     lore: 'Aqui tudo começou. Estas terras já foram conquistadas e estão abertas para você.',
     marcos: [
       { id: 'm_engine_25d', marco: 'arena', status: 'feito', titulo: 'Arena 2.5D',
-        texto: 'Heróis e heroínas em cada classe, combate com poses de ataque e defesa, 28 monstros para enfrentar, mais de 130 artes de equipamento, 6 conjuntos completos, armário de sets e 4 auras para o seu herói.' },
+        texto: 'Heróis e heroínas em cada classe, combate com poses de ataque e defesa, 28 monstros para enfrentar, mais de 130 artes de equipamento, 7 conjuntos completos, armário de sets e 4 auras para o seu herói.' },
       { id: 'm_supabase_cloud', marco: 'podio', status: 'feito', titulo: 'Heróis na nuvem e ranking',
         texto: 'Sua conta guarda vários heróis e abre em qualquer aparelho. O ranking global mostra quem manda em Grimhold, com duelos entre jogadores.' },
       { id: 'm_monetization_core', marco: 'mercado', status: 'feito', titulo: 'Loja e Passe de Temporada',

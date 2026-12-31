@@ -305,6 +305,7 @@
     .log-normal { border-color: #94a3b8; color: #e2e8f0; }
     .log-crit { border-color: var(--crit); color: #fdba74; font-weight: 700; }
     .log-heal { border-color: var(--heal); color: #86efac; }
+    .log-poison { border-color: #84cc16; color: #bef264; }
     .log-loot { border-color: var(--gold); color: #fde68a; }
     .log-enemy { border-color: var(--hp); color: #fca5a5; }
     .log-boss { border-color: #ef4444; color: #fecaca; background: rgba(239, 68, 68, 0.1); padding: 3px 7px; border-radius: 4px; }
@@ -1850,7 +1851,11 @@
         LEVEL_GAP_STEP: 0.04,       // por nível abaixo do recomendado: menos dano causado e mais dano recebido
         LEVEL_GAP_MAX: 0.5,
         ARMOR_PER_LEVEL: 8,         // reduz o peso da defesa dos monstros conforme o herói sobe de nível
-        POTION_COOLDOWN: 5          // turnos entre poções do mesmo tipo durante a luta
+        POTION_COOLDOWN: 5,         // turnos entre poções do mesmo tipo durante a luta
+        POISON_DMG: 0.05,           // Peçonha Ancestral: fração do Ataque que cada carga de veneno causa por turno, sem passar pela Defesa
+        POISON_MAX_2P: 5,           // teto de cargas com 2 peças
+        POISON_MAX_4P: 10,          // teto de cargas com 4 peças
+        POISON_WEAKEN: 0.10         // com 4 peças, quanto o inimigo envenenado bate mais fraco
       };
 
       // Passe de Temporada: XP total de cada nível. Par de season_pass_level no Supabase, onde também fica a lista de missões.
@@ -1946,6 +1951,11 @@
           crimson: { id: 'crimson', name: 'Praga Carmesim', color: '#fb7185', stats: ['atk', 'maxHp'], b2: '+12% Ataque e +12% HP', b4: 'Todo golpe drena 6% do dano como HP',
             weapon: { warrior: ['axe', 'Machado do Carniceiro'], mage: ['scythe', 'Foice da Peste'], rogue: ['dagger', 'Ferrão Carmesim'] },
             pieces: { armor: ['leather', 'Gibão de Ossos'], helm: ['hood', 'Capuz do Flagelo'], boots: ['treads', 'Botas do Rastro Rubro'], ring: ['signet', 'Anel de Espinhos'], amulet: ['pendant', 'Presas da Praga'] } },
+          venom: { id: 'venom', name: 'Peçonha Ancestral', color: '#a3e635', stats: ['atk'],
+            b2: `+10% Ataque, e todo golpe envenena: cada carga causa ${BALANCE.POISON_DMG * 100}% do Ataque por turno e ignora a Defesa (até ${BALANCE.POISON_MAX_2P} cargas)`,
+            b4: `Habilidades aplicam 2 cargas, o veneno acumula até ${BALANCE.POISON_MAX_4P}, e o inimigo envenenado bate ${BALANCE.POISON_WEAKEN * 100}% mais fraco`,
+            weapon: { warrior: ['sword', 'Lâmina da Serpente'], mage: ['staff', 'Cajado da Naja'], rogue: ['dagger', 'Presa da Víbora'] },
+            pieces: { armor: ['leather', 'Couraça de Escamas'], helm: ['hood', 'Capuz da Naja'], boots: ['treads', 'Botas do Bote Silencioso'], ring: ['signet', 'Anel da Serpente Enrolada'], amulet: ['pendant', 'Frasco da Última Dose'] } },
           gilded: { id: 'gilded', name: 'Pacto Dourado', color: '#fbbf24', stats: ['gold', 'luck', 'loot'], b2: '+15% Ouro e +20% Sorte', b4: '+25% chance de itens de monstros comuns',
             weapon: { warrior: ['sword', 'Lâmina do Serafim'], mage: ['staff', 'Cetro das Asas Douradas'], rogue: ['dagger', 'Pena Afiada'] },
             pieces: { armor: ['plate', 'Couraça do Pacto Dourado'], helm: ['crown', 'Coroa do Tesouro Alado'], boots: ['treads', 'Botas do Mensageiro'], ring: ['signet', 'Anel do Juramento'], amulet: ['pendant', 'Relicário Alado'] } }
@@ -2025,7 +2035,7 @@
 
         zones: [
           {
-            id: 0, name: 'Floresta Sombria', theme: 'forest', featuredSet: 'gilded', recLv: 1, killsToBoss: 20,
+            id: 0, name: 'Floresta Sombria', theme: 'forest', featuredSets: ['gilded'], recLv: 1, killsToBoss: 20,
             desc: 'Árvores retorcidas sob um luar esmeralda, lar de feras corrompidas.',
             dropMat: 'iron_ore', offlineGoldRate: 30, offlineXpRate: 36,
             enemies: [
@@ -2039,7 +2049,7 @@
             }
           },
           {
-            id: 1, name: 'Catacumbas de Cinza', theme: 'catacombs', featuredSet: 'ash', recLv: 10, killsToBoss: 24,
+            id: 1, name: 'Catacumbas de Cinza', theme: 'catacombs', featuredSets: ['ash'], recLv: 10, killsToBoss: 24,
             desc: 'Salões subterrâneos iluminados por tochas espectrais.',
             dropMat: 'shadow_essence', offlineGoldRate: 95, offlineXpRate: 145,
             enemies: [
@@ -2053,7 +2063,7 @@
             }
           },
           {
-            id: 2, name: 'Pântano Pestilento', theme: 'swamp', featuredSet: 'crimson', recLv: 22, killsToBoss: 28,
+            id: 2, name: 'Pântano Pestilento', theme: 'swamp', featuredSets: ['crimson', 'venom'], recLv: 22, killsToBoss: 28,
             desc: 'Brejos tóxicos habitados por hidras e bruxas da praga.',
             dropMat: 'shadow_essence', offlineGoldRate: 270, offlineXpRate: 480,
             enemies: [
@@ -2067,7 +2077,7 @@
             }
           },
           {
-            id: 3, name: 'Cidadela de Obsidiana', theme: 'citadel', featuredSet: 'bastion', recLv: 36, killsToBoss: 32,
+            id: 3, name: 'Cidadela de Obsidiana', theme: 'citadel', featuredSets: ['bastion'], recLv: 36, killsToBoss: 32,
             desc: 'Fortaleza vulcânica de cavaleiros demoníacos e forjas profanas.',
             dropMat: 'arcane_crystal', offlineGoldRate: 720, offlineXpRate: 1450,
             enemies: [
@@ -2081,7 +2091,7 @@
             }
           },
           {
-            id: 4, name: 'Picos do Gelo Eterno', theme: 'glacier', featuredSet: 'frost', recLv: 52, killsToBoss: 36,
+            id: 4, name: 'Picos do Gelo Eterno', theme: 'glacier', featuredSets: ['frost'], recLv: 52, killsToBoss: 36,
             desc: 'Cordilheiras congeladas onde dragões glaciais hibernam.',
             dropMat: 'arcane_crystal', offlineGoldRate: 1850, offlineXpRate: 3900,
             enemies: [
@@ -2095,7 +2105,7 @@
             }
           },
           {
-            id: 5, name: 'Trono do Abismo', theme: 'abyss', featuredSet: 'astral', recLv: 68, killsToBoss: 42,
+            id: 5, name: 'Trono do Abismo', theme: 'abyss', featuredSets: ['astral'], recLv: 68, killsToBoss: 42,
             desc: 'Fenda dimensional pulsando energia cósmica entre mundos.',
             dropMat: 'abyss_heart', offlineGoldRate: 4400, offlineXpRate: 9800,
             enemies: [
@@ -4187,6 +4197,7 @@
           if ((sets.astral || 0) >= 2) { s.crit += 14; s.spd = Math.floor(s.spd * 1.25); }
           if ((sets.frost || 0) >= 2) { s.maxHp = Math.floor(s.maxHp * 1.18); s.maxMp = Math.floor(s.maxMp * 1.20); }
           if ((sets.crimson || 0) >= 2) { s.atk = Math.floor(s.atk * 1.12); s.maxHp = Math.floor(s.maxHp * 1.12); }
+          if ((sets.venom || 0) >= 2) s.atk = Math.floor(s.atk * 1.10);
           if ((sets.gilded || 0) >= 2) s.luck = Math.floor(s.luck * 1.20);
 
           // Passivas de Classe
@@ -4388,7 +4399,7 @@
       // Chances em porcentagem (0 a 100).
       const LootTables = {
         SET_CHANCE: { epic: 22, legendary: 38, mythic: 65 },
-        FEATURED_SET: 50, // peça de conjunto achada numa zona: chance de ser do conjunto da zona; senão, qualquer um dos seis
+        FEATURED_SET: 50, // peça de conjunto achada numa zona: chance de ser de um conjunto da zona; senão, qualquer um
         CHESTS: {
           buy_chest:      { minRarity: 'uncommon', forceSet: 0 },
           buy_epic_chest: { minRarity: 'rare',     forceSet: 35 },
@@ -4487,7 +4498,7 @@
           return this.generateItem(level, null, chest.minRarity, LootTables.hit(chest.forceSet));
         },
 
-        generateItem(level, slotOverride = null, minRarity = null, forceSet = false, featuredSet = null) {
+        generateItem(level, slotOverride = null, minRarity = null, forceSet = false, featuredSets = null) {
           const st = ProgressionSystem.computeStats();
           const rarityId = this.rollRarity(st.luck, minRarity);
           const rarity = GameData.rarities[rarityId];
@@ -4520,7 +4531,8 @@
           let setId = null;
           if (forceSet || LootTables.hit(LootTables.SET_CHANCE[rarityId] || 0)) {
             const setKeys = Object.keys(GameData.sets);
-            setId = featuredSet && LootTables.hit(LootTables.FEATURED_SET) ? featuredSet : setKeys[Math.floor(Math.random() * setKeys.length)];
+            const pool = featuredSets && LootTables.hit(LootTables.FEATURED_SET) ? featuredSets : setKeys;
+            setId = pool[Math.floor(Math.random() * pool.length)];
             [subtype, name] = this.getSetPiece(setId, slotId, playerState.classId);
           }
 
@@ -5044,7 +5056,7 @@
           const weapons = all.filter(p => p.slot === 'weapon');
           const weapon = weapons.find(p => p.key === currentKey) || weapons.find(p => wornKeys.has(p.key)) || weapons.find(p => p.classId === playerState.classId);
           const pieces = [weapon, ...all.filter(p => p.slot !== 'weapon')];
-          const zone = GameData.zones.find(z => z.featuredSet === setId);
+          const zone = GameData.zones.find(z => (z.featuredSets || []).includes(setId));
           const bonus = (n, text) => `<div class="viewer-bonus ${count >= n ? 'on' : ''}">${count >= n ? '✅' : '🔒'} <strong>${n} peças:</strong> ${text}</div>`;
           return `<div class="viewer-set">
             <div style="display:flex; justify-content:space-between; gap:8px;"><strong style="color:${set.color};">${set.name}</strong><span>Vestindo ${count}/4</span></div>
@@ -5959,7 +5971,8 @@
             if (eSp.img) {
               this.drawSprite25D(ctx, eSp.key, eSp.img, 690 + pxMid, groundY + (e.isBoss ? 8 : 2), eSp.height, this.enemyAnim, false, eSp.filter, eSp.mirror, false, e.isBoss || e.isPvP, imminent);
             }
-            this.drawUnitBar(ctx, 690 + this.enemyAnim.x + pxMid, groundY - eSp.height - 26, e.isPvP ? `⚔️ ${e.name}` : (e.isBoss ? `💀 ${e.name}` : e.name), e.currentHp, e.maxHp, e.isPvP ? '#f97316' : (e.isBoss ? '#f43f5e' : '#ef4444'), e.isBoss || e.isPvP);
+            const tag = e.poison ? ` ☠️${e.poison}` : '';
+            this.drawUnitBar(ctx, 690 + this.enemyAnim.x + pxMid, groundY - eSp.height - 26, (e.isPvP ? `⚔️ ${e.name}` : (e.isBoss ? `💀 ${e.name}` : e.name)) + tag, e.currentHp, e.maxHp, e.poison ? '#84cc16' : e.isPvP ? '#f97316' : (e.isBoss ? '#f43f5e' : '#ef4444'), e.isBoss || e.isPvP);
           };
 
           // Profundidade dinâmica: quem ataca aparece na frente!
@@ -6092,8 +6105,9 @@
             g.addColorStop(0, 'rgba(4,5,10,0.78)'); g.addColorStop(1, 'rgba(4,5,10,0)');
             ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, y + 60 * s);
             ctx.font = `700 ${Math.round(20 * s)}px Georgia, serif`;
-            ctx.lineWidth = 4; ctx.strokeStyle = '#04050a'; ctx.strokeText(e.name, this.w / 2, y - 9 * s);
-            ctx.fillStyle = '#fef3c7'; ctx.fillText(e.name, this.w / 2, y - 9 * s);
+            ctx.lineWidth = 4; ctx.strokeStyle = '#04050a'; const label = e.name + (e.poison ? ` ☠️${e.poison}` : '');
+            ctx.strokeText(label, this.w / 2, y - 9 * s);
+            ctx.fillStyle = '#fef3c7'; ctx.fillText(label, this.w / 2, y - 9 * s);
             const pct = Math.max(0, Math.min(1, e.currentHp / e.maxHp));
             ctx.fillStyle = 'rgba(6,7,12,0.9)'; ctx.fillRect(x, y, bw, 14 * s);
             const hp = ctx.createLinearGradient(0, y, 0, y + 14 * s);
@@ -6345,7 +6359,7 @@
               BattleRenderer.addFloat(200, 165, `ESCUDO! +${heal}`, '#f0c254', 1.1);
               this.log(`🛡️ ${sk.name} ativado! Defesa ampliada e +${heal} HP.`, 'heal');
             } else {
-              const dmg = this.dealPlayerDamage(st, sk.mult * rankMult * mageBonus, sk.bonusCrit || 0, sk.pierce || 0, sk.name, sk.vfx || 'slash');
+              const dmg = this.dealPlayerDamage(st, sk.mult * rankMult * mageBonus, sk.bonusCrit || 0, sk.pierce || 0, sk.name, sk.vfx || 'slash', true);
               if (sk.type === 'lifesteal' && dmg > 0) {
                 const drain = Math.max(1, Math.floor(dmg * sk.drain));
                 playerState.currentHp = Math.min(st.maxHp, playerState.currentHp + drain);
@@ -6355,6 +6369,7 @@
             }
           }
 
+          this.tickPoison(st);
           if (this.enemy && this.enemy.currentHp <= 0) { this.handleVictory(); return; }
           this.enemyTurn(st);
           this.tickCooldowns();
@@ -6362,7 +6377,25 @@
           UIRenderer.renderAll();
         },
 
-        dealPlayerDamage(st, mult, bonusCrit, pierce, label, vfx) {
+        // Conjunto Peçonha Ancestral: as cargas ficam no inimigo até o fim da luta e agem antes do ataque dele
+        applyPoison(isSkill) {
+          const pieces = ProgressionSystem.getActiveSets().venom || 0;
+          if (pieces < 2 || this.enemy.currentHp <= 0) return;
+          const max = pieces >= 4 ? BALANCE.POISON_MAX_4P : BALANCE.POISON_MAX_2P;
+          this.enemy.poison = Math.min(max, (this.enemy.poison || 0) + (isSkill && pieces >= 4 ? 2 : 1));
+        },
+        tickPoison(st) {
+          const e = this.enemy;
+          if (!e || !e.poison || e.currentHp <= 0) return;
+          const dmg = Math.max(1, Math.floor(st.atk * BALANCE.POISON_DMG * e.poison * (1 - ProgressionSystem.levelGap(e))));
+          e.currentHp = Math.max(0, e.currentHp - dmg);
+          BattleRenderer.spawnBurst(690, 330, '#a3e635', 6 + e.poison * 2, true);
+          BattleRenderer.addFloat(720, 215, `☠️ -${dmg}`, '#a3e635', 0.95);
+          this.log(`☠️ Veneno (${e.poison} ${e.poison === 1 ? 'carga' : 'cargas'}) causou ${dmg} de dano em ${e.name}.`, 'poison');
+          this.checkBossEnrage();
+        },
+
+        dealPlayerDamage(st, mult, bonusCrit, pierce, label, vfx, isSkill = false) {
           const passives = ProgressionSystem.getActivePassives();
           const sets = ProgressionSystem.getActiveSets();
 
@@ -6384,6 +6417,7 @@
           }
 
           this.enemy.currentHp = Math.max(0, this.enemy.currentHp - dmg);
+          this.applyPoison(isSkill);
           SoundEngine.play(isCrit ? 'crit' : (vfx === 'bolt' || vfx === 'lightning' || vfx === 'meteor' ? 'magic' : 'slash'));
           BattleRenderer.triggerHeroAction(vfx, isCrit);
           BattleRenderer.triggerEnemyHit();
@@ -6437,6 +6471,7 @@
             return;
           }
 
+          const weaken = this.enemy.poison && (sets.venom || 0) >= 4 ? 1 - BALANCE.POISON_WEAKEN : 1;
           let mult = 1.0, usedMechanic = null, enemyPierce = 0;
           if ((this.enemy.isBoss || this.enemy.isPvP) && this.enemy.mechanic && this.turn % this.enemy.mechanic.every === 0) {
             usedMechanic = this.enemy.mechanic;
@@ -6445,7 +6480,7 @@
             if (usedMechanic.type === 'void_nova') enemyPierce = 0.45;
           }
 
-          const raw = this.calcMitigatedDamage(this.enemy.atk * mult * (1 + ProgressionSystem.levelGap(this.enemy)), playerDef, enemyPierce);
+          const raw = this.calcMitigatedDamage(this.enemy.atk * mult * weaken * (1 + ProgressionSystem.levelGap(this.enemy)), playerDef, enemyPierce);
           let dmg = Math.max(1, Math.floor(raw * (0.9 + Math.random() * 0.2)));
           const wasGuarding = this.guarding;
           if (wasGuarding) dmg = Math.max(1, Math.floor(dmg * 0.35));
@@ -6555,7 +6590,7 @@
               }
               if (LootTables.hit(LootTables.zoneItemChance(e.isBoss, st.luck))) {
                 const minRar = LootTables.zoneMinRarity(e.isBoss, zone.id);
-                const drop = InventorySystem.generateItem(LootTables.zoneItemLevel(e.isBoss, zone.id), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id), zone.featuredSet);
+                const drop = InventorySystem.generateItem(LootTables.zoneItemLevel(e.isBoss, zone.id), null, minRar, LootTables.zoneForceSet(e.isBoss, zone.id), zone.featuredSets);
                 if (InventorySystem.addItem(drop)) { this.log(`🎁 Loot: [${GameData.rarities[drop.rarity].name}] ${drop.name}!`, drop.rarity === 'mythic' ? 'mythic' : 'loot'); UIRenderer.lootToast(drop); }
               }
               if (e.isBoss) {
@@ -7448,7 +7483,7 @@
           box.dataset.key = key;
           document.getElementById('set-catalog-title').textContent = stat ? `Ver os conjuntos que dão ${WardrobeSystem.STATS[stat].label.replace(/^\S+ /, '')}` : 'Ver todos os conjuntos e suas peças';
           box.innerHTML = Object.values(GameData.sets).filter(set => !stat || set.stats.includes(stat)).map(set => {
-            const zone = GameData.zones.find(z => z.featuredSet === set.id);
+            const zone = GameData.zones.find(z => (z.featuredSets || []).includes(set.id));
             const pieces = WardrobeSystem.setPieces(set.id);
             const have = pieces.filter(p => owned.has(p.key)).length;
             return `<div class="ward-card">
@@ -7921,7 +7956,7 @@
                 LootTables.zoneMinRarity(isBoss, zone.id), LootTables.zoneForceSet(isBoss, zone.id) ? 100 : 0,
                 LootTables.zoneItemChance(isBoss, ctx.luck)),
               material: { name: GameData.materials[zone.dropMat].name, pct: LootTables.zoneMaterialChance(isBoss, ctx.luck) },
-              featuredSet: zone.featuredSet,
+              featuredSets: zone.featuredSets,
               gem: this.gemOdds(isBoss, ctx)
             }));
           } else if (source === 'tower') {
@@ -8001,8 +8036,8 @@
               }</tbody></table></div><p>Item com Conjunto (Set): ${pair(this.fmt(s.setPct), this.fmt(v.setPct))}</p>`;
               const setCount = Object.keys(GameData.sets).length;
               const others = (100 - LootTables.FEATURED_SET) / setCount;
-              html += s.featuredSet
-                ? `<p>Entre os itens com Conjunto: <strong>${GameData.sets[s.featuredSet].name}</strong> ${this.fmt(LootTables.FEATURED_SET + others)}, cada um dos outros ${this.fmt(others)}</p>`
+              html += s.featuredSets
+                ? `<p>Entre os itens com Conjunto: ${s.featuredSets.map(id => `<strong>${GameData.sets[id].name}</strong> ${this.fmt(LootTables.FEATURED_SET / s.featuredSets.length + others)}`).join(', ')}, cada um dos outros ${this.fmt(others)}</p>`
                 : `<p>Entre os itens com Conjunto: cada um dos ${setCount} conjuntos ${this.fmt(100 / setCount)}</p>`;
             }
             if (s.material) html += `<p>${s.material.name}: ${pair(this.fmt(s.material.pct), this.fmt(v.material.pct))}</p>`;
@@ -8160,9 +8195,9 @@
         typeShare(section, slot, sub) {
           const setPct = section.forceSetPct === 100 ? 100 : (LootTables.SET_CHANCE[this.rarity] || 0);
           const ids = Object.keys(GameData.sets), hits = id => InventorySystem.getSetPiece(id, slot.id, this.sim.classId)[0] === sub ? 1 : 0;
-          const any = ids.reduce((sum, id) => sum + hits(id), 0) / ids.length;
-          const feat = section.featuredSet ? LootTables.FEATURED_SET / 100 : 0;
-          const inSet = feat ? feat * hits(section.featuredSet) + (1 - feat) * any : any;
+          const avg = list => list.reduce((sum, id) => sum + hits(id), 0) / list.length;
+          const any = avg(ids), feat = LootTables.FEATURED_SET / 100;
+          const inSet = section.featuredSets ? feat * avg(section.featuredSets) + (1 - feat) * any : any;
           return ((100 - setPct) / slot.subtypes.length + setPct * inSet) / 100 / Object.keys(GameData.slots).length;
         },
 
