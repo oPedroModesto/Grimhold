@@ -45,6 +45,12 @@ Cada herói guarda `look` (`m` ou `f`) no save. A arte das heroínas foi criada 
 - `ferramentas/herois/gerar.py`: textos, poses de partida e retoques usados para criar as imagens.
 - `ferramentas/herois/acabar.py`: tira o fundo, põe o contorno e os escudos e grava em `assets/`.
 
+## Arena do Chefe Mundial
+Cada Titã tem arena e corpo próprios em `assets/titans/`, criados com o Stable Diffusion XL 1.0. O jogo só baixa os do Titã da semana, quando a tela dele abre:
+
+- `ferramentas/titas/gerar.py`: textos e sprites de partida usados para criar as imagens.
+- `ferramentas/titas/acabar.py`: recorta o corpo e separa a beirada da plataforma, que cobre os pés dele.
+
 ## Artes dos itens
 Cada item tem arte própria em `assets/items/<subtipo>_<conjunto ou raridade>.webp`.
 Para mudar ou criar peças, edite `ferramentas/itens/temas.py` (cores e lista) e `modelar.py` (formas), e rode:

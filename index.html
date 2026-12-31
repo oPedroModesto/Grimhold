@@ -260,6 +260,12 @@
       background: #05060b;
       cursor: crosshair;
     }
+    #battle-canvas.raid-stage { aspect-ratio: 960 / 640; }
+    /* Durante o ataque ao Titã, a arena toma a largura da tela no computador */
+    @media (min-width: 951px) {
+      .in-raid .grid-2 { grid-template-columns: 1fr; }
+      .in-raid .canvas-stage-wrap { max-width: calc((100vh - 250px) * 1.5); min-width: 560px; margin-inline: auto; }
+    }
     .canvas-overlay-top {
       position: absolute;
       top: 8px;
@@ -1038,7 +1044,7 @@
       .inv-row .ward-pieces { gap: 4px; }
     }
     /* Celular deitado: a arena inteira e os botões de ataque cabem juntos na tela */
-    @media (max-width: 950px) and (max-height: 500px) { .canvas-stage-wrap { max-width: 105vh; margin-inline: auto; } }
+    @media (max-width: 950px) and (max-height: 500px) { .canvas-stage-wrap { max-width: 105vh; margin-inline: auto; } .canvas-stage-wrap:has(.raid-stage) { max-width: 84vh; } }
     @media (hover: none) { .key-hint { display: none; } button { touch-action: manipulation; } }
   </style>
 </head>
@@ -2263,6 +2269,32 @@
             };
             img.src = src;
           });
+        },
+
+        // Arena e corpo do Titã da semana: só baixa quando o jogador abre a tela dele
+        titanStages: {},
+        getTitanStage(titan) {
+          const ready = this.titanStages[titan.art];
+          if (ready) return ready.body ? ready : { ...ready, body: this.sprites25d['m_' + titan.sprite] || null };
+          const stage = this.titanStages[titan.art] = { back: null, front: null, body: null, shade: null };
+          const load = (part, file) => {
+            const img = new Image();
+            img.onload = () => {
+              if (part === 'body') {
+                const c = document.createElement('canvas');
+                c.width = img.naturalWidth; c.height = img.naturalHeight;
+                const x = c.getContext('2d');
+                x.drawImage(img, 0, 0);
+                x.globalCompositeOperation = 'source-atop';
+                x.fillStyle = '#05060b'; x.fillRect(0, 0, c.width, c.height);
+                stage.shade = c;
+              }
+              stage[part] = img;
+            };
+            img.src = `assets/titans/${titan.art}_${file}.webp`;
+          };
+          load('back', 'arena'); load('front', 'beirada'); load('body', 'corpo');
+          return stage;
         },
 
         // look: 'm' (menino) ou 'f' (menina). Enquanto a arte da menina não carrega, usa a do menino.
@@ -5515,15 +5547,31 @@
         heroAnim: { x: 0, y: 0, lean: 0, flash: 0, flashColor: '#fff', state: 'idle', timer: 0, dur: 0.4, afterimages: [] },
         enemyAnim: { x: 0, y: 0, lean: 0, flash: 0, flashColor: '#fff', state: 'idle', timer: 0, dur: 0.4 },
         particles: [], ambient: [], mist: [], slashes: [], projectiles: [], lightnings: [], floats: [],
+        top: 0, titanRise: 0, titanBanner: 0, // top negativo: a arena do Titã é mais alta, e o chão fica no mesmo lugar
+
+        // A arena do Titã tem 180 de altura a mais para ele caber gigante
+        setStage(raid) {
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          this.top = raid ? -180 : 0;
+          this.canvas.width = this.w * dpr;
+          this.canvas.height = (this.h - this.top) * dpr;
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.canvas.classList.toggle('raid-stage', raid);
+          this.titanRise = 0; this.titanBanner = 0;
+        },
+
+        titanEnter() {
+          this.titanBanner = 3.2;
+          this.shake = 20;
+          this.ambientLightFlash = { color: WorldBoss.currentTitan().color, alpha: 0.5 };
+          for (let i = 0; i < 3; i++) this.spawnBurst(520 + i * 130, 340, WorldBoss.currentTitan().color, 30, true);
+        },
 
         init() {
           this.canvas = document.getElementById('battle-canvas');
           if (!this.canvas) return;
           this.ctx = this.canvas.getContext('2d');
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          this.canvas.width = this.w * dpr;
-          this.canvas.height = this.h * dpr;
-          this.ctx.scale(dpr, dpr);
+          this.setStage(false);
 
           this.tintBuf = document.createElement('canvas');
           this.tintBuf.width = 640; this.tintBuf.height = 640;
@@ -5559,7 +5607,8 @@
         },
 
         triggerHeroAction(vfx = 'slash', isCrit = false) {
-          const hx = 270, hy = 310, ex = 690, ey = 290;
+          const raid = this.top < 0;
+          const hx = 270, hy = 310, ex = raid ? 640 : 690, ey = raid ? 190 : 290;
           if (vfx === 'heal' || vfx === 'shield' || vfx === 'defend') {
             this.heroAnim.state = 'defend';
             this.heroAnim.timer = 0.55; this.heroAnim.dur = 0.55;
@@ -5604,6 +5653,17 @@
           this.heroAnim.flash = 0.28; this.heroAnim.flashColor = blocked ? '#f0c254' : (isSpecial ? '#f43f5e' : '#ef4444');
           const color = blocked ? '#f0c254' : (isSpecial ? '#f43f5e' : '#ef4444');
           this.slashes.push({ x: 270, y: 295, radius: isSpecial ? 105 : 68, color, life: 0.38, maxLife: 0.38, ring: isSpecial || blocked });
+          if (this.top < 0) {
+            // O Titã ataca com o corpo inteiro: onda no chão e, no golpe especial, uma chuva de destroços
+            this.enemyAnim.timer = this.enemyAnim.dur = isSpecial ? 0.8 : 0.6;
+            const glow = WorldBoss.currentTitan().color;
+            this.slashes.push({ x: 300, y: 402, radius: isSpecial ? 420 : 240, color: glow, life: 0.6, maxLife: 0.6, ring: true, flat: true });
+            if (isSpecial) for (let i = 0; i < 9; i++) {
+              const toX = 90 + Math.random() * 380;
+              this.projectiles.push({ fromX: toX + 170, fromY: this.top - 40, toX, toY: 385 + Math.random() * 30, p: -i * 0.22, speed: 2.4, color: glow, type: 'shard' });
+            }
+            this.cameraImpact(50, isSpecial ? 1.1 : 1.05, isSpecial ? 28 : 15, isSpecial ? 0.07 : 0.03);
+          }
           this.spawnBurst(270, 295, color, isSpecial ? 34 : 18);
           this.ambientLightFlash = { color, alpha: isSpecial ? 0.26 : 0.14 };
           this.cameraImpact(65, isSpecial ? 1.14 : 1.07, isSpecial ? 16 : 8, isSpecial ? 0.05 : 0);
@@ -5637,7 +5697,7 @@
           if (CombatEngine.enemy && CombatEngine.enemy.isPvP) return 'arena';
           if (!playerState) return 'forest';
           if (playerState.world.mode === 'tower') return 'tower';
-          if (playerState.world.mode === 'titan') return 'citadel';
+          if (playerState.world.mode === 'titan') return 'titan';
           return (GameData.zones[playerState.world.currentZone] || GameData.zones[0]).theme;
         },
 
@@ -5653,6 +5713,8 @@
           const spd = playerState ? (playerState.settings.battleSpeed || 1) : 1;
           const dt = rawDt * (spd === 2 ? 1.38 : 1);
           this.time += dt;
+          const raid = this.getCurrentTheme() === 'titan';
+          if (raid !== this.top < 0) this.setStage(raid);
           this.update(dt);
           this.render();
           requestAnimationFrame(t => this.loop(t));
@@ -5682,14 +5744,25 @@
           if (this.enemyAnim.timer > 0) {
             this.enemyAnim.timer = Math.max(0, this.enemyAnim.timer - dt);
             const arc = Math.sin((1 - this.enemyAnim.timer / this.enemyAnim.dur) * Math.PI);
-            if (this.enemyAnim.state === 'attack') { this.enemyAnim.x = -arc * 185; this.enemyAnim.y = -arc * 22; this.enemyAnim.lean = -arc * 0.16; }
+            if (this.enemyAnim.state === 'attack' && this.top < 0) { this.enemyAnim.x = -arc * 95; this.enemyAnim.y = arc * 34; this.enemyAnim.lean = -arc * 0.17; }
+            else if (this.enemyAnim.state === 'attack') { this.enemyAnim.x = -arc * 185; this.enemyAnim.y = -arc * 22; this.enemyAnim.lean = -arc * 0.16; }
+            else if (this.enemyAnim.state === 'hurt' && this.top < 0) { this.enemyAnim.x = arc * 14; this.enemyAnim.lean = arc * 0.03; }
             else if (this.enemyAnim.state === 'hurt') { this.enemyAnim.x = arc * 34; this.enemyAnim.lean = arc * 0.11; }
             if (this.enemyAnim.timer === 0) { this.enemyAnim.state = 'idle'; this.enemyAnim.x = 0; this.enemyAnim.y = 0; this.enemyAnim.lean = 0; }
+          }
+
+          if (this.top < 0) {
+            // Sem luta ele fica à espreita, meio submerso no escuro; no ataque, ergue-se por inteiro
+            const goal = WorldBoss.isFighting() ? 1 : WorldBoss.isOpen() ? 0.62 : 0.38;
+            this.titanRise += (goal - this.titanRise) * Math.min(1, dt * 2.2);
+            this.titanBanner = Math.max(0, this.titanBanner - dt);
+            if (goal === 1 && this.titanRise < 0.9) this.shake = Math.max(this.shake, 9);
           }
 
           for (let i = this.projectiles.length - 1; i >= 0; i--) {
             const p = this.projectiles[i];
             p.p += dt * p.speed;
+            if (p.p < 0) continue; // ainda vai cair
             const cx = p.fromX + (p.toX - p.fromX) * p.p, cy = p.fromY + (p.toY - p.fromY) * p.p;
             this.spawnBurst(cx, cy, p.color, 2);
             if (p.p >= 1) {
@@ -5711,11 +5784,12 @@
           for (let i = this.floats.length - 1; i >= 0; i--) { this.floats[i].y -= 48 * dt; this.floats[i].life -= dt; if (this.floats[i].life <= 0) this.floats.splice(i, 1); }
 
           const theme = this.getCurrentTheme();
+          const snow = theme === 'glacier' || (theme === 'titan' && WorldBoss.currentTitan().snow);
           this.ambient.forEach(a => {
-            a.x += (theme === 'glacier' ? -34 : a.vx) * dt;
-            a.y += (theme === 'glacier' ? 48 : a.vy) * dt;
-            if (a.y < -10) { a.y = this.h + 10; a.x = Math.random() * this.w; }
-            if (a.y > this.h + 10) { a.y = -10; a.x = Math.random() * this.w; }
+            a.x += (snow ? -34 : a.vx) * dt;
+            a.y += (snow ? 48 : a.vy) * dt;
+            if (a.y < this.top - 10) { a.y = this.h + 10; a.x = Math.random() * this.w; }
+            if (a.y > this.h + 10) { a.y = this.top - 10; a.x = Math.random() * this.w; }
             if (a.x < -10) a.x = this.w + 10;
             if (a.x > this.w + 10) a.x = -10;
           });
@@ -5843,14 +5917,15 @@
         render() {
           const ctx = this.ctx;
           if (!ctx) return;
-          ctx.clearRect(0, 0, this.w, this.h);
+          const stageH = this.h - this.top;
+          ctx.clearRect(0, 0, this.w, stageH);
           ctx.save();
 
           const shX = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
           const shY = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
-          ctx.translate(this.w / 2 + this.camX + shX, this.h / 2 + shY);
+          ctx.translate(this.w / 2 + this.camX + shX, stageH / 2 + shY);
           ctx.scale(this.camZoom, this.camZoom);
-          ctx.translate(-this.w / 2, -this.h / 2);
+          ctx.translate(-this.w / 2, -stageH / 2 - this.top);
 
           const theme = this.getCurrentTheme();
           this.drawBackdrop25D(ctx, theme);
@@ -5858,6 +5933,8 @@
           const pxMid = this.mouseX * 9;
           const groundY = 402;
           const e = CombatEngine.enemy;
+          const raid = theme === 'titan' && this.top < 0;
+          const heroH = raid ? 185 : 245; // herói menor ao lado do Titã: é o que dá a escala
 
           const drawHeroLayer = () => {
             if (!playerState) return;
@@ -5865,16 +5942,17 @@
             const defending = Boolean(CombatEngine.playerBuff || CombatEngine.guarding || this.heroAnim.state === 'defend');
             this.heroAnim.afterimages.forEach(ai => {
               ctx.save(); ctx.globalAlpha = ai.a * 0.45;
-              this.drawSprite25D(ctx, hSp.key, hSp.img, ai.x + pxMid, groundY, 245, { x: 0, y: 0, lean: -0.1, flash: 0.4, flashColor: '#60a5fa' }, true);
+              this.drawSprite25D(ctx, hSp.key, hSp.img, ai.x + pxMid, groundY, heroH, { x: 0, y: 0, lean: -0.1, flash: 0.4, flashColor: '#60a5fa' }, true);
               ctx.restore();
             });
             if (hSp.img) {
-              this.drawSprite25D(ctx, hSp.key, hSp.img, 270 + pxMid, groundY, 245, this.heroAnim, true, 'none', false, defending, false, false);
+              this.drawSprite25D(ctx, hSp.key, hSp.img, 270 + pxMid, groundY, heroH, this.heroAnim, true, 'none', false, defending, false, false);
             }
-            this.drawUnitBar(ctx, 270 + this.heroAnim.x + pxMid, groundY - 275, playerState.name, playerState.currentHp, ProgressionSystem.computeStats().maxHp, '#22c55e', false);
+            this.drawUnitBar(ctx, 270 + this.heroAnim.x + pxMid, groundY - heroH - 30, playerState.name, playerState.currentHp, ProgressionSystem.computeStats().maxHp, '#22c55e', false);
           };
 
           const drawEnemyLayer = () => {
+            if (raid) { this.drawTitan(ctx, e, pxMid); return; }
             if (!e) { this.drawCampfire(ctx, 680 + pxMid, groundY - 4); return; }
             const eSp = AssetManager.getEnemySprite25D(e, this.enemyAnim.state);
             const imminent = Boolean(e.isBoss && e.mechanic && ((CombatEngine.turn + 1) % e.mechanic.every === 0));
@@ -5885,7 +5963,7 @@
           };
 
           // Profundidade dinâmica: quem ataca aparece na frente!
-          if (this.enemyAnim.state === 'attack') { drawHeroLayer(); drawEnemyLayer(); }
+          if (this.enemyAnim.state === 'attack' && !raid) { drawHeroLayer(); drawEnemyLayer(); }
           else { drawEnemyLayer(); drawHeroLayer(); }
 
           // VFX (Raios, Meteoros/Projéteis, Cortes, Partículas)
@@ -5898,6 +5976,7 @@
           });
 
           this.projectiles.forEach(p => {
+            if (p.p < 0) return;
             const cx = p.fromX + (p.toX - p.fromX) * p.p + pxMid, cy = p.fromY + (p.toY - p.fromY) * p.p;
             ctx.save(); ctx.shadowBlur = 28; ctx.shadowColor = p.color; ctx.fillStyle = p.color;
             ctx.beginPath(); ctx.arc(cx, cy, p.type === 'meteor' ? 26 : 12, 0, Math.PI * 2); ctx.fill();
@@ -5911,7 +5990,8 @@
             ctx.strokeStyle = s.color; ctx.shadowBlur = 22; ctx.shadowColor = s.color;
             ctx.lineWidth = s.ring ? 5.5 : 8.5 * (1 - pr * 0.55);
             ctx.beginPath();
-            if (s.ring) ctx.arc(s.x + pxMid, s.y, 20 + pr * s.radius, 0, Math.PI * 2);
+            if (s.flat) ctx.ellipse(s.x + pxMid, s.y, 20 + pr * s.radius, 5 + pr * s.radius * 0.2, 0, 0, Math.PI * 2);
+            else if (s.ring) ctx.arc(s.x + pxMid, s.y, 20 + pr * s.radius, 0, Math.PI * 2);
             else { const st = s.flip ? -1.0 : 2.1; ctx.arc(s.x + pxMid, s.y, s.radius, st, st + 2.0); }
             ctx.stroke(); ctx.restore();
           });
@@ -5926,15 +6006,17 @@
           // Névoa + partículas em primeiro plano (Parallax rápido)
           const pxFg = this.mouseX * 22;
           this.mist.forEach(m => {
-            const mg = ctx.createRadialGradient(m.x + pxFg, m.y, 10, m.x + pxFg, m.y, m.w * 0.55);
+            const mr = m.w * 0.9;
+            const mg = ctx.createRadialGradient(0, 0, 10, 0, 0, mr);
             mg.addColorStop(0, `rgba(180, 198, 228, ${m.a})`); mg.addColorStop(1, 'rgba(180, 198, 228, 0)');
-            ctx.fillStyle = mg; ctx.fillRect(m.x + pxFg - m.w, m.y - 60, m.w * 2, 120);
+            ctx.save(); ctx.translate(m.x + pxFg, m.y); ctx.scale(1, 60 / mr); // achatada, para sumir sem borda reta
+            ctx.fillStyle = mg; ctx.fillRect(-mr, -mr, mr * 2, mr * 2); ctx.restore();
           });
           this.drawAmbientLayer(ctx, 'front', theme, pxFg);
 
           if (this.ambientLightFlash.alpha > 0.01) {
             ctx.fillStyle = this.ambientLightFlash.color; ctx.globalAlpha = this.ambientLightFlash.alpha * 0.4;
-            ctx.fillRect(-50, -50, this.w + 100, this.h + 100); ctx.globalAlpha = 1;
+            ctx.fillRect(-50, this.top - 50, this.w + 100, stageH + 100); ctx.globalAlpha = 1;
           }
 
           this.floats.forEach(f => {
@@ -5944,6 +6026,92 @@
             ctx.fillStyle = f.color; ctx.fillText(f.text, f.x + pxMid, f.y);
             ctx.restore();
           });
+          ctx.restore();
+          if (raid) this.drawTitanHud(ctx, e);
+        },
+
+        // Titã: mais alto que a arena, de pé atrás da beirada da plataforma onde o herói luta
+        drawTitan(ctx, e, px) {
+          const titan = WorldBoss.currentTitan();
+          const art = AssetManager.getTitanStage(titan);
+          const img = art.body;
+          if (img) {
+            const a = this.enemyAnim, rise = this.titanRise;
+            const H = titan.height, W = H * img.width / img.height;
+            const x = titan.x + a.x + px * 0.5;
+            const y = titan.feet + a.y + (1 - rise) * H * 0.75;
+            const imminent = Boolean(e && e.mechanic && (CombatEngine.turn + 1) % e.mechanic.every === 0);
+            const beat = 0.5 + 0.5 * Math.sin(this.time * (imminent ? 9 : 2.2));
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = (0.16 + 0.1 * beat + (imminent ? 0.16 : 0)) * rise;
+            const halo = ctx.createRadialGradient(x, y - H * 0.6, 30, x, y - H * 0.6, H * 0.75);
+            halo.addColorStop(0, titan.color); halo.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = halo; ctx.fillRect(x - H, y - H * 1.5, H * 2, H * 1.7);
+            ctx.restore();
+
+            let src = img;
+            if (a.flash > 0) {
+              this.tintBuf.width = img.width; this.tintBuf.height = img.height;
+              const tc = this.tintCtx;
+              tc.drawImage(img, 0, 0);
+              tc.globalCompositeOperation = 'source-atop';
+              tc.fillStyle = a.flashColor || '#fff'; tc.globalAlpha = Math.min(0.5, a.flash * 1.6);
+              tc.fillRect(0, 0, img.width, img.height);
+              src = this.tintBuf;
+            }
+            const body = (pic, alpha) => {
+              if (alpha <= 0.01) return;
+              ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
+              const n = 40, breath = Math.sin(this.time * 1.5), sway = Math.sin(this.time * 0.9);
+              for (let i = 0; i < n; i++) {
+                const f = 1 - (i + 0.5) / n;
+                const w = W * (1 + breath * Math.sin(f * Math.PI) * 0.014);
+                ctx.drawImage(pic, 0, i * pic.height / n, pic.width, pic.height / n + 0.6,
+                  -w / 2 + a.lean * f * H * 0.5 + sway * Math.pow(f, 1.5) * 8, -H + i * H / n - breath * f * 7, w, H / n + 0.9);
+              }
+              ctx.restore();
+            };
+            body(src, 1);
+            if (art.shade) body(art.shade, Math.max(0, Math.min(0.82, (1 - rise) * 2.1)));
+          }
+          // A beirada da plataforma cobre os pés dele
+          if (art.front) ctx.drawImage(art.front, -40 + this.mouseX * -16, this.top - 24 + this.mouseY * -8, this.w + 80, this.h - this.top + 48);
+        },
+
+        // Barra de vida e nome por cima da câmera, sem tremer junto com a cena
+        drawTitanHud(ctx, e) {
+          const titan = WorldBoss.currentTitan();
+          const s = Math.max(1, Math.min(1.75, 620 / (this.canvas.clientWidth || this.w)));
+          ctx.save();
+          ctx.textAlign = 'center';
+          if (e && e.isRaid) {
+            const bw = Math.min(this.w - 40, 560 * s), x = (this.w - bw) / 2, y = 30 + 26 * s;
+            const g = ctx.createLinearGradient(0, 0, 0, y + 60 * s);
+            g.addColorStop(0, 'rgba(4,5,10,0.78)'); g.addColorStop(1, 'rgba(4,5,10,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, y + 60 * s);
+            ctx.font = `700 ${Math.round(20 * s)}px Georgia, serif`;
+            ctx.lineWidth = 4; ctx.strokeStyle = '#04050a'; ctx.strokeText(e.name, this.w / 2, y - 9 * s);
+            ctx.fillStyle = '#fef3c7'; ctx.fillText(e.name, this.w / 2, y - 9 * s);
+            const pct = Math.max(0, Math.min(1, e.currentHp / e.maxHp));
+            ctx.fillStyle = 'rgba(6,7,12,0.9)'; ctx.fillRect(x, y, bw, 14 * s);
+            const hp = ctx.createLinearGradient(0, y, 0, y + 14 * s);
+            hp.addColorStop(0, '#fb7185'); hp.addColorStop(1, '#9f1239');
+            ctx.fillStyle = hp; ctx.fillRect(x + 2, y + 2, (bw - 4) * pct, 14 * s - 4);
+            ctx.strokeStyle = '#a68546'; ctx.lineWidth = 2; ctx.strokeRect(x, y, bw, 14 * s);
+            ctx.font = `700 ${Math.round(11 * s)}px "Segoe UI", sans-serif`; ctx.fillStyle = '#fff';
+            ctx.fillText(`${e.currentHp.toLocaleString('pt-BR')} / ${e.maxHp.toLocaleString('pt-BR')}`, this.w / 2, y + 11 * s);
+          }
+          if (this.titanBanner > 0) {
+            const k = this.titanBanner, [first, rest] = titan.name.split(', ');
+            ctx.globalAlpha = Math.min(1, k, (3.2 - k) * 2.5);
+            ctx.fillStyle = 'rgba(4,5,10,0.62)'; ctx.fillRect(0, 262, this.w, 128);
+            ctx.fillStyle = titan.color; ctx.font = '700 66px Georgia, serif';
+            ctx.fillText(first.toUpperCase(), this.w / 2, 330);
+            ctx.fillStyle = '#f1f5f9'; ctx.font = 'italic 28px Georgia, serif';
+            ctx.fillText(rest || '', this.w / 2, 370);
+          }
           ctx.restore();
         },
 
@@ -5959,23 +6127,29 @@
             tower:     { f: 'hue-rotate(245deg) saturate(1.35) brightness(0.88)',accent: '#c084fc' },
             arena:     { f: 'contrast(1.08) saturate(1.2) brightness(0.94)',     accent: '#f0c254' }
           };
-          const g = grades[theme] || grades.arena;
-          const bg = AssetManager.sprites25d.bg_cathedral;
           const pxBg = this.mouseX * -16, pyBg = this.mouseY * -8;
+          const lair = theme === 'titan' ? AssetManager.getTitanStage(WorldBoss.currentTitan()).back : null;
+          if (lair) {
+            ctx.drawImage(lair, -40 + pxBg, this.top - 24 + pyBg, this.w + 80, this.h - this.top + 48);
+            this.drawAmbientLayer(ctx, 'back', theme, pxBg * 0.5);
+            return;
+          }
+          const g = grades[theme] || (theme === 'titan' ? grades.citadel : grades.arena);
+          const bg = AssetManager.sprites25d.bg_cathedral;
 
           if (bg) {
             ctx.save();
             ctx.filter = g.f;
-            ctx.drawImage(bg, -40 + pxBg, -24 + pyBg, this.w + 80, this.h + 48);
+            ctx.drawImage(bg, -40 + pxBg, this.top - 24 + pyBg, this.w + 80, this.h - this.top + 48);
             ctx.filter = 'none';
             const vig = ctx.createLinearGradient(0, 0, 0, this.h);
             vig.addColorStop(0, 'rgba(5,6,12,0.44)');
             vig.addColorStop(0.55, 'rgba(5,6,12,0.06)');
             vig.addColorStop(1, 'rgba(5,6,12,0.62)');
-            ctx.fillStyle = vig; ctx.fillRect(-50, -30, this.w + 100, this.h + 60);
+            ctx.fillStyle = vig; ctx.fillRect(-50, this.top - 30, this.w + 100, this.h - this.top + 60);
             ctx.restore();
           } else {
-            ctx.fillStyle = '#090c14'; ctx.fillRect(0, 0, this.w, this.h);
+            ctx.fillStyle = '#090c14'; ctx.fillRect(0, this.top, this.w, this.h - this.top);
           }
 
           // Fenda cósmica giratória para Abismo e Torre
@@ -5998,7 +6172,7 @@
 
         drawAmbientLayer(ctx, layer, theme, offsetX) {
           const colors = { forest: '#4ade80', catacombs: '#38bdf8', swamp: '#a3e635', citadel: '#fb923c', glacier: '#e0f2fe', abyss: '#e879f9', sanctuary: '#fde047', tower: '#c084fc', arena: '#f0c254' };
-          const col = colors[theme] || '#fb923c';
+          const col = theme === 'titan' ? WorldBoss.currentTitan().color : colors[theme] || '#fb923c';
           this.ambient.forEach(a => {
             if (a.layer !== layer) return;
             ctx.save(); ctx.globalAlpha = 0.24 + 0.38 * Math.sin(this.time * 2.8 + a.phase);
@@ -6553,9 +6727,9 @@
         MAX_POINTS: 2500, // mesmo teto do servidor
         PENDING_KEY: 'grimhold_titan_pending',
         TITANS: [
-          { sprite: 'magma_c', name: 'Vorgath, Colosso de Brasa', color: '#fb923c', mechanic: 'Punho da Montanha', desc: 'Uma montanha de lava que caminha. Cada passo dele abre uma fenda no reino.' },
-          { sprite: 'ash_levi', name: 'Nhalgor, Leviatã da Cinza', color: '#f43f5e', mechanic: 'Maré de Cinzas', desc: 'O dragão que dormia sob Grimhold. As cinzas do céu são o hálito dele.' },
-          { sprite: 'yeti_anc', name: 'Hrimgar, Rei do Gelo Morto', color: '#7dd3fc', mechanic: 'Avalanche Ancestral', desc: 'O último gigante do inverno. Onde ele pisa, o fogo se apaga.' }
+          { art: 'vorgath', sprite: 'magma_c', height: 740, x: 660, feet: 555, name: 'Vorgath, Colosso de Brasa', color: '#fb923c', mechanic: 'Punho da Montanha', desc: 'Uma montanha de lava que caminha. Cada passo dele abre uma fenda no reino.' },
+          { art: 'nhalgor', sprite: 'ash_levi', height: 740, x: 660, feet: 555, name: 'Nhalgor, Leviatã da Cinza', color: '#f43f5e', mechanic: 'Maré de Cinzas', desc: 'O dragão que dormia sob Grimhold. As cinzas do céu são o hálito dele.' },
+          { art: 'hrimgar', sprite: 'yeti_anc', height: 740, x: 660, feet: 555, snow: true, name: 'Hrimgar, Rei do Gelo Morto', color: '#7dd3fc', mechanic: 'Avalanche Ancestral', desc: 'O último gigante do inverno. Onde ele pisa, o fogo se apaga.' }
         ],
         // Referência por nível do herói: ataque e defesa do Titã, e o dano que vale 1.000 pontos.
         CURVE: [
@@ -6672,6 +6846,7 @@
           };
           CombatEngine.turn = 0; CombatEngine.cooldowns = {}; CombatEngine.potionCd = { hp: 0, mp: 0 };
           CombatEngine.playerBuff = null; CombatEngine.guarding = false;
+          BattleRenderer.titanEnter();
           SoundEngine.play('mythic');
           CombatEngine.log(`🌋 ${titan.name} se ergue! Você tem ${this.TURNS} turnos para causar o máximo de dano.`, 'boss');
           UIRenderer.renderAll();
@@ -6762,8 +6937,8 @@
           const left = this.attacksLeft();
           const hunt = document.getElementById('btn-hunt');
           document.getElementById('zone-progress-badge').textContent = this.isOpen() ? `Ataques hoje: ${left}` : 'Adormecido';
-          hunt.textContent = this.isFighting() ? '🌋 Ataque em andamento' : this.busy ? '🌋 Aguarde...'
-            : !this.isOpen() ? '🌋 O Titã está adormecido' : left > 0 ? `🌋 Atacar o Titã (${left}) [Espaço]` : '🌋 Volte amanhã para atacar';
+          hunt.innerHTML = this.isFighting() ? '🌋 Ataque em andamento' : this.busy ? '🌋 Aguarde...'
+            : !this.isOpen() ? '🌋 O Titã está adormecido' : left > 0 ? `🌋 Atacar o Titã (${left}) <span class="key-hint">[Espaço]</span>` : '🌋 Volte amanhã para atacar';
           hunt.disabled = this.isFighting() || this.busy || left <= 0;
           document.getElementById('btn-boss').style.display = 'none';
         },
@@ -6794,7 +6969,7 @@
             </div>` : '';
           box.innerHTML = `
             ${prize}
-            <div class="titan-head ${open ? '' : 'asleep'}"><img src="assets/sprites25d/monsters/${titan.sprite}.png" alt="${titan.name}" /></div>
+            <div class="titan-head ${open ? '' : 'asleep'}" style="background-image:linear-gradient(rgba(5,6,12,0.1), rgba(5,6,12,0.55)), url(assets/titans/${titan.art}_arena.webp);"><img src="assets/titans/${titan.art}_corpo.webp" alt="${titan.name}" /></div>
             <strong style="color:${titan.color}; font-size:1rem;">${titan.name}</strong>
             <p style="font-size:0.82rem; color:var(--text-muted);">${titan.desc}</p>
             ${open ? `
