@@ -8328,7 +8328,7 @@
         email: null,           // e-mail de atendimento e reembolso
         emailPrivacidade: null,// canal para pedidos sobre dados pessoais (LGPD)
         encarregado: null,     // nome do encarregado (DPO) ou "dispensado, ver canal de contato"
-        idade: null,           // classificação indicativa, idade mínima e como a idade é verificada
+        idade: 'A idade mínima para jogar é 14 anos.', // falta: classificação indicativa e como a idade é verificada
         baus: 'Os baús obtidos com dinheiro, Cristais, Passe ou pacotes estão bloqueados para todos os jogadores enquanto o jogo não tiver verificação de idade. Baús já recebidos ficam guardados.', // reveja se mudar PAID_CHESTS_ENABLED
         reembolsoUsado: null,  // regra para Cristais já gastos e benefícios já usados
         prazoReembolso: null,  // prazo para responder e pedir o estorno
@@ -8425,7 +8425,7 @@
               <ul>
                 <li><strong>Supabase:</strong> login e banco de dados. Local de armazenamento: ${f('regiaoDados')}.</li>
                 <li><strong>Asaas:</strong> cobranças por PIX e cartão.</li>
-                <li><strong>GitHub Pages e jsDelivr:</strong> entrega dos arquivos do jogo ao navegador.</li>
+                <li><strong>Cloudflare Pages e jsDelivr:</strong> entrega dos arquivos do jogo ao navegador.</li>
               </ul>
               <p>Alguns desses serviços podem tratar dados fora do Brasil. Os dados pessoais não são vendidos.</p>
               <h3>5. Armazenamento no navegador</h3>
