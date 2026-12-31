@@ -32,6 +32,14 @@ Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a er
 
 Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset` e do Passe em `passe_antes_do_reset`.
 
+## E-mails da conta
+A confirmação de cadastro e a troca de senha saem de `grimhold@modesto.pro` pelo Resend (plano grátis: 100 por dia, 3.000 por mês), ligado ao SMTP do Supabase Auth. Os modelos ficam em `supabase/templates/`, mas mudar o arquivo não muda o e-mail: cole o HTML em Authentication > Emails no painel do Supabase.
+
+| Modelo no Supabase | Arquivo | Assunto |
+|---|---|---|
+| Confirm sign up | `confirmar-cadastro.html` | Confirme sua conta em Grimhold |
+| Reset password | `trocar-senha.html` | Troque sua senha em Grimhold |
+
 ## Retorno dos jogadores
 O jogo registra um dia jogado por conta (`player_days`). Para ver jogadores por dia, quantos voltaram depois de 1, 7 e 30 dias e quantos abriram a loja e pagaram, rode no SQL Editor do Supabase:
 
