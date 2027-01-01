@@ -1065,21 +1065,22 @@
             {
               id: 'm_7_biomes_bg',
               title: '7 Cenários 2.5D Exclusivos (1 por Zona)',
-              iconImg: 'assets/sprites25d/bg_cathedral.jpg',
-              status: 'planned',
+              iconImg: 'assets/cenarios/forest.webp',
+              status: 'done',
               effort: 'Médio (2h)',
               retention: '🔥🔥🔥 Altíssimo',
               revenue: '💰 Médio',
               highRevenue: false,
               summary: 'Pinturas de fundo 2.5D únicas para cada uma das 7 Zonas (Floresta, Catacumbas, Pântano, Cidadela, Geada, Abismo e Trono).',
-              desc: 'Hoje todas as 7 Zonas compartilham o fundo da Catedral com variação de cor. Gerar 6 novos cenários cinematográficos dedicados faz o desbloqueio de cada nova Zona parecer um novo capítulo de jogo AAA, incentivando o jogador a continuar grindando para ver o próximo mapa.',
+              desc: 'Antes, as 7 Zonas compartilhavam o fundo da Catedral com variação de cor. Um cenário cinematográfico para cada uma faz o desbloqueio de cada nova Zona parecer um novo capítulo de jogo AAA, incentivando o jogador a continuar grindando para ver o próximo mapa.',
               why: 'Desbloquear uma nova área visualmente inédita é uma das maiores recompensas emocionais de um RPG.',
               checklist: [
-                { done: false, text: 'Gerar 6 cenários 16:9 dark-fantasy (Floresta, Catacumbas, Pântano, Vulcão, Neve, Abismo)' },
-                { done: false, text: 'Mapear cada zona no BattleRenderer com iluminação ambiente e partículas do bioma' },
-                { done: false, text: 'Pré-carregamento sob demanda para não pesar o carregamento inicial' }
+                { done: true, text: 'Sete cenários dark fantasy, um por zona, em assets/cenarios/' },
+                { done: true, text: 'Cada zona no BattleRenderer com névoa e partículas próprias (ZONE_AIR)' },
+                { done: true, text: 'Cada cenário só baixa quando o jogador entra na zona' },
+                { done: false, text: 'Publicar no Cloudflare Pages' }
               ],
-              tech: ['assets/sprites25d/bg_*.jpg', 'BattleRenderer.drawBackdrop']
+              tech: ['assets/cenarios/', 'BattleRenderer.drawBackdrop25D', 'ZONE_AIR']
             },
             {
               id: 'm_world_boss',

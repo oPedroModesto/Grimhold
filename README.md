@@ -59,6 +59,12 @@ Cada Titã tem arena e corpo próprios em `assets/titans/`, criados com o Stable
 - `ferramentas/titas/gerar.py`: textos e sprites de partida usados para criar as imagens.
 - `ferramentas/titas/acabar.py`: recorta o corpo e separa a beirada da plataforma, que cobre os pés dele.
 
+## Cenários das zonas
+Cada zona tem a sua paisagem em `assets/cenarios/<theme>.webp`, criada com o Stable Diffusion XL 1.0 e o SDXL-Lightning. O jogo só baixa a da zona em que o jogador entra. Cor, névoa e movimento das partículas ficam em `ZONE_AIR`, no `index.html`. A Torre e os duelos continuam na Catedral.
+
+- `ferramentas/cenarios/gerar.py`: textos da paisagem e do piso de cada zona.
+- `ferramentas/cenarios/acabar.py`: corta no formato da arena e grava em `assets/cenarios/`.
+
 ## Pets
 Os sete pets ficam em `assets/pets/`, criados com o Stable Diffusion XL 1.0. Preço, bônus, tamanho, passo e fagulhas de cada um ficam em `PETS`, no `index.html`, e `BattleRenderer.drawPet()` anima a imagem parada. O preço também está em `public.pet_cost()`: mude os dois juntos. A Raposinha de Brasa é grátis para quem vence o primeiro Chefe (`claim_free_pet()`). Sem a migração `20261231_pets.sql`, a tela mostra "Em breve".
 

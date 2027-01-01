@@ -39,7 +39,7 @@ window.MUNDO = [
     id: 't2_content', nome: 'Terras Selvagens', bioma: 'selvagens',
     lore: 'Sob o luar verde, algo enorme se mexe. Novos cenários, criaturas e sons nascem aqui.',
     marcos: [
-      { id: 'm_7_biomes_bg', marco: 'portais', status: 'depois', titulo: 'Um cenário para cada zona',
+      { id: 'm_7_biomes_bg', marco: 'portais', status: 'feito', titulo: 'Um cenário para cada zona',
         texto: 'Floresta, catacumbas, pântano, cidadela, gelo, abismo e santuário: cada zona com a sua própria paisagem.' },
       { id: 'm_world_boss', marco: 'titan', status: 'feito', titulo: 'Chefe Mundial',
         texto: 'De sexta a domingo, um titã gigante, em uma arena só dele, com uma única barra de vida para todos os jogadores. Some o seu dano ao dos outros e receba o prêmio na segunda-feira.' },
