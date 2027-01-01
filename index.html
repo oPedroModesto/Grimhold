@@ -2814,6 +2814,8 @@
       let currentRankSort = 'elo';
       // Era dos saves. Quando o servidor aumenta o número (public.save_era), todo herói de uma era anterior volta ao nível 1.
       let saveEra = 1;
+      // Era do ELO: todo herói de uma era anterior volta a 150. Par de enforce_elo_era() no Supabase: mude os dois juntos.
+      const ELO_ERA = 2;
 
       const CloudService = {
         client: null,
@@ -4001,7 +4003,7 @@
           materials: { iron_ore: 4, shadow_essence: 1, arcane_crystal: 0, abyss_heart: 0, void_prism: 0 },
           world: { mode: 'world', difficulty: 'normal', currentZone: 0, unlockedZone: 0, zoneKills: [0,0,0,0,0,0,0], bossesDefeated: [false,false,false,false,false,false,false], towerFloor: 1, maxTowerFloor: 0 },
           bestiary: {}, // { monsterId: kills }
-          ranking: { elo: 150, wins: 0, losses: 0, claimedLeagues: ['bronze'], friends: [] },
+          ranking: { elo: 150, era: ELO_ERA, wins: 0, losses: 0, claimedLeagues: ['bronze'], friends: [] },
           paragon: { level: 0, xp: 0, points: {} },
           prestige: { astralShards: 0, constellations: { blade: 0, bastion: 0, wisdom: 0, fortune: 0, forge: 0, chronos: 0 } },
           daily: { lastClaimDate: '', streak: 0, contracts: createDailyContracts(today) },
@@ -4064,6 +4066,8 @@
 
           if (!data.bestiary) data.bestiary = {};
           if (!data.ranking) data.ranking = { elo: 150, wins: 0, losses: 0, claimedLeagues: ['bronze'], friends: [] };
+          // As ligas já premiadas ficam marcadas, para a recompensa de promoção não sair de novo
+          if ((data.ranking.era || 1) < ELO_ERA) { data.ranking.elo = 150; data.ranking.era = ELO_ERA; }
           if (!Array.isArray(data.ranking.friends)) data.ranking.friends = [];
           if (!Array.isArray(data.ranking.claimedLeagues)) data.ranking.claimedLeagues = ['bronze'];
 

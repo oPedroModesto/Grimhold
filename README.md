@@ -32,6 +32,9 @@ Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a er
 
 Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset` e do Passe em `passe_antes_do_reset`.
 
+## Reset do ELO
+`ELO_ERA`, no `index.html`, e `enforce_elo_era()`, no banco, dizem qual é a era atual do ELO: mude os dois juntos. Herói de uma era anterior volta a 150 ao entrar, e o banco grava 150 quando uma página antiga tenta salvar. Ordem: publicar o site e depois rodar `20270101_reset_do_elo.sql`, que guarda o ELO anterior em `elo_antes_do_reset`.
+
 ## E-mails da conta
 A confirmação de cadastro e a troca de senha saem de `grimhold@modesto.pro` pelo Resend (plano grátis: 100 por dia, 3.000 por mês), ligado ao SMTP do Supabase Auth. Os modelos ficam em `supabase/templates/`, mas mudar o arquivo não muda o e-mail: cole o HTML em Authentication > Emails no painel do Supabase.
 

@@ -1481,4 +1481,31 @@ GRANT EXECUTE ON ROUTINE public.equip_pet(text), public.claim_free_pet() TO auth
 GRANT EXECUTE ON ROUTINE public.pet_cost(text) TO service_role;
 -- <<< Pets
 
+-- >>> Era do ELO (copiado de migrations/20270101_reset_do_elo.sql, sem a parte que zera o ELO)
+-- Páginas abertas desde antes do reset ainda mandam o ELO antigo: o servidor grava 150 no lugar.
+-- Par de ELO_ERA em index.html: mude os dois juntos.
+CREATE OR REPLACE FUNCTION public.enforce_elo_era()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_era JSONB := NEW.save_data#>'{ranking,era}';
+BEGIN
+  IF (CASE WHEN jsonb_typeof(v_era) = 'number' THEN (v_era#>>'{}')::numeric ELSE 1 END) < 2 THEN
+    NEW.elo := 150;
+    IF jsonb_typeof(NEW.save_data->'ranking') = 'object' THEN
+      NEW.save_data := jsonb_set(NEW.save_data, '{ranking,elo}', '150'::jsonb);
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$
+;
+REVOKE ALL ON ROUTINE public.enforce_elo_era() FROM PUBLIC, anon, authenticated, service_role;
+
+DROP TRIGGER IF EXISTS trg_characters_elo_era ON public.characters;
+CREATE TRIGGER trg_characters_elo_era BEFORE INSERT OR UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION public.enforce_elo_era();
+-- <<< Era do ELO
+
 COMMIT;
