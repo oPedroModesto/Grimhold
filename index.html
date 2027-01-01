@@ -571,6 +571,8 @@
     }
     .rank-row.is-me { border-color: var(--gold); background: rgba(240, 194, 84, 0.1); box-shadow: 0 0 14px rgba(240, 194, 84, 0.16); }
     .rank-row.is-friend { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+    .duel-hint { margin-top: 3px; text-align: center; font-size: 0.7rem; color: var(--text-muted); }
+    .duel-hint.pays { color: #86efac; font-weight: 700; }
     .rank-pos { font-weight: 800; font-size: 1rem; text-align: center; color: var(--gold); }
     .rank-avatar { width: 42px; height: 42px; border-radius: 8px; border: 1px solid var(--border-gold); object-fit: cover; }
 
@@ -1385,6 +1387,9 @@
             <button class="btn-sm" data-rank-sort="tower">🗼 Torre</button>
             <button class="btn-sm" data-rank-sort="level">♾️ Nível e Paragon</button>
           </div>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+            Vencer rivais à sua frente vale mais ELO. Ligas menores não valem pontos, e rivais bem mais fracos valem pouco ou nada. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Duelos com amigos e com seus outros heróis são amistosos.
+          </p>
           <div class="rank-table" id="ranking-table"></div>
         </div>
 
@@ -1889,7 +1894,15 @@
         POISON_DMG: 0.05,           // Peçonha Ancestral: fração do Ataque que cada carga de veneno causa por turno, sem passar pela Defesa
         POISON_MAX_2P: 5,           // teto de cargas com 2 peças
         POISON_MAX_4P: 10,          // teto de cargas com 4 peças
-        POISON_WEAKEN: 0.10         // com 4 peças, quanto o inimigo envenenado bate mais fraco
+        POISON_WEAKEN: 0.10,        // com 4 peças, quanto o inimigo envenenado bate mais fraco
+        // ELO por vitória na Arena (RankingSystem.duelReward)
+        ELO_BASE: 30,               // rival com o mesmo ELO e força parecida
+        ELO_RANGE: 300,             // a cada 300 de ELO a mais, outro tanto de ELO_BASE; 300 a menos já não vale nada
+        ELO_MAX: 120,
+        ELO_POWER_FULL: 1.25,       // até 1,25 vez o poder do rival, pontos inteiros
+        ELO_POWER_NONE: 2.5,        // a partir de 2,5 vezes, zero
+        ELO_POWER_MIN: 0.25,        // parte mínima quando o rival está à frente no ELO
+        ELO_REPEAT: [1, 0.5, 0.25]  // 1ª, 2ª e 3ª vitória do dia sobre o mesmo rival; depois, zero
       };
 
       // Passe de Temporada: XP total de cada nível. Par de season_pass_level no Supabase, onde também fica a lista de missões.
@@ -5443,6 +5456,35 @@
          7. RANKING SYSTEM & ARENA PVP ASSÍNCRONA
          ======================================================================= */
       const RankingSystem = {
+        // Pontos de ELO por vencer um rival: mais pela distância de ELO, menos pela diferença de força e pela repetição.
+        // Devolve { gain, why }: "why" diz por que a vitória não vale pontos.
+        duelReward(rival, myPower = ProgressionSystem.computeStats().power) {
+          const none = why => ({ gain: 0, why });
+          // Cartão de amigo é um texto editável, e os outros heróis da conta são do próprio jogador
+          if (rival.isFriend) return none('amistoso');
+          const myElo = playerState.ranking.elo, diff = rival.elo - myElo;
+          const league = elo => GameData.leagues.indexOf(ProgressionSystem.getCurrentLeague(elo));
+          if (league(rival.elo) < league(myElo)) return none('liga menor');
+          const byElo = Math.min(BALANCE.ELO_MAX, BALANCE.ELO_BASE * (1 + diff / BALANCE.ELO_RANGE));
+          if (byElo <= 0) return none('ELO muito abaixo');
+          // Força: vale tudo até ELO_POWER_FULL vezes o poder do rival e cai até zero em ELO_POWER_NONE
+          const ratio = myPower / Math.max(1, rival.power);
+          let byPower = Math.min(1, Math.max(0, (BALANCE.ELO_POWER_NONE - ratio) / (BALANCE.ELO_POWER_NONE - BALANCE.ELO_POWER_FULL)));
+          // Quem está à frente no ELO sempre vale um pouco, senão um herói forte recém-chegado não teria como subir
+          if (diff > 0) byPower = Math.max(BALANCE.ELO_POWER_MIN, byPower);
+          const byRepeat = BALANCE.ELO_REPEAT[this.duelsToday()[rival.id] || 0] || 0;
+          if (!byRepeat) return none('limite de hoje');
+          const gain = Math.round(byElo * byPower * byRepeat);
+          return gain > 0 ? { gain, why: '' } : none('rival mais fraco');
+        },
+
+        // Vitórias que valeram pontos hoje, por rival. Zera à meia-noite de Brasília.
+        duelsToday() {
+          const day = getSeasonDayKey(), rk = playerState.ranking;
+          if (!rk.duels || rk.duels.day !== day || !rk.duels.wins) rk.duels = { day, wins: {} };
+          return rk.duels.wins;
+        },
+
         getLeaderboard(sortBy = currentRankSort) {
           const st = ProgressionSystem.computeStats();
           const me = {
@@ -5508,6 +5550,7 @@
             name: `${entry.name} [${entry.guild}]`,
             isPvP: true, isBoss: false, isTower: false,
             rival: entry,
+            myPower: ProgressionSystem.computeStats().power, // trocar de equipamento no meio do duelo não aumenta os pontos
             classId: entry.classId,
             look: entry.look,
             wepRar: entry.rar || 'rare',
@@ -6796,13 +6839,17 @@
 
           if (e.isPvP) {
             // Vitória PvP no Ranking!
-            const eloGain = Math.max(25, Math.min(180, Math.floor(45 + Math.max(0, (e.rival.elo - playerState.ranking.elo) * 0.22))));
+            const { gain: eloGain, why } = RankingSystem.duelReward(e.rival, Math.max(e.myPower || 0, st.power));
+            if (eloGain > 0) {
+              const wins = RankingSystem.duelsToday();
+              wins[e.rival.id] = (wins[e.rival.id] || 0) + 1;
+            }
             playerState.ranking.elo += eloGain;
             playerState.ranking.wins++;
             ProgressionSystem.advanceContract('d_pvp', 1);
             ProgressionSystem.checkLeaguePromotion();
-            this.log(`🏅 VITÓRIA PVP sobre ${e.name}! +${eloGain} ELO (Total: ${playerState.ranking.elo}) e +${goldGain} Ouro!`, 'mythic');
-            UIRenderer.toast(`🏅 Vitória na Arena! +${eloGain} ELO!`);
+            this.log(`🏅 VITÓRIA PVP sobre ${e.name}! ${eloGain > 0 ? `+${eloGain} ELO` : `Sem pontos de ELO: ${why}`} (Total: ${playerState.ranking.elo}) e +${goldGain} Ouro!`, 'mythic');
+            UIRenderer.toast(eloGain > 0 ? `🏅 Vitória na Arena! +${eloGain} ELO!` : `🏅 Vitória na Arena! Sem pontos de ELO: ${why}.`);
           } else {
             playerState.stats.enemiesKilled++;
             if (e.id) playerState.bestiary[e.id] = (playerState.bestiary[e.id] || 0) + 1;
@@ -6886,7 +6933,7 @@
           const st = ProgressionSystem.computeStats();
           if (this.enemy && this.enemy.isPvP) {
             playerState.ranking.losses++;
-            const loss = Math.min(25, Math.floor(playerState.ranking.elo * 0.03));
+            const loss = this.enemy.rival.isFriend ? 0 : Math.min(25, Math.floor(playerState.ranking.elo * 0.03));
             playerState.ranking.elo = Math.max(0, playerState.ranking.elo - loss);
             this.log(`💀 Derrota na Arena PvP (-${loss} ELO). Treine e volte mais forte!`, 'enemy');
           } else {
@@ -8001,6 +8048,11 @@
           const nextLg = GameData.leagues[GameData.leagues.indexOf(lg) + 1];
           const board = RankingSystem.getLeaderboard(currentRankSort);
           const myPos = board.findIndex(x => x.isMe) + 1;
+          const myPower = board[myPos - 1].power;
+          const duelHint = r => {
+            const { gain, why } = RankingSystem.duelReward(r, myPower);
+            return `<div class="duel-hint${gain > 0 ? ' pays' : ''}">${gain > 0 ? `+${gain} ELO` : why}</div>`;
+          };
 
           document.getElementById('btn-rank-mode-online').classList.toggle('btn-gold', MonetizationSystem.rankMode === 'online');
           document.getElementById('btn-rank-mode-all').classList.toggle('btn-gold', MonetizationSystem.rankMode === 'all');
@@ -8046,7 +8098,7 @@
                 </div>
                 <div class="rank-metric" style="font-weight:700; font-size:0.83rem; color:var(--gold); text-align:right;">${metric}</div>
                 <div>
-                  ${r.isMe ? `<span class="badge badge-gold">⚡ ${r.power.toLocaleString('pt-BR')}</span>` : `<button class="btn-sm btn-primary" data-duel="${escapeHtml(r.id)}">⚔️ Desafiar</button>`}
+                  ${r.isMe ? `<span class="badge badge-gold">⚡ ${r.power.toLocaleString('pt-BR')}</span>` : `<button class="btn-sm btn-primary" data-duel="${escapeHtml(r.id)}">⚔️ Desafiar</button>${duelHint(r)}`}
                 </div>
               </div>`;
           }).join('');
