@@ -33,7 +33,7 @@ window.MUNDO = [
         texto: 'Os e-mails da sua conta em português e com a cara do jogo, da confirmação do cadastro à troca de senha.' },
       { id: 'm_elo_servidor', marco: 'guarda', status: 'agora', titulo: 'Pontos do ranking no servidor',
         texto: 'Os pontos de cada duelo passam a ser calculados e guardados pelo servidor, com as mesmas regras para todos. É a nossa prioridade agora.' },
-      { id: 'm_passe_servidor', marco: 'selo', status: 'depois', titulo: 'Missões do Passe conferidas',
+      { id: 'm_passe_servidor', marco: 'selo', status: 'agora', titulo: 'Missões do Passe conferidas',
         texto: 'O servidor passa a acompanhar o progresso das missões, para que cada recompensa do Passe seja de quem jogou por ela.' },
       { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
         texto: 'O Guia de Drops mostra a chance de cada item por mundo, dificuldade, nível e Sorte. Faltam os termos de uso e a política de privacidade.' }

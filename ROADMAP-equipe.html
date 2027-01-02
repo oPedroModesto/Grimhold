@@ -1047,12 +1047,12 @@
               checklist: [
                 { done: true, text: 'Regra nova de pontos por liga, força e repetição, no jogo desde 01/01/2027' },
                 { done: true, text: 'Reset do ELO: todos os heróis de volta a 150' },
-                { done: false, text: 'Funções para abrir e encerrar um duelo ranqueado, com o ganho e a perda calculados no banco' },
-                { done: false, text: 'Rivais do jogo (NPCs) guardados no banco, com ELO e poder próprios' },
-                { done: false, text: 'Limite diário por rival contado no banco; duelo aberto e abandonado conta como derrota' },
-                { done: false, text: 'Coluna elo alterada só por essas funções; herói novo começa em 150' },
-                { done: false, text: 'Histórico de duelos por herói, para conferir e desfazer pontuação indevida' },
-                { done: false, text: 'Publicar o site, aplicar a migração e conferir o Ranking' }
+                { done: true, text: 'Funções para abrir e encerrar um duelo ranqueado, com o ganho e a perda calculados no banco' },
+                { done: true, text: 'Rivais do jogo (NPCs) guardados no banco, com ELO e poder próprios' },
+                { done: true, text: 'Limite diário por rival contado no banco; duelo aberto e abandonado conta como derrota' },
+                { done: true, text: 'Coluna elo alterada só por essas funções; herói novo começa em 150' },
+                { done: true, text: 'Histórico de duelos por herói, para conferir e desfazer pontuação indevida' },
+                { done: false, text: 'Aplicar supabase/migrations/20270102_ranking_e_missoes_no_servidor.sql, publicar o site e conferir o Ranking' }
               ],
               tech: ['PostgreSQL', 'public.characters', 'RankingSystem.duelReward', 'pvp_duels']
             },
@@ -1070,10 +1070,12 @@
               why: 'Protege o valor dos Cristais e do Passe Premium para quem compra e para quem joga.',
               checklist: [
                 { done: true, text: 'Saldo de Cristais, compras e cupons já são alterados só pelo servidor' },
-                { done: false, text: 'Dias jogados contados por public.player_days' },
-                { done: false, text: 'Missões de duelo contadas pelo histórico de duelos do servidor' },
-                { done: false, text: 'Progresso das demais missões registrado aos poucos, com ritmo máximo por hora' },
-                { done: false, text: 'complete_season_missions() libera XP só com a meta atingida no registro' }
+                { done: true, text: 'Dias jogados contados por public.player_days' },
+                { done: true, text: 'Missões de duelo contadas pelo histórico de duelos do servidor' },
+                { done: true, text: 'Progresso das demais missões registrado por conta, com ritmo máximo por hora e por dia' },
+                { done: true, text: 'complete_season_missions() libera XP só com a meta atingida no registro' },
+                { done: true, text: 'Missões de nível e de andar com mínimo de vitórias na temporada' },
+                { done: false, text: 'Aplicar a migração 20270102 e publicar o site' }
               ],
               tech: ['complete_season_missions', 'public.season_missions', 'public.player_days']
             },

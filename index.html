@@ -1388,7 +1388,7 @@
             <button class="btn-sm" data-rank-sort="level">♾️ Nível e Paragon</button>
           </div>
           <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
-            Vencer rivais à sua frente vale mais ELO. Ligas menores não valem pontos, e rivais bem mais fracos valem pouco ou nada. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Duelos com amigos e com seus outros heróis são amistosos.
+            Vencer rivais à sua frente vale mais ELO. Ligas menores não valem pontos, e rivais bem mais fracos valem pouco ou nada. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Sair no meio de um duelo conta como derrota. Duelos com amigos e com seus outros heróis são amistosos.
           </p>
           <div class="rank-table" id="ranking-table"></div>
         </div>
@@ -1895,7 +1895,7 @@
         POISON_MAX_2P: 5,           // teto de cargas com 2 peças
         POISON_MAX_4P: 10,          // teto de cargas com 4 peças
         POISON_WEAKEN: 0.10,        // com 4 peças, quanto o inimigo envenenado bate mais fraco
-        // ELO por vitória na Arena (RankingSystem.duelReward)
+        // ELO por vitória na Arena (RankingSystem.duelReward). Par de pvp_win_gain() no Supabase: mude os dois juntos.
         ELO_BASE: 30,               // rival com o mesmo ELO e força parecida
         ELO_RANGE: 300,             // a cada 300 de ELO a mais, outro tanto de ELO_BASE; 300 a menos já não vale nada
         ELO_MAX: 120,
@@ -2814,7 +2814,7 @@
       let currentRankSort = 'elo';
       // Era dos saves. Quando o servidor aumenta o número (public.save_era), todo herói de uma era anterior volta ao nível 1.
       let saveEra = 1;
-      // Era do ELO: todo herói de uma era anterior volta a 150. Par de enforce_elo_era() no Supabase: mude os dois juntos.
+      // Era do ELO: todo herói de uma era anterior volta a 150. O valor que vale é o da coluna elo, no banco.
       const ELO_ERA = 2;
 
       const CloudService = {
@@ -2941,6 +2941,7 @@
             const migrated = SaveManager.migrate(r.save_data);
             if (migrated && GameData.classes[migrated.classId]) {
               migrated.charId = r.slot_id;
+              migrated.ranking.elo = r.elo; // o ELO que vale é o do banco
               cloudChars[r.slot_id] = migrated;
               if ((r.save_data.era || 1) < saveEra) restarted.push(migrated);
             }
@@ -2951,6 +2952,7 @@
           if (Object.keys(cloudChars).length === 0 && localAcc && Object.keys(localAcc.characters).length > 0) {
             accountData = localAcc;
             for (const ch of Object.values(accountData.characters)) {
+              if (ch.ranking) ch.ranking.elo = 150; // herói novo na nuvem começa em 150
               await this.pushCharacterNow(ch);
             }
             if (accountData.activeSlotId) await this.updateActiveSlot(accountData.activeSlotId);
@@ -3424,6 +3426,7 @@
         async loadAll() {
           if (!CloudService.isLoggedIn()) return;
           WorldBoss.refresh();
+          await RankingSystem.sendPending();
           try {
             const [stateRes, prodRes, ordRes] = await Promise.all([
               CloudService.client.rpc('get_my_monetization_state'),
@@ -3436,6 +3439,7 @@
               this.season = stateRes.data.season || null;
               this.missions = stateRes.data.missions || null;
               this.missionClaims = stateRes.data.mission_claims || [];
+              this.missionSums = stateRes.data.mission_progress || {};
               this.statePeriod = getSeasonDayKey();
               this.scheduleMissionSync();
             }
@@ -3448,46 +3452,75 @@
         },
 
         // ---- Missões do passe ----
-        // O progresso é contado em cada herói; o servidor garante que cada missão pague uma vez por dia, semana ou temporada.
+        // O servidor guarda o progresso da conta. O jogo soma aqui o que o jogador acabou de fazer e envia em lotes.
+        PROGRESS_KEY: 'grimhold_mission_progress',
+        missionSums: {},      // progresso já registrado: { kills: { daily, weekly, season }, ... }
+        lastReportAt: 0,
         trackMission(metric, amount = 1) {
-          if (!playerState) return;
-          const t = this.missionProgressStore();
-          t.week[metric] = (t.week[metric] || 0) + amount;
-          t.total[metric] = (t.total[metric] || 0) + amount;
+          if (!playerState || !CloudService.isLoggedIn() || metric === 'pvp') return; // duelos são contados pelo servidor
+          const p = this.pendingProgress();
+          p.next[metric] = (p.next[metric] || 0) + amount;
+          localStorage.setItem(this.PROGRESS_KEY, JSON.stringify(p));
           this.scheduleMissionSync();
         },
-        missionProgressStore() {
-          const seasonId = this.entitlements.season_id || 's1_cinzas';
-          let t = playerState.seasonTrack;
-          if (!t || t.seasonId !== seasonId) t = playerState.seasonTrack = { seasonId, weekKey: '', dayKey: '', week: {}, total: {} };
-          const day = getSeasonDayKey(), week = getSeasonWeekKey();
-          if (t.weekKey !== week) { t.weekKey = week; t.week = {}; t.dayKey = ''; }
-          if (t.dayKey !== day) { t.dayKey = day; t.week.days = (t.week.days || 0) + 1; }
-          return t;
+        // next: ainda não enviado. sent: lote em envio, repetido com o mesmo número se a conexão cair.
+        pendingProgress() {
+          const user = CloudService.user && CloudService.user.id;
+          let p = null;
+          try { p = JSON.parse(localStorage.getItem(this.PROGRESS_KEY)); } catch (err) { /* registro inválido */ }
+          return p && p.user === user && p.next ? p : { user, next: {}, sent: null, batch: null };
         },
         missionProgress(m) {
           if (m.metric === 'level') return playerState.level;
           if (m.metric === 'tower_floor') return playerState.world.maxTowerFloor || 0;
-          if (m.kind === 'daily') {
-            SaveManager.checkDailyReset();
-            const task = playerState.daily.contracts.tasks.find(t => t.id === m.id);
-            return task ? task.progress : 0;
-          }
-          const t = this.missionProgressStore();
-          return (m.kind === 'weekly' ? t.week : t.total)[m.metric] || 0;
+          return this.progressOf(m.metric, m.kind);
         },
+        progressOf(metric, kind) {
+          const p = this.pendingProgress();
+          return ((this.missionSums[metric] || {})[kind] || 0) + (p.next[metric] || 0) + ((p.sent || {})[metric] || 0);
+        },
+        // Missões de nível e de andar também pedem um mínimo de vitórias na temporada. Devolve quantas faltam.
+        missionGateLeft(m) { return m.gate_metric ? Math.max(0, m.gate_amount - this.progressOf(m.gate_metric, 'season')) : 0; },
+        missionReady(m) { return !this.missionDone(m) && this.missionProgress(m) >= m.target && this.missionGateLeft(m) === 0; },
         missionDone(m) { return this.missionClaims.some(c => c.id === m.id && c.period === m.period); },
         scheduleMissionSync() {
           if (!this.missionTimer && this.hasMissions()) this.missionTimer = setTimeout(() => this.syncMissions(), 5000);
         },
-        // Envia sozinho as missões cumpridas. Só chama o servidor quando há alguma nova.
+        // Envia o progresso quando ele completa uma missão ou a cada minuto.
+        async reportProgress(force = false) {
+          const p = this.pendingProgress();
+          const has = o => o && Object.values(o).some(v => v > 0);
+          if (!has(p.next) && !p.sent) return;
+          const wait = Date.now() - this.lastReportAt;
+          if (!force && wait < (this.reportHeld || !this.missions.some(m => this.missionReady(m)) ? 60000 : 5000)) return;
+          if (!p.sent) { p.sent = p.next; p.next = {}; p.batch = crypto.randomUUID(); localStorage.setItem(this.PROGRESS_KEY, JSON.stringify(p)); }
+          this.lastReportAt = Date.now();
+          const { data, error } = await CloudService.client.rpc('report_season_progress', { p_batch: p.batch, p_counts: p.sent });
+          if (error) throw error;
+          const now = this.pendingProgress();
+          if (now.batch !== p.batch) return;
+          // O que passou do ritmo aceito volta para a fila e vai no próximo envio
+          this.reportHeld = false;
+          Object.entries(p.sent).forEach(([k, v]) => {
+            const left = v - (data.accepted[k] || 0);
+            if (left > 0) { now.next[k] = (now.next[k] || 0) + left; this.reportHeld = true; }
+          });
+          now.sent = null; now.batch = null;
+          localStorage.setItem(this.PROGRESS_KEY, JSON.stringify(now));
+          this.missionSums = data.progress;
+        },
+        // Envia sozinho o progresso e as missões cumpridas.
         async syncMissions() {
+          if (this.missionBusy) return;
           this.missionTimer = null;
           if (!playerState || !this.hasMissions() || !CloudService.isLoggedIn() || this.seasonEnded()) return;
           if (this.statePeriod !== getSeasonDayKey()) { await this.loadAll(); return; } // virou o dia: busca as missões novas
-          const ready = this.missions.filter(m => !this.missionDone(m) && this.missionProgress(m) >= m.target);
-          if (ready.length === 0) return;
+          this.missionBusy = true;
           try {
+            await this.reportProgress();
+            // Só entra o que o servidor já registrou
+            const ready = this.missions.filter(m => this.missionReady(m) && (['level', 'tower_floor'].includes(m.metric) || ((this.missionSums[m.metric] || {})[m.kind] || 0) >= m.target));
+            if (ready.length === 0) return;
             // Nível e andar são conferidos no herói salvo, então a nuvem precisa estar em dia
             if (ready.some(m => m.metric === 'level' || m.metric === 'tower_floor')) await CloudService.pushCharacterNow(playerState);
             const { data, error } = await CloudService.client.rpc('complete_season_missions', { p_ids: ready.map(m => m.id) });
@@ -3504,7 +3537,13 @@
             if (this.getSeasonLevel() > prevLv) UIRenderer.toast(`🎫 Passe de Temporada subiu para o Nível ${this.getSeasonLevel()}!`);
             UIRenderer.renderPremiumTab();
             UIRenderer.renderHUD();
-          } catch {}
+          } catch (err) {
+            console.warn('Missões do Passe:', err.message || err);
+          } finally {
+            this.missionBusy = false;
+            const p = this.pendingProgress();
+            if (p.sent || Object.keys(p.next).length > 0) this.scheduleMissionSync();
+          }
         },
 
         // Regra antiga, usada só até a migração do passe por missões ser aplicada no banco.
@@ -5461,7 +5500,7 @@
          ======================================================================= */
       const RankingSystem = {
         // Pontos de ELO por vencer um rival: mais pela distância de ELO, menos pela diferença de força e pela repetição.
-        // Devolve { gain, why }: "why" diz por que a vitória não vale pontos.
+        // Devolve { gain, why }: "why" diz por que a vitória não vale pontos. Serve de aviso na lista: quem decide é o servidor.
         duelReward(rival, myPower = ProgressionSystem.computeStats().power) {
           const none = why => ({ gain: 0, why });
           // Cartão de amigo é um texto editável, e os outros heróis da conta são do próprio jogador
@@ -5538,11 +5577,84 @@
           return all;
         },
 
-        challengeRival(rivalId) {
-          const entry = this.getLeaderboard().find(r => r.id === rivalId && !r.isMe);
-          if (!entry || WorldBoss.blockIfFighting()) return;
-          CombatEngine.stopAutoBattle();
+        PENDING_KEY: 'grimhold_duel_pending',
+        busy: false,
 
+        async challengeRival(rivalId) {
+          const found = this.getLeaderboard().find(r => r.id === rivalId && !r.isMe);
+          if (!found || this.busy || WorldBoss.blockIfFighting()) return;
+          if (CombatEngine.enemy && CombatEngine.enemy.isPvP) { UIRenderer.toast('⚔️ Termine o duelo atual antes de desafiar outro rival!'); return; }
+          const hero = playerState;
+          this.busy = true;
+          CombatEngine.stopAutoBattle();
+          try {
+            if (!await this.sendPending()) throw new Error('Sem conexão para enviar o duelo anterior. Tente de novo.');
+            if (!await CloudService.pushCharacterNow(hero)) throw new Error('Não foi possível salvar o herói antes do duelo.');
+            const { data, error } = await CloudService.client.rpc('start_pvp_duel', { p_slot_id: hero.charId, p_rival_id: found.isFriend ? 'amistoso' : found.id });
+            if (error) throw error;
+            hero.ranking.elo = data.elo;
+            if (data.abandoned < 0) UIRenderer.toast(`💀 Duelo anterior abandonado: ${data.abandoned} ELO.`);
+            if (playerState !== hero || WorldBoss.isFighting()) return; // trocou de herói: o duelo fica aberto no servidor
+            this.beginDuel(found.isFriend ? found : { ...found, elo: data.rival_elo, power: data.rival_power }, data);
+          } catch (err) {
+            UIRenderer.toast(`⚠️ ${err.message || 'Não foi possível começar o duelo.'}`);
+          } finally {
+            this.busy = false;
+          }
+        },
+
+        // Guarda o resultado antes de enviar: se a internet cair, ele vai na próxima vez.
+        finishDuel(e, won) {
+          localStorage.setItem(this.PENDING_KEY, JSON.stringify({ user: CloudService.user && CloudService.user.id, slot: playerState.charId, duel: e.duel.duel_id,
+            won, rival: e.rival.id, name: e.name, why: e.duel.why, friendly: Boolean(e.rival.isFriend), sendAt: e.startedAt + 2500 }));
+          this.sendPending();
+        },
+
+        // Devolve false só quando falta conexão.
+        sendPending() {
+          if (!this.sending) this.sending = this.sendPendingNow().finally(() => { this.sending = null; });
+          return this.sending;
+        },
+        async sendPendingNow() {
+          let p = null;
+          try { p = JSON.parse(localStorage.getItem(this.PENDING_KEY)); } catch (err) { /* registro inválido */ }
+          if (!p || p.user !== (CloudService.user && CloudService.user.id)) return true;
+          const wait = Math.min(2500, p.sendAt - Date.now()); // o servidor recusa duelos de menos de 2 segundos
+          if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+          let res;
+          try { res = await CloudService.client.rpc('finish_pvp_duel', { p_duel_id: p.duel, p_won: p.won }); } catch (err) { res = { error: err }; }
+          const { data, error } = res;
+          if (error && error.code !== 'P0001') {
+            UIRenderer.toast('⚠️ Sem conexão: o resultado do duelo será enviado depois.');
+            return false;
+          }
+          localStorage.removeItem(this.PENDING_KEY);
+          if (error) { UIRenderer.toast(`⚠️ ${error.message}`); return true; }
+          MonetizationSystem.missionSums = data.progress || MonetizationSystem.missionSums;
+          MonetizationSystem.scheduleMissionSync();
+          const active = playerState && playerState.charId === p.slot;
+          const hero = active ? playerState : accountData.characters[p.slot];
+          if (!hero || data.elo === null) return true;
+          hero.ranking.elo = data.elo;
+          if (!active) return true;
+          if (p.won && data.delta > 0) {
+            const wins = this.duelsToday();
+            wins[p.rival] = (wins[p.rival] || 0) + 1;
+          }
+          if (data.result === 'abandoned') CombatEngine.log(`⌛ O duelo contra ${p.name} expirou (${data.delta} ELO).`, 'enemy');
+          else if (p.won) {
+            ProgressionSystem.checkLeaguePromotion();
+            CombatEngine.log(`🏅 VITÓRIA PVP sobre ${p.name}! ${data.delta > 0 ? `+${data.delta} ELO` : `Sem pontos de ELO: ${p.why || 'limite de hoje'}`} (Total: ${data.elo})`, 'mythic');
+            UIRenderer.toast(data.delta > 0 ? `🏅 Vitória na Arena! +${data.delta} ELO!` : `🏅 Vitória na Arena! Sem pontos de ELO: ${p.why || 'limite de hoje'}.`);
+          } else CombatEngine.log(`💀 Derrota na Arena PvP (${p.friendly ? 'amistoso' : `-${Math.abs(data.delta)} ELO`}). Treine e volte mais forte!`, 'enemy');
+          ProgressionSystem.checkAchievements();
+          SaveManager.save('Duelo');
+          UIRenderer.renderAll();
+          return true;
+        },
+
+        beginDuel(entry, duel) {
+          duel.why = duel.gain > 0 ? '' : this.duelReward(entry).why;
           // Converte poder do rival em estatísticas balanceadas de combate PvP
           const p = entry.power;
           const hp = Math.floor(p * 1.45);
@@ -5553,8 +5665,7 @@
             id: entry.id,
             name: `${entry.name} [${entry.guild}]`,
             isPvP: true, isBoss: false, isTower: false,
-            rival: entry,
-            myPower: ProgressionSystem.computeStats().power, // trocar de equipamento no meio do duelo não aumenta os pontos
+            rival: entry, duel, startedAt: Date.now(), // os pontos já foram decididos pelo servidor na abertura
             classId: entry.classId,
             look: entry.look,
             wepRar: entry.rar || 'rare',
@@ -6842,18 +6953,11 @@
           SoundEngine.play('loot');
 
           if (e.isPvP) {
-            // Vitória PvP no Ranking!
-            const { gain: eloGain, why } = RankingSystem.duelReward(e.rival, Math.max(e.myPower || 0, st.power));
-            if (eloGain > 0) {
-              const wins = RankingSystem.duelsToday();
-              wins[e.rival.id] = (wins[e.rival.id] || 0) + 1;
-            }
-            playerState.ranking.elo += eloGain;
+            // Vitória PvP no Ranking! O ELO chega na resposta do servidor.
             playerState.ranking.wins++;
             ProgressionSystem.advanceContract('d_pvp', 1);
-            ProgressionSystem.checkLeaguePromotion();
-            this.log(`🏅 VITÓRIA PVP sobre ${e.name}! ${eloGain > 0 ? `+${eloGain} ELO` : `Sem pontos de ELO: ${why}`} (Total: ${playerState.ranking.elo}) e +${goldGain} Ouro!`, 'mythic');
-            UIRenderer.toast(eloGain > 0 ? `🏅 Vitória na Arena! +${eloGain} ELO!` : `🏅 Vitória na Arena! Sem pontos de ELO: ${why}.`);
+            this.log(`⚔️ Você venceu ${e.name}! +${goldGain} Ouro.`, 'loot');
+            RankingSystem.finishDuel(e, true);
           } else {
             playerState.stats.enemiesKilled++;
             if (e.id) playerState.bestiary[e.id] = (playerState.bestiary[e.id] || 0) + 1;
@@ -6937,9 +7041,7 @@
           const st = ProgressionSystem.computeStats();
           if (this.enemy && this.enemy.isPvP) {
             playerState.ranking.losses++;
-            const loss = this.enemy.rival.isFriend ? 0 : Math.min(25, Math.floor(playerState.ranking.elo * 0.03));
-            playerState.ranking.elo = Math.max(0, playerState.ranking.elo - loss);
-            this.log(`💀 Derrota na Arena PvP (-${loss} ELO). Treine e volte mais forte!`, 'enemy');
+            RankingSystem.finishDuel(this.enemy, false);
           } else {
             playerState.stats.deaths++;
             const goldLost = Math.floor(playerState.gold * 0.05);
@@ -7872,7 +7974,7 @@
                 return `<div class="bp-mission ${done ? 'done' : ''}">
                   <div class="bar-label"><span>${done ? '✅ ' : ''}${m.title}</span><strong>+${m.xp.toLocaleString('pt-BR')} XP</strong></div>
                   <div class="bar-track" style="height:6px;"><div class="bar-fill" style="width:${(cur / m.target) * 100}%; background:${done ? '#22c55e' : 'var(--gold)'};"></div></div>
-                  <div class="bp-mission-count">${cur.toLocaleString('pt-BR')} / ${m.target.toLocaleString('pt-BR')}</div>
+                  <div class="bp-mission-count">${cur.toLocaleString('pt-BR')} / ${m.target.toLocaleString('pt-BR')}${!done && cur >= m.target && MonetizationSystem.missionGateLeft(m) > 0 ? ` • faltam ${MonetizationSystem.missionGateLeft(m).toLocaleString('pt-BR')} ${m.gate_metric === 'tower' ? 'andares vencidos' : 'inimigos'} na temporada` : ''}</div>
                 </div>`;
               }).join('')}
             </div>`;

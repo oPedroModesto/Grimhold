@@ -32,8 +32,20 @@ Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a er
 
 Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset` e do Passe em `passe_antes_do_reset`.
 
-## Reset do ELO
-`ELO_ERA`, no `index.html`, e `enforce_elo_era()`, no banco, dizem qual é a era atual do ELO: mude os dois juntos. Herói de uma era anterior volta a 150 ao entrar, e o banco grava 150 quando uma página antiga tenta salvar. Ordem: publicar o site e depois rodar `20270101_reset_do_elo.sql`, que guarda o ELO anterior em `elo_antes_do_reset`.
+## Ranking e missões do Passe no servidor
+O banco abre e encerra cada duelo (`start_pvp_duel()` e `finish_pvp_duel()`), calcula os pontos em `pvp_win_gain()` e guarda o histórico em `public.pvp_duels`. O ELO enviado no save é ignorado. A regra dos pontos também está em `RankingSystem.duelReward`, no `index.html`, para mostrar quanto cada rival vale, e os rivais do jogo estão em `GameData.rivals` e em `public.pvp_npcs`: mude os dois lados juntos.
+
+O progresso das missões fica em `public.season_progress`, por conta. O jogo envia em lotes (`report_season_progress()`), e o banco aceita até um ritmo máximo por hora e por dia; o que passa disso vai no envio seguinte. Duelos e dias jogados são contados pelo próprio banco.
+
+Ordem: rodar `20270102_ranking_e_missoes_no_servidor.sql` e, logo em seguida, publicar o site. Entre os dois, duelos feitos em uma página antiga não contam.
+
+Últimos duelos, para conferir uma pontuação:
+
+```sql
+SELECT started_at, hero_name, rival_id, rival_elo, my_elo, result, delta FROM public.pvp_duels ORDER BY started_at DESC LIMIT 100;
+```
+
+O ELO anterior ao reset de 01/01/2027 está em `elo_antes_do_reset`.
 
 ## E-mails da conta
 A confirmação de cadastro e a troca de senha saem de `grimhold@modesto.pro` pelo Resend (plano grátis: 100 por dia, 3.000 por mês), ligado ao SMTP do Supabase Auth. Os modelos ficam em `supabase/templates/`, mas mudar o arquivo não muda o e-mail: cole o HTML em Authentication > Emails no painel do Supabase.
