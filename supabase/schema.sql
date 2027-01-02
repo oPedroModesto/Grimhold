@@ -6,7 +6,7 @@
 -- supabase/tools/exportar_esquema.sql. O conteúdo entre BEGIN e COMMIT é a saída
 -- da exportação, só com as quebras de linha padronizadas: nada aqui foi deduzido.
 -- Já inclui tudo o que há em supabase/migrations, inclusive 20261230_chefe_mundial.sql,
--- 20261230_retorno_dos_jogadores.sql, 20261231_paragon.sql, 20261231_pets.sql e 20270102_ranking_e_missoes_no_servidor.sql (estes cinco copiados das migrações, no fim do arquivo):
+-- 20261230_retorno_dos_jogadores.sql, 20261231_paragon.sql, 20261231_pets.sql e 20270102_ranking_e_missoes_no_servidor.sql, este último com a regra de pontos de 20270102_pontos_na_mesma_liga.sql (estes cinco copiados das migrações, no fim do arquivo):
 -- em um banco criado por este arquivo, não rode essas migrações de novo.
 --
 -- PARA QUE SERVE: recriar o banco em um projeto Supabase NOVO e VAZIO (Postgres 17).
@@ -1583,6 +1583,7 @@ DROP TRIGGER IF EXISTS trg_characters_elo_guard ON public.characters;
 CREATE TRIGGER trg_characters_elo_guard BEFORE INSERT OR UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION public.guard_character_elo();
 
 -- Pontos por vencer. Par de RankingSystem.duelReward e BALANCE.ELO_* em index.html: mude os dois juntos.
+-- Liga menor não vale nada. Na mesma liga a força não conta. De liga maior, a força reduz, mas nunca abaixo de um rival de mesmo ELO.
 CREATE OR REPLACE FUNCTION public.pvp_win_gain(p_my_elo integer, p_my_power integer, p_rival_elo integer, p_rival_power integer, p_wins_today integer)
  RETURNS integer
  LANGUAGE plpgsql
@@ -1591,14 +1592,18 @@ CREATE OR REPLACE FUNCTION public.pvp_win_gain(p_my_elo integer, p_my_power inte
 AS $function$
 DECLARE
   v_leagues CONSTANT INTEGER[] := ARRAY[0, 400, 900, 1500, 2200, 3000, 4000, 5200];
-  v_elo NUMERIC := LEAST(120, 30 * (1 + (p_rival_elo - p_my_elo) / 300.0));
-  v_power NUMERIC := LEAST(1, GREATEST(0, (2.5 - p_my_power::numeric / GREATEST(1, p_rival_power)) / 1.25));
+  v_mine INTEGER := (SELECT COUNT(*) FROM unnest(v_leagues) l WHERE l <= p_my_elo);
+  v_rival INTEGER := (SELECT COUNT(*) FROM unnest(v_leagues) l WHERE l <= p_rival_elo);
+  v_points NUMERIC := LEAST(120, 30 + (p_rival_elo - p_my_elo) / 10.0);
   v_repeat NUMERIC := COALESCE((ARRAY[1, 0.5, 0.25])[p_wins_today + 1], 0);
 BEGIN
-  IF (SELECT COUNT(*) FROM unnest(v_leagues) l WHERE l <= p_rival_elo) < (SELECT COUNT(*) FROM unnest(v_leagues) l WHERE l <= p_my_elo) THEN RETURN 0; END IF;
-  IF v_elo <= 0 THEN RETURN 0; END IF;
-  IF p_rival_elo > p_my_elo THEN v_power := GREATEST(0.25, v_power); END IF;
-  RETURN ROUND(v_elo * v_power * v_repeat);
+  IF v_rival < v_mine THEN RETURN 0; END IF;
+  IF v_rival = v_mine THEN
+    v_points := GREATEST(10, v_points);
+  ELSE
+    v_points := GREATEST(30, v_points * LEAST(1, GREATEST(0, (2.5 - p_my_power::numeric / GREATEST(1, p_rival_power)) / 1.25)));
+  END IF;
+  RETURN ROUND(v_points * v_repeat);
 END;
 $function$
 ;

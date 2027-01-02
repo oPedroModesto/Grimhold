@@ -1392,7 +1392,7 @@
             <button class="btn-sm" data-rank-sort="level">♾️ Nível e Paragon</button>
           </div>
           <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
-            Vencer rivais à sua frente vale mais ELO. Ligas menores não valem pontos, e rivais bem mais fracos valem pouco ou nada. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Sair no meio de um duelo conta como derrota. Duelos com amigos e com seus outros heróis são amistosos.
+            Vencer rivais à sua frente vale mais ELO. Na mesma liga, a diferença de força não reduz os pontos. Ligas menores não valem pontos. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Sair no meio de um duelo conta como derrota. Duelos com amigos e com seus outros heróis são amistosos.
           </p>
           <div class="rank-table" id="ranking-table"></div>
         </div>
@@ -1926,11 +1926,11 @@
         POISON_WEAKEN: 0.10,        // com 4 peças, quanto o inimigo envenenado bate mais fraco
         // ELO por vitória na Arena (RankingSystem.duelReward). Par de pvp_win_gain() no Supabase: mude os dois juntos.
         ELO_BASE: 30,               // rival com o mesmo ELO e força parecida
-        ELO_RANGE: 300,             // a cada 300 de ELO a mais, outro tanto de ELO_BASE; 300 a menos já não vale nada
+        ELO_RANGE: 300,             // a cada 300 de ELO a mais, outro tanto de ELO_BASE
         ELO_MAX: 120,
+        ELO_MIN: 10,                // rival da mesma liga sempre vale ao menos isto
         ELO_POWER_FULL: 1.25,       // até 1,25 vez o poder do rival, pontos inteiros
-        ELO_POWER_NONE: 2.5,        // a partir de 2,5 vezes, zero
-        ELO_POWER_MIN: 0.25,        // parte mínima quando o rival está à frente no ELO
+        ELO_POWER_NONE: 2.5,        // a partir de 2,5 vezes, só ELO_BASE. A força só conta contra rival de liga maior
         ELO_REPEAT: [1, 0.5, 0.25]  // 1ª, 2ª e 3ª vitória do dia sobre o mesmo rival; depois, zero
       };
 
@@ -5631,7 +5631,7 @@
          7. RANKING SYSTEM & ARENA PVP ASSÍNCRONA
          ======================================================================= */
       const RankingSystem = {
-        // Pontos de ELO por vencer um rival: mais pela distância de ELO, menos pela diferença de força e pela repetição.
+        // Pontos de ELO por vencer um rival: mais pela distância de ELO, menos pela repetição e, contra ligas maiores, pela diferença de força.
         // Devolve { gain, why }: "why" diz por que a vitória não vale pontos. Serve de aviso na lista: quem decide é o servidor.
         duelReward(rival, myPower = ProgressionSystem.computeStats().power) {
           const none = why => ({ gain: 0, why });
@@ -5639,18 +5639,18 @@
           if (rival.isFriend) return none('amistoso');
           const myElo = playerState.ranking.elo, diff = rival.elo - myElo;
           const league = elo => GameData.leagues.indexOf(ProgressionSystem.getCurrentLeague(elo));
-          if (league(rival.elo) < league(myElo)) return none('liga menor');
-          const byElo = Math.min(BALANCE.ELO_MAX, BALANCE.ELO_BASE * (1 + diff / BALANCE.ELO_RANGE));
-          if (byElo <= 0) return none('ELO muito abaixo');
-          // Força: vale tudo até ELO_POWER_FULL vezes o poder do rival e cai até zero em ELO_POWER_NONE
-          const ratio = myPower / Math.max(1, rival.power);
-          let byPower = Math.min(1, Math.max(0, (BALANCE.ELO_POWER_NONE - ratio) / (BALANCE.ELO_POWER_NONE - BALANCE.ELO_POWER_FULL)));
-          // Quem está à frente no ELO sempre vale um pouco, senão um herói forte recém-chegado não teria como subir
-          if (diff > 0) byPower = Math.max(BALANCE.ELO_POWER_MIN, byPower);
+          const side = league(rival.elo) - league(myElo);
+          if (side < 0) return none('liga menor');
+          let points = Math.min(BALANCE.ELO_MAX, BALANCE.ELO_BASE * (1 + diff / BALANCE.ELO_RANGE));
+          if (side === 0) points = Math.max(BALANCE.ELO_MIN, points); // na mesma liga a força não conta
+          else {
+            // Liga maior: pontos inteiros até ELO_POWER_FULL vezes o poder do rival, menos daí em diante, nunca abaixo de um rival de mesmo ELO
+            const ratio = myPower / Math.max(1, rival.power);
+            points = Math.max(BALANCE.ELO_BASE, points * Math.min(1, Math.max(0, (BALANCE.ELO_POWER_NONE - ratio) / (BALANCE.ELO_POWER_NONE - BALANCE.ELO_POWER_FULL))));
+          }
           const byRepeat = BALANCE.ELO_REPEAT[this.duelsToday()[rival.id] || 0] || 0;
           if (!byRepeat) return none('limite de hoje');
-          const gain = Math.round(byElo * byPower * byRepeat);
-          return gain > 0 ? { gain, why: '' } : none('rival mais fraco');
+          return { gain: Math.round(points * byRepeat), why: '' };
         },
 
         // Vitórias que valeram pontos hoje, por rival. Zera à meia-noite de Brasília.
