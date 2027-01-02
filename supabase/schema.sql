@@ -6,7 +6,7 @@
 -- supabase/tools/exportar_esquema.sql. O conteúdo entre BEGIN e COMMIT é a saída
 -- da exportação, só com as quebras de linha padronizadas: nada aqui foi deduzido.
 -- Já inclui tudo o que há em supabase/migrations, inclusive 20261230_chefe_mundial.sql,
--- 20261230_retorno_dos_jogadores.sql, 20261231_paragon.sql, 20261231_pets.sql e 20270102_ranking_e_missoes_no_servidor.sql, este último com a regra de pontos de 20270102_pontos_na_mesma_liga.sql (estes cinco copiados das migrações, no fim do arquivo):
+-- 20261230_retorno_dos_jogadores.sql, 20261231_paragon.sql, 20261231_pets.sql e 20270102_ranking_e_missoes_no_servidor.sql, este último com a regra de pontos de 20270102_pontos_por_distancia_de_elo.sql (estes cinco copiados das migrações, no fim do arquivo):
 -- em um banco criado por este arquivo, não rode essas migrações de novo.
 --
 -- PARA QUE SERVE: recriar o banco em um projeto Supabase NOVO e VAZIO (Postgres 17).
@@ -1583,7 +1583,8 @@ DROP TRIGGER IF EXISTS trg_characters_elo_guard ON public.characters;
 CREATE TRIGGER trg_characters_elo_guard BEFORE INSERT OR UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION public.guard_character_elo();
 
 -- Pontos por vencer. Par de RankingSystem.duelReward e BALANCE.ELO_* em index.html: mude os dois juntos.
--- Liga menor não vale nada. Na mesma liga a força não conta. De liga maior, a força reduz, mas nunca abaixo de um rival de mesmo ELO.
+-- Curva de Elo (escala 400): 30 contra um rival de mesmo ELO, até 60 contra um muito acima. Liga menor não vale nada.
+-- Na mesma liga a força não conta. De liga maior, a força reduz, mas nunca abaixo de um rival de mesmo ELO.
 CREATE OR REPLACE FUNCTION public.pvp_win_gain(p_my_elo integer, p_my_power integer, p_rival_elo integer, p_rival_power integer, p_wins_today integer)
  RETURNS integer
  LANGUAGE plpgsql
@@ -1594,7 +1595,7 @@ DECLARE
   v_leagues CONSTANT INTEGER[] := ARRAY[0, 400, 900, 1500, 2200, 3000, 4000, 5200];
   v_mine INTEGER := (SELECT COUNT(*) FROM unnest(v_leagues) l WHERE l <= p_my_elo);
   v_rival INTEGER := (SELECT COUNT(*) FROM unnest(v_leagues) l WHERE l <= p_rival_elo);
-  v_points NUMERIC := LEAST(120, 30 + (p_rival_elo - p_my_elo) / 10.0);
+  v_points NUMERIC := 60 / (1 + power(10::float8, (p_my_elo - p_rival_elo) / 400.0::float8));
   v_repeat NUMERIC := COALESCE((ARRAY[1, 0.5, 0.25])[p_wins_today + 1], 0);
 BEGIN
   IF v_rival < v_mine THEN RETURN 0; END IF;
@@ -1605,6 +1606,18 @@ BEGIN
   END IF;
   RETURN ROUND(v_points * v_repeat);
 END;
+$function$
+;
+
+-- Pontos perdidos na derrota. Par de RankingSystem.duelLoss em index.html: mude os dois juntos.
+-- Mesma curva: 20 contra um rival de mesmo ELO, até 40 contra um muito abaixo. Nunca mais que 3% do ELO, para proteger quem está começando.
+CREATE OR REPLACE FUNCTION public.pvp_lose_cost(p_my_elo integer, p_rival_elo integer)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT LEAST(FLOOR(p_my_elo * 0.03), ROUND((40 / (1 + power(10::float8, (p_rival_elo - p_my_elo) / 400.0::float8)))::numeric))::integer;
 $function$
 ;
 
@@ -1677,7 +1690,7 @@ BEGIN
     SELECT COUNT(*) INTO v_wins FROM public.pvp_duels d
       WHERE d.character_id = v_hero.id AND d.day = v_day AND d.rival_id = p_rival_id AND d.result = 'win' AND d.win_gain > 0;
     v_gain := public.pvp_win_gain(v_hero.elo, v_hero.power, v_rival_elo, v_rival_power, v_wins);
-    v_cost := LEAST(25, FLOOR(v_hero.elo * 0.03));
+    v_cost := public.pvp_lose_cost(v_hero.elo, v_rival_elo);
   END IF;
   INSERT INTO public.pvp_duels (user_id, character_id, hero_name, rival_id, rival_elo, rival_power, my_elo, my_power, win_gain, lose_cost, day)
   VALUES (v_uid, v_hero.id, v_hero.name, CASE WHEN NOT v_friendly THEN p_rival_id END, v_rival_elo, v_rival_power, v_hero.elo, v_hero.power, v_gain, v_cost, v_day)
@@ -1872,7 +1885,7 @@ END;
 $function$
 ;
 
-REVOKE ALL ON ROUTINE public.guard_character_elo(), public.pvp_win_gain(integer, integer, integer, integer, integer), public.pvp_settle(uuid, text), public.start_pvp_duel(text, text), public.finish_pvp_duel(uuid, boolean), public.season_progress_summary(uuid, text), public.season_progress_value(jsonb, text, text), public.report_season_progress(uuid, jsonb) FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON ROUTINE public.guard_character_elo(), public.pvp_win_gain(integer, integer, integer, integer, integer), public.pvp_lose_cost(integer, integer), public.pvp_settle(uuid, text), public.start_pvp_duel(text, text), public.finish_pvp_duel(uuid, boolean), public.season_progress_summary(uuid, text), public.season_progress_value(jsonb, text, text), public.report_season_progress(uuid, jsonb) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON ROUTINE public.start_pvp_duel(text, text), public.finish_pvp_duel(uuid, boolean), public.report_season_progress(uuid, jsonb) TO authenticated, service_role;
 -- <<< Ranking e missões no servidor
 

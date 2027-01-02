@@ -1392,7 +1392,7 @@
             <button class="btn-sm" data-rank-sort="level">♾️ Nível e Paragon</button>
           </div>
           <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
-            Vencer rivais à sua frente vale mais ELO. Na mesma liga, a diferença de força não reduz os pontos. Ligas menores não valem pontos. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Sair no meio de um duelo conta como derrota. Duelos com amigos e com seus outros heróis são amistosos.
+            Vencer rivais com mais ELO vale mais pontos, e perder para eles custa menos. Na mesma liga, a diferença de força não reduz os pontos. Ligas menores não valem pontos. Cada rival vale pontos <strong>até 3 vezes por dia</strong>, cada vez menos. Sair no meio de um duelo conta como derrota. Duelos com amigos e com seus outros heróis são amistosos.
           </p>
           <div class="rank-table" id="ranking-table"></div>
         </div>
@@ -1924,13 +1924,14 @@
         POISON_MAX_2P: 5,           // teto de cargas com 2 peças
         POISON_MAX_4P: 10,          // teto de cargas com 4 peças
         POISON_WEAKEN: 0.10,        // com 4 peças, quanto o inimigo envenenado bate mais fraco
-        // ELO por vitória na Arena (RankingSystem.duelReward). Par de pvp_win_gain() no Supabase: mude os dois juntos.
-        ELO_BASE: 30,               // rival com o mesmo ELO e força parecida
-        ELO_RANGE: 300,             // a cada 300 de ELO a mais, outro tanto de ELO_BASE
-        ELO_MAX: 120,
+        // ELO por duelo na Arena (RankingSystem.duelReward e duelLoss). Par de pvp_win_gain() e pvp_lose_cost() no Supabase: mude os dois juntos.
+        ELO_SCALE: 400,             // curva de Elo: 400 a mais de ELO = 10 vezes mais favorito
+        ELO_MAX: 60,                // vitória: metade (30) contra rival de mesmo ELO
+        ELO_LOSS_MAX: 40,           // derrota: metade (20) contra rival de mesmo ELO
+        ELO_LOSS_PCT: 0.03,         // e nunca mais que 3% do próprio ELO
         ELO_MIN: 10,                // rival da mesma liga sempre vale ao menos isto
         ELO_POWER_FULL: 1.25,       // até 1,25 vez o poder do rival, pontos inteiros
-        ELO_POWER_NONE: 2.5,        // a partir de 2,5 vezes, só ELO_BASE. A força só conta contra rival de liga maior
+        ELO_POWER_NONE: 2.5,        // a partir de 2,5 vezes, só os pontos de um rival de mesmo ELO. A força só conta contra rival de liga maior
         ELO_REPEAT: [1, 0.5, 0.25]  // 1ª, 2ª e 3ª vitória do dia sobre o mesmo rival; depois, zero
       };
 
@@ -5637,21 +5638,31 @@
           const none = why => ({ gain: 0, why });
           // Cartão de amigo é um texto editável, e os outros heróis da conta são do próprio jogador
           if (rival.isFriend) return none('amistoso');
-          const myElo = playerState.ranking.elo, diff = rival.elo - myElo;
+          const myElo = playerState.ranking.elo;
           const league = elo => GameData.leagues.indexOf(ProgressionSystem.getCurrentLeague(elo));
           const side = league(rival.elo) - league(myElo);
           if (side < 0) return none('liga menor');
-          let points = Math.min(BALANCE.ELO_MAX, BALANCE.ELO_BASE * (1 + diff / BALANCE.ELO_RANGE));
+          let points = BALANCE.ELO_MAX * this.eloShare(rival.elo - myElo);
           if (side === 0) points = Math.max(BALANCE.ELO_MIN, points); // na mesma liga a força não conta
           else {
             // Liga maior: pontos inteiros até ELO_POWER_FULL vezes o poder do rival, menos daí em diante, nunca abaixo de um rival de mesmo ELO
             const ratio = myPower / Math.max(1, rival.power);
-            points = Math.max(BALANCE.ELO_BASE, points * Math.min(1, Math.max(0, (BALANCE.ELO_POWER_NONE - ratio) / (BALANCE.ELO_POWER_NONE - BALANCE.ELO_POWER_FULL))));
+            points = Math.max(BALANCE.ELO_MAX / 2, points * Math.min(1, Math.max(0, (BALANCE.ELO_POWER_NONE - ratio) / (BALANCE.ELO_POWER_NONE - BALANCE.ELO_POWER_FULL))));
           }
           const byRepeat = BALANCE.ELO_REPEAT[this.duelsToday()[rival.id] || 0] || 0;
           if (!byRepeat) return none('limite de hoje');
           return { gain: Math.round(points * byRepeat), why: '' };
         },
+
+        // Pontos perdidos se o rival vencer: poucos contra quem está acima, mais contra quem está abaixo.
+        duelLoss(rival) {
+          if (rival.isFriend) return 0;
+          const myElo = playerState.ranking.elo;
+          return Math.min(Math.floor(myElo * BALANCE.ELO_LOSS_PCT), Math.round(BALANCE.ELO_LOSS_MAX * this.eloShare(myElo - rival.elo)));
+        },
+
+        // Curva de Elo: 0,5 com diferença zero, perto de 1 quando a diferença é grande.
+        eloShare(diff) { return 1 / (1 + 10 ** (-diff / BALANCE.ELO_SCALE)); },
 
         // Vitórias que valeram pontos hoje, por rival. Zera à meia-noite de Brasília.
         duelsToday() {
@@ -8302,7 +8313,8 @@
           const myPower = board[myPos - 1].power;
           const duelHint = r => {
             const { gain, why } = RankingSystem.duelReward(r, myPower);
-            return `<div class="duel-hint${gain > 0 ? ' pays' : ''}">${gain > 0 ? `+${gain} ELO` : why}</div>`;
+            const loss = RankingSystem.duelLoss(r);
+            return `<div class="duel-hint${gain > 0 ? ' pays' : ''}">${gain > 0 ? `+${gain} ELO` : why}</div>${loss > 0 ? `<div class="duel-hint" title="ELO perdido em caso de derrota">derrota −${loss}</div>` : ''}`;
           };
 
           document.getElementById('btn-rank-mode-online').classList.toggle('btn-gold', MonetizationSystem.rankMode === 'online');

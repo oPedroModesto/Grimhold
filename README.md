@@ -33,7 +33,7 @@ Cada save guarda a era em que foi criado, e `public.save_era()` diz qual é a er
 Ordem do primeiro reset: `20261231_paragon.sql`, publicar o site e, por último, `20261231_reset_dos_personagens.sql`, que guarda uma cópia dos heróis em `characters_antes_do_reset` e do Passe em `passe_antes_do_reset`.
 
 ## Ranking e missões do Passe no servidor
-O banco abre e encerra cada duelo (`start_pvp_duel()` e `finish_pvp_duel()`), calcula os pontos em `pvp_win_gain()` e guarda o histórico em `public.pvp_duels`. O ELO enviado no save é ignorado. A regra dos pontos também está em `RankingSystem.duelReward`, no `index.html`, para mostrar quanto cada rival vale, e os rivais do jogo estão em `GameData.rivals` e em `public.pvp_npcs`: mude os dois lados juntos.
+O banco abre e encerra cada duelo (`start_pvp_duel()` e `finish_pvp_duel()`), calcula os pontos em `pvp_win_gain()` e `pvp_lose_cost()` (curva de Elo, pela distância de ELO) e guarda o histórico em `public.pvp_duels`. O ELO enviado no save é ignorado. A regra dos pontos também está em `RankingSystem.duelReward` e `duelLoss`, no `index.html`, para mostrar quanto cada rival vale, e os rivais do jogo estão em `GameData.rivals` e em `public.pvp_npcs`: mude os dois lados juntos.
 
 O progresso das missões fica em `public.season_progress`, por conta. O jogo envia em lotes (`report_season_progress()`), e o banco aceita até um ritmo máximo por hora e por dia; o que passa disso vai no envio seguinte. Duelos e dias jogados são contados pelo próprio banco.
 
