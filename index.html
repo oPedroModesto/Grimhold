@@ -1228,7 +1228,7 @@
         <div class="panel" data-drop="bag">
           <div class="panel-title">
             <span>🎒 Mochila (<span id="inv-count">0</span>/<span id="inv-max">60</span>)</span>
-            <button class="btn-sm btn-danger" id="btn-sell-commons">💰 Vender Comuns/Incomuns</button>
+            <button class="btn-sm btn-danger" id="btn-sell-bulk">💰 Vender em massa</button>
           </div>
           <div class="bag-tools">
             <div id="bag-filters" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
@@ -1732,6 +1732,20 @@
       <div style="display:flex; gap:8px;">
         <button class="btn-gold" id="btn-sell-cancel" style="flex:1;">Ficar com o item</button>
         <button class="btn-danger" id="btn-sell-confirm" style="flex:1;">Vender</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VENDA EM MASSA -->
+  <div class="modal-backdrop" id="modal-bulk-sell" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
+    <div class="modal-box" style="max-width:420px;">
+      <h2 id="bulk-title" style="color:var(--gold); margin-bottom:8px;">Vender em massa</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">Escolha as raridades. Peças de conjunto, aprimoradas ou com gema encaixada ficam na mochila.</p>
+      <div id="bulk-rarities" style="margin-bottom:10px;"></div>
+      <div id="bulk-summary" aria-live="polite" style="font-size:0.86rem; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button id="btn-bulk-cancel" style="flex:1;">Cancelar</button>
+        <button class="btn-danger" id="btn-bulk-confirm" style="flex:1;">Vender</button>
       </div>
     </div>
   </div>
@@ -5013,20 +5027,75 @@
           UIRenderer.renderAll();
         },
 
-        sellAllLowRarity() {
-          let total = 0, count = 0;
-          playerState.inventory = playerState.inventory.filter(item => {
-            if ((item.rarity === 'common' || item.rarity === 'uncommon') && item.upgrade === 0 && this.sellWarnings(item).length === 0) {
-              total += item.sellValue; count++; return false;
-            }
-            return true;
+        BULK_KEY: 'grimhold_bulk_sell',
+        bulk: { rarities: [], uids: [], sure: false },
+
+        // Peças que a venda em massa pode levar. Conjunto, aprimoradas e com gema só saem uma a uma.
+        bulkItems(rarityId) {
+          return playerState.inventory.filter(i => i.rarity === rarityId && i.upgrade === 0 && !i.setId && !(i.sockets || []).some(Boolean));
+        },
+
+        openBulkSell() {
+          let saved = null;
+          try { saved = JSON.parse(localStorage.getItem(this.BULK_KEY)); } catch (err) { /* escolha inválida */ }
+          // Lendário e Mítico nunca abrem marcados
+          this.bulk.rarities = (Array.isArray(saved) ? saved : ['common', 'uncommon']).filter(id => ['common', 'uncommon', 'rare', 'epic'].includes(id));
+          this.renderBulkSell();
+          document.getElementById('modal-bulk-sell').classList.add('open');
+        },
+
+        closeBulkSell() { document.getElementById('modal-bulk-sell').classList.remove('open'); },
+
+        toggleBulkRarity(id, on) {
+          this.bulk.rarities = Object.keys(GameData.rarities).filter(r => (r === id ? on : this.bulk.rarities.includes(r)));
+          localStorage.setItem(this.BULK_KEY, JSON.stringify(this.bulk.rarities));
+          this.renderBulkSell();
+        },
+
+        // A lista fica fixa no que a tela mostrou: o que cair no Auto enquanto ela está aberta não é vendido
+        renderBulkSell() {
+          const { bulk } = this, items = bulk.rarities.flatMap(id => this.bulkItems(id));
+          const top = items.filter(i => i.rarity === 'legendary' || i.rarity === 'mythic');
+          const total = items.reduce((sum, i) => sum + this.getSellPrice(i), 0);
+          bulk.uids = items.map(i => i.uid);
+          bulk.sure = false;
+          document.getElementById('bulk-rarities').innerHTML = Object.values(GameData.rarities).map(rar => `
+            <label style="display:flex; align-items:center; gap:10px; padding:8px 4px; cursor:pointer;">
+              <input type="checkbox" data-bulk-rarity="${rar.id}" ${bulk.rarities.includes(rar.id) ? 'checked' : ''} style="width:18px; height:18px; margin:0; flex:none;" />
+              <span class="text-${rar.id}" style="flex:1;">${rar.name}</span>
+              <span style="color:var(--text-muted);">${this.bulkItems(rar.id).length}</span>
+            </label>`).join('');
+          document.getElementById('bulk-summary').innerHTML = items.length === 0 ? 'Nenhum item para vender com essa escolha.'
+            : `<strong>${items.length} ${items.length === 1 ? 'item' : 'itens'}</strong> por ${total.toLocaleString('pt-BR')}🪙. A venda não pode ser desfeita.
+              ${top.length ? `<div style="margin-top:8px; max-height:120px; overflow:auto;">⚠️ Vão junto: ${top.map(i => `<span class="text-${i.rarity}">${i.name} Nv.${i.level}</span>`).join(', ')}</div>` : ''}`;
+          const btn = document.getElementById('btn-bulk-confirm');
+          btn.disabled = items.length === 0;
+          btn.textContent = 'Vender';
+          bulk.top = top.length;
+        },
+
+        confirmBulkSell() {
+          const { bulk } = this;
+          // Com Lendário ou Mítico na lista, o primeiro toque só pergunta de novo
+          if (bulk.top > 0 && !bulk.sure) {
+            bulk.sure = true;
+            document.getElementById('btn-bulk-confirm').textContent = 'Tem certeza? Vender';
+            return;
+          }
+          const uids = new Set(bulk.uids), ok = new Set(bulk.rarities.flatMap(id => this.bulkItems(id)).filter(i => uids.has(i.uid)).map(i => i.uid));
+          let total = 0;
+          playerState.inventory = playerState.inventory.filter(i => {
+            if (!ok.has(i.uid)) return true;
+            total += this.getSellPrice(i);
+            return false;
           });
-          if (count === 0) { UIRenderer.toast('Nenhum item Comum/Incomum sem upgrade.'); return; }
+          this.closeBulkSell();
+          if (ok.size === 0) return;
           playerState.gold += total;
           playerState.stats.goldEarned += total;
           SoundEngine.play('loot');
           SaveManager.save('Venda em massa');
-          UIRenderer.toast(`🪙 Vendidos ${count} itens por ${total.toLocaleString('pt-BR')} Ouro.`);
+          UIRenderer.toast(`🪙 ${ok.size === 1 ? 'Vendido 1 item' : `Vendidos ${ok.size} itens`} por ${total.toLocaleString('pt-BR')} Ouro.`);
           UIRenderer.renderAll();
         },
 
@@ -9281,7 +9350,13 @@
         });
         document.getElementById('btn-close-socket').addEventListener('click', () => document.getElementById('modal-socket').classList.remove('open'));
 
-        document.getElementById('btn-sell-commons').addEventListener('click', () => InventorySystem.sellAllLowRarity());
+        const bulkModal = document.getElementById('modal-bulk-sell');
+        document.getElementById('btn-sell-bulk').addEventListener('click', () => InventorySystem.openBulkSell());
+        document.getElementById('btn-bulk-cancel').addEventListener('click', () => InventorySystem.closeBulkSell());
+        document.getElementById('btn-bulk-confirm').addEventListener('click', () => InventorySystem.confirmBulkSell());
+        bulkModal.addEventListener('change', e => { if (e.target.dataset.bulkRarity) InventorySystem.toggleBulkRarity(e.target.dataset.bulkRarity, e.target.checked); });
+        bulkModal.addEventListener('click', e => { if (e.target === bulkModal) InventorySystem.closeBulkSell(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') InventorySystem.closeBulkSell(); });
         const sellModal = document.getElementById('modal-sell');
         document.getElementById('btn-sell-confirm').addEventListener('click', () => InventorySystem.closeSell(true));
         document.getElementById('btn-sell-cancel').addEventListener('click', () => InventorySystem.closeSell(false));
