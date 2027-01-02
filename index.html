@@ -332,6 +332,10 @@
     .zone-card:hover { background: var(--bg-hover); }
     .zone-card.selected { border-color: var(--gold); background: #1f263c; }
     .zone-card.locked { opacity: 0.4; cursor: not-allowed; }
+    .zone-xp { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .zone-xp p { margin: 0 0 3px; }
+    .zone-xp div { display: flex; justify-content: space-between; gap: 10px; }
+    .zone-xp strong { color: #86efac; white-space: nowrap; }
     .zone-thumb { width: 42px; height: 42px; border-radius: 7px; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; background: #090b12; }
 
     /* =========================================================================
@@ -1909,7 +1913,7 @@
         LEVEL_PACE: 6.5,
         LEVEL_PACE_EXP: 1.6,
         XP_OVER_DECAY: 0.65,        // XP por nível acima da faixa da zona (35% a menos por nível)
-        XP_UNDER_GRACE: 3,          // níveis abaixo do recomendado ainda sem perda de XP
+        XP_UNDER_GRACE: 3,          // só na Torre: níveis abaixo do andar ainda sem perda de XP
         XP_UNDER_DECAY: 0.85,
         XP_MIN: 0.01,
         PARAGON_XP_BASE: 0.25,      // 1º nível Paragon: fração do XP que o nível 100 pediria
@@ -4271,7 +4275,7 @@
         },
         towerBand(floor) {
           const lv = Math.floor(floor * 1.5);
-          return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6) };
+          return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6), early: true };
         },
         enemyBand(e) {
           if (!e || e.isPvP || e.isRaid) return null;
@@ -4283,12 +4287,24 @@
           if (!band) return 0;
           return e.isBoss && !e.isTower ? Math.max(band.min, band.max - 3) : band.min;
         },
-        // Dentro da faixa o XP é integral. Fora dela cai a cada nível de diferença.
+        // Até o fim da faixa o XP é integral e, acima dela, cai a cada nível. Chegar cedo a uma zona não tira XP,
+        // porque o levelGap já deixa a luta mais difícil. Só a Torre (band.early) também desconta de quem está abaixo.
         xpFactor(band, level = playerState.level) {
           if (!band) return 1;
           const over = Math.max(0, level - band.max);
-          const under = Math.max(0, band.min - BALANCE.XP_UNDER_GRACE - level);
+          const under = band.early ? Math.max(0, band.min - BALANCE.XP_UNDER_GRACE - level) : 0;
           return Math.max(BALANCE.XP_MIN, Math.pow(BALANCE.XP_OVER_DECAY, over) * Math.pow(BALANCE.XP_UNDER_DECAY, under));
+        },
+        // XP que o herói recebe pela vitória, com nível, bônus e elixir já aplicados. e.xp já traz a dificuldade.
+        killXp(e, multXp = this.getMultipliers().xp) {
+          return Math.max(1, Math.floor(e.xp * multXp * this.xpFactor(this.enemyBand(e))));
+        },
+        // O que cada monstro e o Chefe da zona rendem agora, e a média dos monstros comuns (todos têm a mesma chance de aparecer).
+        zoneXp(zone, multXp = this.getMultipliers().xp) {
+          const diff = GameData.difficulties[playerState.world.difficulty || 'normal'];
+          const xpOf = t => this.killXp({ xp: Math.floor(t.xp * diff.xpMult), zoneId: zone.id }, multXp);
+          const mobs = zone.enemies.map(xpOf);
+          return { mobs, boss: xpOf(zone.boss), avg: Math.round(mobs.reduce((a, b) => a + b, 0) / mobs.length) };
         },
         // 0 no nível recomendado ou acima; cresce até LEVEL_GAP_MAX para quem chega cedo demais.
         levelGap(e, level = playerState.level) {
@@ -7063,7 +7079,7 @@
           const st = ProgressionSystem.computeStats();
 
           const xpFactor = ProgressionSystem.xpFactor(ProgressionSystem.enemyBand(e));
-          const xpGain = Math.max(1, Math.floor(e.xp * m.xp * xpFactor));
+          const xpGain = ProgressionSystem.killXp(e, m.xp);
           const goldGain = Math.floor(e.gold * m.gold * (1 + st.luck * 0.008));
 
           playerState.gold += goldGain;
@@ -7742,9 +7758,11 @@
           document.getElementById('bestiary-panel-view').style.display = mode === 'bestiary' ? 'block' : 'none';
 
           // Zonas com retrato realista do Chefe
+          const multXp = ProgressionSystem.getMultipliers().xp;
           document.getElementById('zone-list').innerHTML = GameData.zones.map(z => {
             const band = ProgressionSystem.zoneBand(z.id);
-            const xpPct = Math.max(1, Math.round(ProgressionSystem.xpFactor(band) * 100));
+            const outgrown = playerState.level > band.max;
+            const avgXp = ProgressionSystem.zoneXp(z, multXp).avg.toLocaleString('pt-BR');
             const locked = z.id > playerState.world.unlockedZone;
             const selected = mode === 'world' && z.id === playerState.world.currentZone;
             const kills = playerState.world.zoneKills[z.id] || 0;
@@ -7755,13 +7773,16 @@
                 <img class="zone-thumb" style="filter:${vis.filter};" src="${vis.src}" onerror="this.onerror=null;this.src='${fallback}';this.style.filter='none';" alt="${z.boss.name}" />
                 <div style="flex:1;">
                   <div style="font-weight:700; font-size:0.86rem;">${locked ? '🔒' : '🗺️'} ${z.name}</div>
-                  <div style="font-size:0.74rem; color:var(--text-muted);">Nv.${band.min} a ${band.max}${locked ? '' : ` • <span style="color:${xpPct < 100 ? '#fca5a5' : '#86efac'};">XP ${xpPct}%</span>`} • ${GameData.materials[z.dropMat].icon} ${GameData.materials[z.dropMat].name}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">Nv.${band.min} a ${band.max} • ${GameData.materials[z.dropMat].icon} ${GameData.materials[z.dropMat].name}</div>
+                  <div style="font-size:0.74rem; color:${outgrown ? '#fca5a5' : '#86efac'};">✨ XP médio: <strong>${avgXp}</strong> por monstro${outgrown ? ' • você já passou desta zona' : ''}</div>
                 </div>
                 <span class="badge ${kills >= z.killsToBoss ? 'badge-gold' : ''}">${locked ? 'Bloq.' : `${Math.min(kills, z.killsToBoss)}/${z.killsToBoss}`}</span>
               </div>`;
           }).join('');
 
           const cur = GameData.zones[playerState.world.currentZone];
+          const curXp = ProgressionSystem.zoneXp(cur, multXp);
+          const xpRow = (name, xp) => `<div><span>${name}</span><strong>+${xp.toLocaleString('pt-BR')} XP</strong></div>`;
           const bossFallback = ArtForge.getMonsterPortrait({ ...cur.boss, isBoss: true });
           const curVis = AssetManager.getMonsterVisual({ ...cur.boss, isBoss: true });
           const details = document.getElementById('zone-details');
@@ -7772,6 +7793,11 @@
               <strong style="color:var(--gold);">${cur.name}</strong>
               <p style="margin:2px 0;">${cur.desc}</p>
               <div>💀 <strong>${cur.boss.name}:</strong> <em>${cur.boss.mechanic.name}</em></div>
+              <div class="zone-xp" title="Já conta nível, dificuldade, VIP, elixir e os outros bônus de XP">
+                <p>✨ XP que você ganha agora, com todos os bônus:</p>
+                ${cur.enemies.map((en, i) => xpRow(en.name, curXp.mobs[i])).join('')}
+                ${xpRow(`💀 ${cur.boss.name}`, curXp.boss)}
+              </div>
               <button class="btn-sm" style="margin-top:6px;" data-odds="zone:${cur.id}">ℹ️ Ver Chances desta Zona</button>
               <button class="btn-sm" style="margin-top:6px;" data-guide="${cur.id}">📖 Guia de drops</button>
             </div>`;
