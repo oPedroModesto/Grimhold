@@ -1913,8 +1913,6 @@
         LEVEL_PACE: 6.5,
         LEVEL_PACE_EXP: 1.6,
         XP_OVER_DECAY: 0.65,        // XP por nível acima da faixa da zona (35% a menos por nível)
-        XP_UNDER_GRACE: 3,          // só na Torre: níveis abaixo do andar ainda sem perda de XP
-        XP_UNDER_DECAY: 0.85,
         XP_MIN: 0.01,
         PARAGON_XP_BASE: 0.25,      // 1º nível Paragon: fração do XP que o nível 100 pediria
         PARAGON_XP_GROWTH: 0.04,    // cada nível Paragon pede mais 4% do valor do primeiro
@@ -4275,7 +4273,7 @@
         },
         towerBand(floor) {
           const lv = Math.floor(floor * 1.5);
-          return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6), early: true };
+          return { min: Math.min(MAX_LEVEL, Math.max(1, lv - 4)), max: Math.min(MAX_LEVEL, lv + 6) };
         },
         enemyBand(e) {
           if (!e || e.isPvP || e.isRaid) return null;
@@ -4287,13 +4285,12 @@
           if (!band) return 0;
           return e.isBoss && !e.isTower ? Math.max(band.min, band.max - 3) : band.min;
         },
-        // Até o fim da faixa o XP é integral e, acima dela, cai a cada nível. Chegar cedo a uma zona não tira XP,
-        // porque o levelGap já deixa a luta mais difícil. Só a Torre (band.early) também desconta de quem está abaixo.
+        // Até o fim da faixa o XP é integral e, acima dela, cai a cada nível. Chegar cedo a uma zona ou a um andar da
+        // Torre não tira XP, porque o levelGap já deixa a luta mais difícil.
         xpFactor(band, level = playerState.level) {
           if (!band) return 1;
           const over = Math.max(0, level - band.max);
-          const under = band.early ? Math.max(0, band.min - BALANCE.XP_UNDER_GRACE - level) : 0;
-          return Math.max(BALANCE.XP_MIN, Math.pow(BALANCE.XP_OVER_DECAY, over) * Math.pow(BALANCE.XP_UNDER_DECAY, under));
+          return Math.max(BALANCE.XP_MIN, Math.pow(BALANCE.XP_OVER_DECAY, over));
         },
         // XP que o herói recebe pela vitória, com nível, bônus e elixir já aplicados. e.xp já traz a dificuldade.
         killXp(e, multXp = this.getMultipliers().xp) {
@@ -7804,6 +7801,8 @@
 
           // Torre Infinita
           const fl = playerState.world.towerFloor;
+          const flBand = ProgressionSystem.towerBand(fl), flOut = playerState.level > flBand.max;
+          const flXp = ProgressionSystem.killXp(WorldMap.generateTowerEnemy(fl), multXp).toLocaleString('pt-BR');
           const maxSelectable = Math.max(1, playerState.world.maxTowerFloor + 1);
           document.getElementById('tower-details').innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
@@ -7818,6 +7817,7 @@
               <strong style="color:var(--gold);">Andar ${fl} ${fl % 5 === 0 ? '(💀 Guardião)' : ''}</strong>
               <button class="btn-sm" id="btn-tower-next" ${fl >= maxSelectable ? 'disabled' : ''}>Próximo ▶</button>
             </div>
+            <div style="width:100%; text-align:center; font-size:0.82rem; margin-bottom:8px; color:${flOut ? '#fca5a5' : '#86efac'};" title="Já conta nível, VIP, elixir e os outros bônus de XP">✨ XP que você ganha agora: <strong>+${flXp} XP</strong>${flOut ? ' • você já passou deste andar' : ''}</div>
             <button class="btn-sm" data-odds="tower">ℹ️ Ver Chances da Torre</button>
             <button class="btn-sm" data-guide="tower">📖 Guia de drops</button>`;
 
