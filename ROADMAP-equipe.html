@@ -910,7 +910,7 @@
           emblem: '🔥',
           lore: 'O momento decisivo: polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
           state: 'current',
-          heroNote: 'O PIX já funciona com crédito automático e o site já mede quem volta. A prioridade agora é levar os pontos do Ranking para o servidor e, em seguida, as missões do Passe. Para divulgar, também faltam as páginas legais, que estão em pausa.',
+          heroNote: 'O PIX já funciona com crédito automático, o site mede quem volta, e os pontos do Ranking e as missões do Passe são calculados no servidor. Para divulgar, faltam as páginas legais, que estão em pausa.',
           items: [
             {
               id: 'm_asaas_live',
@@ -1037,13 +1037,13 @@
               title: 'Pontos do Ranking Calculados no Servidor',
               icon: '⚖️',
               status: 'current',
-              effort: 'Médio',
+              effort: 'Concluído',
               retention: '🔥🔥🔥 Altíssimo',
               revenue: '⭐ Indireto',
               highRevenue: false,
-              summary: 'Prioridade nº 1: o banco calcula e guarda o ELO de cada duelo. O jogo só mostra o resultado.',
+              summary: 'O banco calcula e guarda o ELO de cada duelo. O jogo só mostra o resultado.',
               desc: 'A regra de pontos (liga, distância de ELO, força e repetição do rival) passa do index.html para funções do banco. É a primeira etapa: a luta continua no navegador, e a simulação completa fica para "Combate PvP Simulado no Servidor".',
-              why: 'O Ranking só vale a disputa se todos pontuarem pela mesma regra. Precisa estar pronto antes de divulgar o jogo.',
+              why: 'O Ranking só vale a disputa se todos pontuarem pela mesma regra.',
               checklist: [
                 { done: true, text: 'Regra nova de pontos por liga, força e repetição, no jogo desde 01/01/2027' },
                 { done: true, text: 'Reset do ELO: todos os heróis de volta a 150' },
@@ -1052,7 +1052,7 @@
                 { done: true, text: 'Limite diário por rival contado no banco; duelo aberto e abandonado conta como derrota' },
                 { done: true, text: 'Coluna elo alterada só por essas funções; herói novo começa em 150' },
                 { done: true, text: 'Histórico de duelos por herói, para conferir e desfazer pontuação indevida' },
-                { done: false, text: 'Aplicar supabase/migrations/20270102_ranking_e_missoes_no_servidor.sql, publicar o site e conferir o Ranking' }
+                { done: true, text: 'No ar em 01/01/2027, com a migração 20270102_ranking_e_missoes_no_servidor.sql' }
               ],
               tech: ['PostgreSQL', 'public.characters', 'RankingSystem.duelReward', 'pvp_duels']
             },
@@ -1061,7 +1061,7 @@
               title: 'Missões do Passe Conferidas no Servidor',
               icon: '🎟️',
               status: 'planned',
-              effort: 'Médio',
+              effort: 'Concluído',
               retention: '🔥🔥 Alto',
               revenue: '💰💰💰 Alto',
               highRevenue: true,
@@ -1075,7 +1075,7 @@
                 { done: true, text: 'Progresso das demais missões registrado por conta, com ritmo máximo por hora e por dia' },
                 { done: true, text: 'complete_season_missions() libera XP só com a meta atingida no registro' },
                 { done: true, text: 'Missões de nível e de andar com mínimo de vitórias na temporada' },
-                { done: false, text: 'Aplicar a migração 20270102 e publicar o site' }
+                { done: true, text: 'No ar em 01/01/2027, na mesma migração do Ranking' }
               ],
               tech: ['complete_season_missions', 'public.season_missions', 'public.player_days']
             },

@@ -31,10 +31,10 @@ window.MUNDO = [
         texto: 'O reino agora conta quantos aventureiros voltam depois de 1, 7 e 30 dias. É assim que descobrimos onde a jornada trava e o que melhorar.' },
       { id: 'm_auth_emails', marco: 'corvos', status: 'feito', titulo: 'Correio dos corvos',
         texto: 'Os e-mails da sua conta em português e com a cara do jogo, da confirmação do cadastro à troca de senha.' },
-      { id: 'm_elo_servidor', marco: 'guarda', status: 'agora', titulo: 'Pontos do ranking no servidor',
-        texto: 'Os pontos de cada duelo passam a ser calculados e guardados pelo servidor, com as mesmas regras para todos. É a nossa prioridade agora.' },
-      { id: 'm_passe_servidor', marco: 'selo', status: 'agora', titulo: 'Missões do Passe conferidas',
-        texto: 'O servidor passa a acompanhar o progresso das missões, para que cada recompensa do Passe seja de quem jogou por ela.' },
+      { id: 'm_elo_servidor', marco: 'guarda', status: 'feito', titulo: 'Pontos do ranking no servidor',
+        texto: 'Os pontos de cada duelo são calculados e guardados pelo servidor, com as mesmas regras para todos.' },
+      { id: 'm_passe_servidor', marco: 'selo', status: 'feito', titulo: 'Missões do Passe conferidas',
+        texto: 'O servidor acompanha o progresso das missões, somando o que todos os heróis da sua conta fizeram.' },
       { id: 'm_droprates_ui_legal', marco: 'pergaminho', status: 'agora', titulo: 'Chances de drop às claras',
         texto: 'O Guia de Drops mostra a chance de cada item por mundo, dificuldade, nível e Sorte. Faltam os termos de uso e a política de privacidade.' }
     ]
