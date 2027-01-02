@@ -1723,6 +1723,19 @@
     </div>
   </div>
 
+  <!-- MODAL: CONFIRMAR VENDA -->
+  <div class="modal-backdrop" id="modal-sell" role="dialog" aria-modal="true" aria-labelledby="sell-title">
+    <div class="modal-box" style="max-width:420px;">
+      <h2 id="sell-title" style="color:var(--gold); margin-bottom:8px;">Vender este item?</h2>
+      <div id="sell-info" style="font-size:0.88rem; margin-bottom:10px;"></div>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">A venda não pode ser desfeita.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-gold" id="btn-sell-cancel" style="flex:1;">Ficar com o item</button>
+        <button class="btn-danger" id="btn-sell-confirm" style="flex:1;">Vender</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CHANCES DE DROP -->
   <div class="modal-backdrop" id="modal-odds" role="dialog" aria-modal="true" aria-labelledby="odds-title">
     <div class="modal-box odds-box">
@@ -4951,11 +4964,48 @@
           UIRenderer.renderAll();
         },
 
+        getSellPrice(item) { return Math.floor(item.sellValue * (1 + item.upgrade * 0.25)); },
+
+        // Por que a venda pede confirmação. Lista vazia: vende direto.
+        sellWarnings(item) {
+          const set = item.setId && GameData.sets[item.setId];
+          const passive = item.passiveId && GameData.uniquePassives.find(p => p.id === item.passiveId);
+          const gems = (item.sockets || []).filter(Boolean).length;
+          return [
+            (item.rarity === 'legendary' || item.rarity === 'mythic') && `Raridade: ${GameData.rarities[item.rarity].name}`,
+            set && `Conjunto: ${set.name}`,
+            passive && `Passiva: ${passive.name}`,
+            gems > 0 && `${gems} ${gems === 1 ? 'gema encaixada, que vai junto' : 'gemas encaixadas, que vão junto'}`
+          ].filter(Boolean);
+        },
+
+        // Botão Vender: peça valiosa abre a confirmação, o resto vende na hora
+        requestSell(uid) {
+          const item = playerState.inventory.find(i => i.uid === uid);
+          if (!item) return;
+          const warnings = this.sellWarnings(item);
+          if (warnings.length === 0) { this.sellItem(uid); return; }
+          this.pendingSell = uid;
+          document.getElementById('sell-info').innerHTML = `
+            <div class="text-${item.rarity}" style="font-weight:700; margin-bottom:6px;">${item.name}${item.upgrade > 0 ? ` +${item.upgrade}` : ''} · Nv.${item.level}</div>
+            ${warnings.map(w => `<div>★ ${w}</div>`).join('')}`;
+          document.getElementById('btn-sell-confirm').textContent = `Vender (${this.getSellPrice(item).toLocaleString('pt-BR')}🪙)`;
+          document.getElementById('modal-sell').classList.add('open');
+          document.getElementById('btn-sell-cancel').focus();
+        },
+
+        closeSell(confirmed) {
+          const uid = this.pendingSell;
+          this.pendingSell = null;
+          document.getElementById('modal-sell').classList.remove('open');
+          if (confirmed && uid) this.sellItem(uid);
+        },
+
         sellItem(uid) {
           const idx = playerState.inventory.findIndex(i => i.uid === uid);
           if (idx === -1) return;
           const [item] = playerState.inventory.splice(idx, 1);
-          const value = Math.floor(item.sellValue * (1 + item.upgrade * 0.25));
+          const value = this.getSellPrice(item);
           playerState.gold += value;
           playerState.stats.goldEarned += value;
           SoundEngine.play('ui');
@@ -4966,7 +5016,7 @@
         sellAllLowRarity() {
           let total = 0, count = 0;
           playerState.inventory = playerState.inventory.filter(item => {
-            if ((item.rarity === 'common' || item.rarity === 'uncommon') && item.upgrade === 0) {
+            if ((item.rarity === 'common' || item.rarity === 'uncommon') && item.upgrade === 0 && this.sellWarnings(item).length === 0) {
               total += item.sellValue; count++; return false;
             }
             return true;
@@ -5463,7 +5513,7 @@
             case 'equip': InventorySystem.move(uid, 'equipped'); break;
             case 'bag': InventorySystem.move(uid, 'bag'); break;
             case 'store': WardrobeSystem.openStoreModal(uid); break;
-            case 'sell': if (found.place === 'bag') InventorySystem.sellItem(uid); break;
+            case 'sell': if (found.place === 'bag') InventorySystem.requestSell(uid); break;
             case 'upgrade': InventorySystem.upgradeItem(uid, true); break;
             case 'gems': InventorySystem.openSocketModal(slot); break;
             case 'reroll': InventorySystem.rerollAffixes(slot); break;
@@ -7737,7 +7787,7 @@
               + (rar.affixCount > 0 ? act('reroll', '🎲 Reforjar', '', 'Reforjar affixes com Ouro + 1 Essência Sombria') : '')
               + store + act('bag', 'Remover');
           } else if (place === 'bag') {
-            const value = Math.floor(item.sellValue * (1 + item.upgrade * 0.25));
+            const value = InventorySystem.getSellPrice(item);
             actions = act('equip', '⚔️ Equipar', 'btn-success') + store + act('sell', `Vender (${value.toLocaleString('pt-BR')}🪙)`, 'btn-danger');
           } else actions = act('equip', '⚔️ Equipar', 'btn-success') + act('bag', '🎒 Devolver à mochila') + store;
           const diff = InventorySystem.getItemPowerScore(item) - InventorySystem.getItemPowerScore(playerState.equipment[item.slot]);
@@ -9232,6 +9282,11 @@
         document.getElementById('btn-close-socket').addEventListener('click', () => document.getElementById('modal-socket').classList.remove('open'));
 
         document.getElementById('btn-sell-commons').addEventListener('click', () => InventorySystem.sellAllLowRarity());
+        const sellModal = document.getElementById('modal-sell');
+        document.getElementById('btn-sell-confirm').addEventListener('click', () => InventorySystem.closeSell(true));
+        document.getElementById('btn-sell-cancel').addEventListener('click', () => InventorySystem.closeSell(false));
+        sellModal.addEventListener('click', e => { if (e.target === sellModal) InventorySystem.closeSell(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && sellModal.classList.contains('open')) InventorySystem.closeSell(false); });
 
         document.getElementById('shop-list').addEventListener('click', e => {
           const btn = e.target.closest('[data-shop]');
