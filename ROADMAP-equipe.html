@@ -910,7 +910,7 @@
           emblem: '🔥',
           lore: 'O momento decisivo: polir a vitrine pública e preparar Grimhold para receber os primeiros jogadores reais.',
           state: 'current',
-          heroNote: 'O PIX já funciona com crédito automático. O site está no ar pelo Cloudflare e já mede quem volta. Para divulgar, faltam as páginas legais, que estão em pausa.',
+          heroNote: 'O PIX já funciona com crédito automático e o site já mede quem volta. A prioridade agora é levar os pontos do Ranking para o servidor e, em seguida, as missões do Passe. Para divulgar, também faltam as páginas legais, que estão em pausa.',
           items: [
             {
               id: 'm_asaas_live',
@@ -931,6 +931,26 @@
                 { done: true, text: 'Verificar pedido marcado como PAID em public.payment_orders' }
               ],
               tech: ['Supabase Secrets', 'Asaas Dashboard', 'asaas-checkout', 'asaas-webhook']
+            },
+            {
+              id: 'm_xp_por_zona',
+              title: 'XP Relativo à Zona (Balanceamento de Nível)',
+              icon: '📈',
+              status: 'done',
+              effort: 'Concluído',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '⭐ Indireto',
+              highRevenue: false,
+              summary: 'Cada zona rende XP para a sua faixa de nível. Acima da faixa, o ganho cai, inclusive no farm automático e offline.',
+              desc: 'Em teste, um herói deixado farmando na segunda zona chegou ao nível máximo em cerca de uma hora e meia. O XP deve ser balanceado pela faixa de nível de cada zona (por exemplo, 10 a 20 na segunda e 20 em diante na terceira), para que ninguém chegue à zona seguinte muito acima do nível esperado.',
+              why: 'Sem isso, uma zona inicial leva ao nível máximo e as zonas seguintes perdem o desafio.',
+              checklist: [
+                { done: true, text: 'Definir a faixa de nível esperada de cada zona' },
+                { done: true, text: 'Reduzir o XP de heróis acima da faixa da zona' },
+                { done: true, text: 'Aplicar a mesma regra ao farm automático e ao progresso offline' },
+                { done: true, text: 'Simular quanto tempo cada zona leva e ajustar a curva de nível' }
+              ],
+              tech: ['index.html', 'GameData.zones', 'recLv', 'offlineXpRate']
             },
             {
               id: 'm_inventario_slots',
@@ -969,26 +989,6 @@
                 { done: true, text: 'Publicar o site e validar o preview real no WhatsApp e Discord' }
               ],
               tech: ['index.html <head>', 'assets/og-banner.jpg', 'favicon.ico', 'assets/favicon.svg']
-            },
-            {
-              id: 'm_droprates_ui_legal',
-              title: 'Modal de Drop Rates In-Game & Termos de Uso',
-              icon: '📜',
-              status: 'current',
-              effort: 'Baixo (45 min)',
-              retention: '🔥🔥 Alto',
-              revenue: '💰💰 Alto',
-              highRevenue: true,
-              summary: 'Botão "ℹ️ Chances" nos Baús/Zonas mostrando os drop rates exatos + rodapé discreto com Termos de Uso e Privacidade.',
-              desc: 'Jogadores gastam muito mais quando confiam nas probabilidades dos baús e sabem exatamente quanto o Amuleto da Fortuna e a dificuldade Inferno aumentam suas chances. Além disso, Termos de Uso e Política de Privacidade claros protegem você juridicamente em cobranças PIX/Cartão.',
-              why: 'Aumenta a transparência da Loja VIP e atende exigências de gateways de pagamento e plataformas de anúncio.',
-              checklist: [
-                { done: true, text: 'Botão "ℹ️ Ver Drop Rates" na aba Loja VIP e na aba Combate/Zonas' },
-                { done: true, text: 'Modal dinâmico calculando chances reais com a Sorte e Dificuldade atuais do jogador' },
-                { done: true, text: 'Guia de Drops (#guia): chance por mundo, dificuldade, nível e Sorte, aberto a quem não tem conta' },
-                { done: false, text: 'Em pausa: Modal de Termos de Uso, Política de Reembolso de Bens Digitais e Privacidade (LGPD) — rascunho no jogo, falta revisar e preencher LEGAL_INFO' }
-              ],
-              tech: ['index.html UI', 'InventorySystem.rollRarity']
             },
             {
               id: 'm_telemetry',
@@ -1033,24 +1033,69 @@
               tech: ['Supabase Auth Templates']
             },
             {
-              id: 'm_xp_por_zona',
-              title: 'XP Relativo à Zona (Balanceamento de Nível)',
-              icon: '📈',
-              status: 'done',
-              effort: 'Concluído',
+              id: 'm_elo_servidor',
+              title: 'Pontos do Ranking Calculados no Servidor',
+              icon: '⚖️',
+              status: 'current',
+              effort: 'Médio',
               retention: '🔥🔥🔥 Altíssimo',
               revenue: '⭐ Indireto',
               highRevenue: false,
-              summary: 'Cada zona rende XP para a sua faixa de nível. Acima da faixa, o ganho cai, inclusive no farm automático e offline.',
-              desc: 'Em teste, um herói deixado farmando na segunda zona chegou ao nível máximo em cerca de uma hora e meia. O XP deve ser balanceado pela faixa de nível de cada zona (por exemplo, 10 a 20 na segunda e 20 em diante na terceira), para que ninguém chegue à zona seguinte muito acima do nível esperado.',
-              why: 'Sem isso, uma zona inicial leva ao nível máximo e as zonas seguintes perdem o desafio.',
+              summary: 'Prioridade nº 1: o banco calcula e guarda o ELO de cada duelo. O jogo só mostra o resultado.',
+              desc: 'A regra de pontos (liga, distância de ELO, força e repetição do rival) passa do index.html para funções do banco. É a primeira etapa: a luta continua no navegador, e a simulação completa fica para "Combate PvP Simulado no Servidor".',
+              why: 'O Ranking só vale a disputa se todos pontuarem pela mesma regra. Precisa estar pronto antes de divulgar o jogo.',
               checklist: [
-                { done: true, text: 'Definir a faixa de nível esperada de cada zona' },
-                { done: true, text: 'Reduzir o XP de heróis acima da faixa da zona' },
-                { done: true, text: 'Aplicar a mesma regra ao farm automático e ao progresso offline' },
-                { done: true, text: 'Simular quanto tempo cada zona leva e ajustar a curva de nível' }
+                { done: true, text: 'Regra nova de pontos por liga, força e repetição, no jogo desde 01/01/2027' },
+                { done: true, text: 'Reset do ELO: todos os heróis de volta a 150' },
+                { done: false, text: 'Funções para abrir e encerrar um duelo ranqueado, com o ganho e a perda calculados no banco' },
+                { done: false, text: 'Rivais do jogo (NPCs) guardados no banco, com ELO e poder próprios' },
+                { done: false, text: 'Limite diário por rival contado no banco; duelo aberto e abandonado conta como derrota' },
+                { done: false, text: 'Coluna elo alterada só por essas funções; herói novo começa em 150' },
+                { done: false, text: 'Histórico de duelos por herói, para conferir e desfazer pontuação indevida' },
+                { done: false, text: 'Publicar o site, aplicar a migração e conferir o Ranking' }
               ],
-              tech: ['index.html', 'GameData.zones', 'recLv', 'offlineXpRate']
+              tech: ['PostgreSQL', 'public.characters', 'RankingSystem.duelReward', 'pvp_duels']
+            },
+            {
+              id: 'm_passe_servidor',
+              title: 'Missões do Passe Conferidas no Servidor',
+              icon: '🎟️',
+              status: 'planned',
+              effort: 'Médio',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰💰 Alto',
+              highRevenue: true,
+              summary: 'O servidor acompanha o progresso das missões antes de liberar XP do Passe e Cristais.',
+              desc: 'O Passe entrega Cristais, que também são vendidos na loja. As missões de inimigos, Chefes, forja, duelos, contratos e dias jogados passam a ter progresso registrado e conferido no banco.',
+              why: 'Protege o valor dos Cristais e do Passe Premium para quem compra e para quem joga.',
+              checklist: [
+                { done: true, text: 'Saldo de Cristais, compras e cupons já são alterados só pelo servidor' },
+                { done: false, text: 'Dias jogados contados por public.player_days' },
+                { done: false, text: 'Missões de duelo contadas pelo histórico de duelos do servidor' },
+                { done: false, text: 'Progresso das demais missões registrado aos poucos, com ritmo máximo por hora' },
+                { done: false, text: 'complete_season_missions() libera XP só com a meta atingida no registro' }
+              ],
+              tech: ['complete_season_missions', 'public.season_missions', 'public.player_days']
+            },
+            {
+              id: 'm_droprates_ui_legal',
+              title: 'Modal de Drop Rates In-Game & Termos de Uso',
+              icon: '📜',
+              status: 'current',
+              effort: 'Baixo (45 min)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰 Alto',
+              highRevenue: true,
+              summary: 'Botão "ℹ️ Chances" nos Baús/Zonas mostrando os drop rates exatos + rodapé discreto com Termos de Uso e Privacidade.',
+              desc: 'Jogadores gastam muito mais quando confiam nas probabilidades dos baús e sabem exatamente quanto o Amuleto da Fortuna e a dificuldade Inferno aumentam suas chances. Além disso, Termos de Uso e Política de Privacidade claros protegem você juridicamente em cobranças PIX/Cartão.',
+              why: 'Aumenta a transparência da Loja VIP e atende exigências de gateways de pagamento e plataformas de anúncio.',
+              checklist: [
+                { done: true, text: 'Botão "ℹ️ Ver Drop Rates" na aba Loja VIP e na aba Combate/Zonas' },
+                { done: true, text: 'Modal dinâmico calculando chances reais com a Sorte e Dificuldade atuais do jogador' },
+                { done: true, text: 'Guia de Drops (#guia): chance por mundo, dificuldade, nível e Sorte, aberto a quem não tem conta' },
+                { done: false, text: 'Em pausa: Modal de Termos de Uso, Política de Reembolso de Bens Digitais e Privacidade (LGPD) — rascunho no jogo, falta revisar e preencher LEGAL_INFO' }
+              ],
+              tech: ['index.html UI', 'InventorySystem.rollRarity']
             }
           ]
         },
@@ -1176,6 +1221,27 @@
           state: 'upcoming',
           items: [
             {
+              id: 'm_save_servidor',
+              title: 'Progresso do Herói Conferido no Servidor',
+              icon: '🏛️',
+              status: 'planned',
+              effort: 'Alto',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰 Médio',
+              highRevenue: false,
+              summary: 'Nível, poder, itens, Torre e pontos do Titã passam por conferência no servidor.',
+              desc: 'O servidor compara cada save com o anterior e com o tempo jogado, recalcula o poder a partir dos itens e recusa o que não é possível. É pré-requisito para tudo que envolve troca ou prêmio entre jogadores.',
+              why: 'Guildas com comércio, convite com recompensa por nível e prêmios de temporada dependem de um progresso confiável.',
+              checklist: [
+                { done: false, text: 'Limite de avanço de nível, Ouro e Torre entre dois saves, conforme o tempo passado' },
+                { done: false, text: 'Poder recalculado no banco a partir de nível, itens, gemas e Paragon' },
+                { done: false, text: 'Conferência dos atributos dos itens pelas mesmas faixas do sorteio' },
+                { done: false, text: 'Pontos do Chefe Mundial limitados pelo nível e pelo poder do herói' },
+                { done: false, text: 'Registro dos saves recusados, para achar erro nosso antes de punir alguém' }
+              ],
+              tech: ['validate_character_save', 'public.characters', 'finish_world_boss_attack']
+            },
+            {
               id: 'm_realtime_chat',
               title: 'Chat Global & Anúncio ao Vivo de Drop Mítico',
               icon: '💬',
@@ -1193,25 +1259,6 @@
                 { done: false, text: 'Broadcast automático para drops Míticos, níveis Paragon e Recordes de Torre' }
               ],
               tech: ['Supabase Realtime', 'public.chat_messages', 'RLS rate-limit']
-            },
-            {
-              id: 'm_referral_viral',
-              title: 'Sistema "Convide um Amigo" (?ref=CODIGO)',
-              icon: '🤝',
-              status: 'planned',
-              effort: 'Baixo (2h)',
-              retention: '🔥🔥 Alto',
-              revenue: '💰💰💰 Alto',
-              highRevenue: true,
-              summary: 'Link único de convite por jogador: quando o amigo alcança Nível 15, ambos ganham +40 Cristais no servidor.',
-              desc: 'Cada conta recebe um código de indicação único (ex.: grimhold.modesto.pro/?ref=PEDRO). Ao criar conta por esse link e atingir Nível 15 (evitando contas fakes), o servidor credita automaticamente +40 Cristais para quem convidou e +40 Cristais + 1 Baú para o convidado.',
-              why: 'Gera crescimento orgânico viral a custo zero de marketing.',
-              checklist: [
-                { done: false, text: 'Colunas referral_code e referred_by em public.profiles' },
-                { done: false, text: 'Detecção automática de ?ref= na tela de Cadastro' },
-                { done: false, text: 'RPC claim_referral_reward liberada apenas quando convidado chega ao Nível 15' }
-              ],
-              tech: ['public.profiles', 'PostgreSQL RPC', 'URL ?ref=']
             },
             {
               id: 'm_profile_inspect',
@@ -1232,6 +1279,26 @@
               tech: ['PostgreSQL RPC', 'UIRenderer.renderRanking']
             },
             {
+              id: 'm_referral_viral',
+              title: 'Sistema "Convide um Amigo" (?ref=CODIGO)',
+              icon: '🤝',
+              status: 'planned',
+              effort: 'Baixo (2h)',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰💰 Alto',
+              highRevenue: true,
+              summary: 'Link único de convite por jogador: quando o amigo alcança Nível 15, ambos ganham +40 Cristais no servidor.',
+              desc: 'Cada conta recebe um código de indicação único (ex.: grimhold.modesto.pro/?ref=PEDRO). Ao criar conta por esse link e atingir Nível 15 (evitando contas fakes), o servidor credita automaticamente +40 Cristais para quem convidou e +40 Cristais + 1 Baú para o convidado.',
+              why: 'Gera crescimento orgânico viral a custo zero de marketing.',
+              checklist: [
+                { done: false, text: 'Antes de dar Cristais por nível alcançado: concluir o Progresso do Herói Conferido no Servidor' },
+                { done: false, text: 'Colunas referral_code e referred_by em public.profiles' },
+                { done: false, text: 'Detecção automática de ?ref= na tela de Cadastro' },
+                { done: false, text: 'RPC claim_referral_reward liberada apenas quando convidado chega ao Nível 15' }
+              ],
+              tech: ['public.profiles', 'PostgreSQL RPC', 'URL ?ref=']
+            },
+            {
               id: 'm_guilds',
               title: 'Guildas de Ofício, Economia entre Jogadores & Ranking de Guildas',
               icon: '🛡️',
@@ -1244,6 +1311,7 @@
               desc: 'Permite fundar Guildas (custo em Ouro ou Cristais), convidar membros, subir o Nível da Guilda contribuindo com abates/ouro e disputar o Top 10 de Guildas de Grimhold. Cada guilda segue um ofício: ferreiros fabricam armas e armaduras mais fortes, caçadores lendários trazem a matéria-prima, mercantes negociam e mercenários lutam. A ideia é que os jogadores precisem conversar e se envolver numa guilda para exercer um ofício.',
               why: 'Guildas são o mecanismo #1 de retenção de 90+ dias em RPGs de navegador.',
               checklist: [
+                { done: false, text: 'Antes do comércio entre jogadores: concluir o Progresso do Herói Conferido no Servidor' },
                 { done: false, text: 'Tabelas public.guilds e public.guild_members com cargos (Líder, Oficial, Membro)' },
                 { done: false, text: 'Aba Guilda expandida com busca, criação, membros e bônus coletivos' },
                 { done: false, text: 'Definir os ofícios (mercante, mercenário, ferreiro, caçador) e o que só cada um pode fazer' },
@@ -1284,6 +1352,26 @@
           state: 'upcoming',
           items: [
             {
+              id: 'm_server_pvp',
+              title: 'Combate PvP Simulado no Servidor',
+              icon: '⚖️',
+              status: 'planned',
+              effort: 'Alto',
+              retention: '🔥🔥 Alto',
+              revenue: '💰💰 Médio',
+              highRevenue: false,
+              summary: 'Segunda etapa do Ranking: a batalha ranqueada inteira é simulada no servidor, com registro da luta.',
+              desc: 'Com os pontos já calculados no servidor e o progresso do herói conferido, a Edge Function pvp-duel simula a luta a partir das builds guardadas no banco. O navegador só exibe o combate.',
+              why: 'É a condição para premiar o topo do Ranking no fim de cada Temporada.',
+              checklist: [
+                { done: false, text: 'Edge Function pvp-duel lendo builds reais do PostgreSQL e calculando resultado + log' },
+                { done: false, text: 'Depende de: Pontos do Ranking no Servidor e Progresso do Herói Conferido' },
+                { done: false, text: 'Arena exibindo a luta a partir do registro do servidor' },
+                { done: false, text: 'Histórico de defesas PvP (ver quem te atacou enquanto você estava offline!)' }
+              ],
+              tech: ['Supabase Edge Function', 'PostgreSQL RLS', 'pvp_history']
+            },
+            {
               id: 'm_pwa_mobile',
               title: 'PWA Instalável (App Android/iOS) + UX Mobile',
               icon: '📱',
@@ -1322,25 +1410,6 @@
                 { done: false, text: 'Formulário para criar/pausar cupons e ligar/desligar Eventos 2x XP/Drop' }
               ],
               tech: ['admin.html', 'public.global_events', 'Supabase app_metadata']
-            },
-            {
-              id: 'm_server_pvp',
-              title: 'Combate PvP & Ranking Validados no Servidor',
-              icon: '⚖️',
-              status: 'planned',
-              effort: 'Alto (5h)',
-              retention: '🔥🔥 Alto',
-              revenue: '💰💰 Médio',
-              highRevenue: false,
-              summary: 'Edge Function pvp-duel simulando batalhas ranqueadas no servidor para blindar o Top 100 contra edições no DevTools.',
-              desc: 'Quando o jogo ganhar tração competitiva, mover a resolução de duelos PvP e atualização de ELO para uma Supabase Edge Function impede que trapaceiros alterem ELO ou forjem vitórias pelo console do navegador.',
-              why: 'Protege a integridade das premiações de Temporada quando houver disputa real pelo Top 10.',
-              checklist: [
-                { done: false, text: 'Edge Function pvp-duel lendo builds reais do PostgreSQL e calculando resultado + log' },
-                { done: false, text: 'Impedir cliente de alterar coluna elo diretamente via UPDATE' },
-                { done: false, text: 'Histórico de defesas PvP (ver quem te atacou enquanto você estava offline!)' }
-              ],
-              tech: ['Supabase Edge Function', 'PostgreSQL RLS', 'pvp_history']
             }
           ]
         },
@@ -1352,26 +1421,6 @@
           lore: 'O ciclo perpétuo de receita recorrente e novidades: novas classes, novas zonas endgame e temporadas a cada 3 meses.',
           state: 'upcoming',
           items: [
-            {
-              id: 'm_seasons_loop',
-              title: 'Temporada 2+ (Passe Trimestral & Troféus Permanentes)',
-              icon: '🏆',
-              status: 'planned',
-              effort: 'Médio (por temporada)',
-              retention: '🔥🔥🔥 Altíssimo',
-              revenue: '💰💰💰 Recorrente',
-              highRevenue: true,
-              summary: 'Novo Passe de Batalha a cada 3 meses com Aura temática exclusiva, Troféus do Top 100 e novas metas de temporada.',
-              desc: 'A cada 3 meses inicia-se uma nova Temporada com novo Passe Premium (R$ 19,90), recompensas cosméticas inéditas e Hall da Fama eternizando os campeões da temporada anterior.',
-              why: 'Cria receita recorrente previsível com os mesmos jogadores engajados sem precisar inflacionar preços.',
-              checklist: [
-                { done: true, text: 'Tabela public.seasons com data de início e fim' },
-                { done: false, text: 'Virada automática para a Temporada 2 e premiação da anterior' },
-                { done: false, text: 'Hall da Fama exibindo Top 3 de cada Temporada encerrada' },
-                { done: false, text: 'Nova Aura Exclusiva e novo Conjunto (Set) temático por temporada' }
-              ],
-              tech: ['public.seasons', 'public.hall_of_fame', 'Battle Pass']
-            },
             {
               id: 'm_ranking_temporada',
               title: 'Ranking Geral & Ranking por Temporada',
@@ -1390,6 +1439,27 @@
                 { done: false, text: 'Aba de ranking com as visões Geral e Temporada' }
               ],
               tech: ['public.seasons', 'get_global_leaderboard_v2', 'UIRenderer.renderRanking']
+            },
+            {
+              id: 'm_seasons_loop',
+              title: 'Temporada 2+ (Passe Trimestral & Troféus Permanentes)',
+              icon: '🏆',
+              status: 'planned',
+              effort: 'Médio (por temporada)',
+              retention: '🔥🔥🔥 Altíssimo',
+              revenue: '💰💰💰 Recorrente',
+              highRevenue: true,
+              summary: 'Novo Passe de Batalha a cada 3 meses com Aura temática exclusiva, Troféus do Top 100 e novas metas de temporada.',
+              desc: 'A cada 3 meses inicia-se uma nova Temporada com novo Passe Premium (R$ 19,90), recompensas cosméticas inéditas e Hall da Fama eternizando os campeões da temporada anterior.',
+              why: 'Cria receita recorrente previsível com os mesmos jogadores engajados sem precisar inflacionar preços.',
+              checklist: [
+                { done: true, text: 'Tabela public.seasons com data de início e fim' },
+                { done: false, text: 'Virada automática para a Temporada 2 e premiação da anterior' },
+                { done: false, text: 'Antes de premiar o topo do Ranking: concluir o Combate PvP Simulado no Servidor' },
+                { done: false, text: 'Hall da Fama exibindo Top 3 de cada Temporada encerrada' },
+                { done: false, text: 'Nova Aura Exclusiva e novo Conjunto (Set) temático por temporada' }
+              ],
+              tech: ['public.seasons', 'public.hall_of_fame', 'Battle Pass']
             },
             {
               id: 'm_paragon',

@@ -145,6 +145,9 @@
         peca('podio', x, y); figura('ladino', x - 64, y - 48, 104, 0.12); figura('mago', x + 60, y - 34, 104, 0.12); figura('guerreiro', x - 2, y - 82, 122, 0.05, false, QUENTE);
         c.fillStyle = '#e9b64c'; pol(x - 16, y - 212, x - 20, y - 232, x - 8, y - 222, x, y - 238, x + 8, y - 222, x + 20, y - 232, x + 16, y - 212);
       },
+      guarda(x, y) { luzir(x, y - 130, 170, FRIO, 0.8); peca('podio', x, y); figura('guerreiro', x - 2, y - 82, 138, 0.08, false, FRIO); },
+      selo(x, y) { luzir(x, y - 90, 130, FRIO, 0.6); peca('bau', x, y, 0.8); figura('guerreiro', x - 128, y + 4, 128, 0.2); figura('guerreiro', x + 128, y + 4, 128, 0.2, true); },
+      vigia(x, y) { luzir(x, y - 130, 180, FRIO, 0.8); peca('monolito', x, y); figura('mago', x - 116, y + 4, 122, 0.2); figura('ladino', x + 116, y + 4, 120, 0.2, true); },
       mercado(x, y) { peca('mercado', x, y); luzir(x - 82, y - 124, 100, QUENTE, 0.9); luzir(x, y - 70, 90, QUENTE, 0.4); },
       bau(x, y) {
         luzir(x, y - 100, 160); peca('bau', x, y); luzir(x, y - 104, 90, QUENTE, 0.7);
